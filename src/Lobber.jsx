@@ -54,8 +54,9 @@ export default function Lobber() {
   };
 
   return (
-    <main className="min-h-screen bg-stone-50 text-stone-900">
-      <div className="max-w-5xl mx-auto px-4 py-4 space-y-4">
+    <div className="min-h-screen bg-stone-50 text-stone-900">
+      <a className="skip-link" href="#lobber-content">Skip to content</a>
+      <main id="lobber-content" tabIndex={-1} className="max-w-5xl mx-auto px-4 py-4 space-y-4">
         <header className="flex items-baseline justify-between gap-2 flex-wrap">
           <div>
             <h1 className="text-2xl font-bold">Kid Lobber</h1>
@@ -109,10 +110,10 @@ export default function Lobber() {
 
           <section aria-label="Settings" className="space-y-3">
             <div className="flex gap-2 flex-wrap items-center">
-              <div role="group" aria-label="Units" className="inline-flex border border-stone-400 rounded overflow-hidden">
+              <div role="group" aria-label="Units" className="inline-flex border border-stone-400 rounded">
                 {['metric', 'imperial'].map((u) => (
                   <button key={u} type="button" aria-pressed={system === u} onClick={() => setState((s) => ({ ...s, system: u }))}
-                    className={`px-3 py-1 text-sm ${system === u ? 'bg-stone-800 text-white' : 'bg-white'}`}>{u}</button>
+                    className={`px-3 py-1 text-sm first:rounded-l last:rounded-r focus-visible:relative focus-visible:z-10 ${system === u ? 'bg-stone-800 text-white' : 'bg-white'}`}>{u}</button>
                 ))}
               </div>
               <button type="button" onClick={share} className="px-3 py-1 text-sm border border-stone-400 rounded bg-white">{copied ? 'Link copied' : 'Copy share link'}</button>
@@ -134,7 +135,7 @@ export default function Lobber() {
             <p className="text-xs text-stone-600">Efficiency (70%) and arm mass (15 kg/m) are rough heuristics, not measurements.</p>
           </section>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const readSource = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+
+test('each page has a skip link before a unique, focusable main target', () => {
+  const targets = new Set();
+  for (const file of ['Landing.jsx', 'Lobber.jsx', 'layers.jsx']) {
+    const source = readSource(file);
+    const skip = /<a className="skip-link" href="#([\w-]+)">Skip to content<\/a>/.exec(source);
+    assert.ok(skip, `${file} skip link`);
+    const [, target] = skip;
+    assert.ok(!targets.has(target), `Duplicate target across pages: ${target}`);
+    targets.add(target);
+    assert.equal(source.split(`id="${target}"`).length - 1, 1);
+    const main = source.indexOf(`<main id="${target}" tabIndex={-1}`);
+    assert.ok(main > skip.index, `${file} skip link should precede its main target`);
+  }
+});
+
+test('Layer Roll actions use native keyboard-focusable buttons', () => {
+  const source = readSource('layers.jsx');
+  const buttons = source.match(/<button\b.*?<\/button>/gs) ?? [];
+  for (const action of ['setMode(\'party\')', 'setMode(\'solo\')', 'changeTheme(id)',
+    'rerollOne(i)', 'toggleLock(i)', 'onClick={pass}', 'rollEverything(); setStep(0)', 'onClick={copy}']) {
+    assert.ok(buttons.some((tag) => tag.includes('type="button"') && tag.includes(action)),
+      `Expected a native button for ${action}`);
+  }
+  assert.doesNotMatch(source, /tabIndex=\{(?!-1\})|onKeyDown=|onKeyUp=/);
+});
+
+test('shared styles provide keyboard focus and suppress decorative motion on request', () => {
+  const css = readSource('index.css');
+  assert.match(css, /a\[href\]:focus-visible,\s*button:focus-visible,[^{]+\{\s*outline:/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*\.dice-roll\s*\{\s*animation:\s*none/);
+  assert.match(readSource('layers.jsx'), /motion-safe:active:translate-y-px/);
+});

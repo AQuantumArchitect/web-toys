@@ -16,7 +16,7 @@ const LAYER_INFO = [
   { title: 'Fine detail', hint: 'Add tiny accents', color: 'bg-pink-100 border-pink-400' },
 ];
 const btn =
-  'rounded-2xl px-5 py-3 text-lg font-bold shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-300 active:translate-y-px';
+  'rounded-2xl px-5 py-3 text-lg font-bold shadow-sm motion-safe:active:translate-y-px';
 
 function App() {
   const initial = useMemo(() => readUrl(window.location.search), []);
@@ -107,6 +107,7 @@ function App() {
         <p className="mt-1 text-sm text-stone-500">{r.category}</p>
         <div className="mt-4 flex gap-2">
           <button
+            type="button"
             className={`${btn} bg-white border-2 border-stone-300 flex-1`}
             onClick={() => rerollOne(i)}
             disabled={locked[i]}
@@ -115,6 +116,7 @@ function App() {
             🎲 Re-roll
           </button>
           <button
+            type="button"
             className={`${btn} border-2 flex-1 ${locked[i] ? 'bg-stone-800 text-white border-stone-800' : 'bg-white border-stone-300'}`}
             onClick={() => toggleLock(i)}
             aria-pressed={locked[i]}
@@ -132,12 +134,8 @@ function App() {
 
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900">
-      <style>{`
-        @keyframes dice { 0%{transform:rotate(-4deg) scale(.96)} 25%{transform:rotate(4deg) scale(1.03)} 50%{transform:rotate(-3deg) scale(.98)} 100%{transform:none} }
-        .dice-roll { animation: dice .45s ease-in-out; }
-        @media (prefers-reduced-motion: reduce) { .dice-roll { animation: none; } }
-      `}</style>
-      <main className="mx-auto max-w-2xl px-4 py-6 space-y-5">
+      <a className="skip-link" href="#layers-content">Skip to content</a>
+      <main id="layers-content" tabIndex={-1} className="mx-auto max-w-2xl px-4 py-6 space-y-5">
         <header>
           <a href="/" className="text-sm underline text-stone-600">← Toys</a>
           <h1 className="text-4xl font-extrabold tracking-tight">Layer Roll</h1>
@@ -145,17 +143,17 @@ function App() {
         </header>
 
         <div className="flex gap-2" role="group" aria-label="Mode">
-          <button className={`${seg(mode === 'party')} flex-1`} aria-pressed={mode === 'party'} onClick={() => { setMode('party'); setStep(0); }}>
+          <button type="button" className={`${seg(mode === 'party')} flex-1`} aria-pressed={mode === 'party'} onClick={() => { setMode('party'); setStep(0); }}>
             🎉 Party
           </button>
-          <button className={`${seg(mode === 'solo')} flex-1`} aria-pressed={mode === 'solo'} onClick={() => setMode('solo')}>
+          <button type="button" className={`${seg(mode === 'solo')} flex-1`} aria-pressed={mode === 'solo'} onClick={() => setMode('solo')}>
             ✏️ Solo
           </button>
         </div>
 
         <div className="flex flex-wrap gap-2" role="group" aria-label="Theme">
           {THEMES.map(([id, label]) => (
-            <button key={id} className={`${seg(theme === id)} text-base py-2`} aria-pressed={theme === id} onClick={() => changeTheme(id)}>
+            <button type="button" key={id} className={`${seg(theme === id)} text-base py-2`} aria-pressed={theme === id} onClick={() => changeTheme(id)}>
               {label}
             </button>
           ))}
@@ -183,7 +181,7 @@ function App() {
               Layer {step + 1} of 3 · {players} players
             </p>
             {layerCard(step, true)}
-            <button className={`${btn} w-full bg-indigo-600 text-white text-2xl py-5`} onClick={pass}>
+            <button type="button" className={`${btn} w-full bg-indigo-600 text-white text-2xl py-5`} onClick={pass}>
               {step < 2 ? '📄 Pass the paper' : '🎉 Done! Next round'}
             </button>
           </>
@@ -192,11 +190,11 @@ function App() {
         )}
 
         <div className="flex gap-2">
-          <button className={`${btn} flex-1 bg-emerald-500 text-white`} onClick={() => { rollEverything(); setStep(0); }}>
+          <button type="button" className={`${btn} flex-1 bg-emerald-700 text-white`} onClick={() => { rollEverything(); setStep(0); }}>
             🎲 Roll All
           </button>
-          <button className={`${btn} flex-1 bg-white border-2 border-stone-300`} onClick={copy}>
-            {copied ? '✓ Copied' : '📋 Copy'}
+          <button type="button" className={`${btn} flex-1 bg-white border-2 border-stone-300`} onClick={copy}>
+            {copied ? '✓ Copied' : '📋 Copy rolls'}
           </button>
         </div>
         <p className="text-sm text-stone-600">
