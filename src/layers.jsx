@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
+import SiteFooter from './SiteFooter.jsx';
 import { makeRng, rollAll, rollLayer, LAYER_IDS } from './toys/layers/roll.js';
 import { summaryText, newSeed, readUrl, writeUrl } from './toys/layers/ui.js';
 
@@ -133,7 +134,7 @@ function App() {
     `${btn} border-2 ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white border-stone-300'}`;
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
+    <div className="layer-roll min-h-screen bg-stone-50 text-stone-900">
       <a className="skip-link" href="#layers-content">Skip to content</a>
       <main id="layers-content" tabIndex={-1} className="mx-auto max-w-2xl px-4 py-6 space-y-5">
         <header>
@@ -210,9 +211,19 @@ function App() {
           </ol>
         </section>
       </main>
-      <footer className="px-4 py-6 text-center text-sm text-stone-500">
+      <section className="layer-roll-print">
+        <h1 className="mb-4 text-2xl font-bold">Layer Roll</h1>
+        {results.map(({ item, modifier }, i) => (
+          <section key={LAYER_IDS[i]} className="mb-4">
+            <h2 className="font-bold">{LAYER_INFO[i].title}</h2>
+            <p>{item}, {modifier}</p>
+          </section>
+        ))}
+        {seed && <p className="text-sm">Seed: {seed}</p>}
+      </section>
+      <SiteFooter>
         Inspired by the layered-prompt idea in Chuck Lukacs's <i>Fantasy Genesis</i>.
-      </footer>
+      </SiteFooter>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
 import { NOTICE, PARAM_SPECS, LEVEL_TEXT, fmt, fromQuery, marginText, round, summaryLine, toDisplay, toMetric, toQuery, unitFor } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
+import SiteFooter from './SiteFooter.jsx';
 
 const LEVEL_STYLE = {
   safe: 'bg-green-100 border-green-600 text-green-900',
@@ -136,6 +137,7 @@ export default function Lobber() {
           </section>
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }
