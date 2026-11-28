@@ -30,6 +30,8 @@ npm run preview  # serve dist/
 
 Stack: Vite + React + Tailwind, multi-page build (one HTML entry per toy).
 
+Hosting: serve `404.html` (built to `dist/404.html`) with a 404 status for unknown paths.
+
 ## IP note (Layer Roll)
 Layer Roll's tables are original. It is inspired by the layered-prompt idea in Chuck Lukacs's *Fantasy Genesis*, but copies none of that book's word lists, layouts or text, and is not affiliated with it. The "Blocky world" theme is generic voxel-game flavor with no trademarked names, mobs or logos.
 
