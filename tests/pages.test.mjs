@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { pages } from '../src/pages.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { pages, REPO_URL, HOME_URL } from '../src/pages.js';
+import { renderToyLinks, TOY_LINKS_MARKER } from '../src/toyLinks.js';
+
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 test('landing lists both toys', () => {
   assert.deepEqual(pages.map((p) => p.slug), ['trebuchet', 'layers']);
@@ -26,5 +29,48 @@ test('every toy has a screenshot, an OG image and meta descriptions', async () =
     assert.match(html, /<meta name="description" content="[^"]{20,}[^."]\."/);
     assert.doesNotMatch(html, /\.\./);
     assert.match(html, new RegExp(`og-${p.slug}\\.png`));
+  }
+});
+
+test('404 page exists and is a build input', () => {
+  assert.ok(existsSync(new URL('../404.html', import.meta.url)));
+  assert.match(read('vite.config.js'), /resolve\(import\.meta\.dirname, '404\.html'\)/);
+});
+
+test('404 page has the required head tags and message', () => {
+  const html = read('404.html');
+  assert.match(html, /<html lang="en">/);
+  assert.match(html, /<title>[^<]+<\/title>/);
+  assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1" \/>/);
+  assert.match(html, /<meta name="robots" content="noindex" \/>/);
+  assert.match(html, /That toy doesn't exist/);
+  assert.match(html, /href="\/"/);
+});
+
+test('404 toy list is generated from pages.js', () => {
+  const html = read('404.html');
+  assert.ok(html.includes(TOY_LINKS_MARKER));
+  assert.match(read('vite.config.js'), /renderToyLinks\(pages\)/);
+  const list = renderToyLinks(pages);
+  for (const p of pages) {
+    assert.ok(list.includes(`href="${p.path}"`), `${p.slug} link`);
+    assert.ok(list.includes(p.name), `${p.slug} name`);
+    assert.ok(!html.includes(p.path), `${p.slug} must not be hand-copied`);
+  }
+});
+
+test('404 page only links out to the repo and home', () => {
+  const html = read('404.html').replace(TOY_LINKS_MARKER, () => renderToyLinks(pages));
+  const urls = html.match(/https?:\/\/[^"'\s<>)]+/g) ?? [];
+  assert.deepEqual(urls.sort(), [HOME_URL, REPO_URL].sort());
+  assert.doesNotMatch(html, /(?:src|href)="\/\//);
+});
+
+test('landing and Kid Lobber explain that JavaScript is needed', () => {
+  for (const file of ['index.html', 'trebuchet/index.html']) {
+    const block = read(file).match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1];
+    assert.ok(block, `${file} needs a noscript block`);
+    assert.match(block, /JavaScript/);
+    assert.ok(block.includes(`href="${REPO_URL}"`), `${file} repo link`);
   }
 });
