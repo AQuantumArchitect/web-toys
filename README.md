@@ -23,14 +23,14 @@ Needs Node 22.
 ```sh
 npm ci
 npm run dev      # dev server
-npm test         # node --test
 npm run build    # static site in dist/
+npm test         # includes HTTP tests against dist/
 npm run preview  # serve dist/
 ```
 
 Stack: Vite + React + Tailwind, multi-page build (one HTML entry per toy).
 
-Hosting: serve `404.html` (built to `dist/404.html`) with a 404 status for unknown paths.
+For production hosting, run `npm run build` and then `npm start`. The server listens on `PORT` (default 3000), serves the pages and assets in `dist/`, and returns `dist/404.html` with HTTP 404 for unknown paths.
 
 ## IP note (Layer Roll)
 Layer Roll's tables are original. It is inspired by the layered-prompt idea in Chuck Lukacs's *Fantasy Genesis*, but copies none of that book's word lists, layouts or text, and is not affiliated with it. The "Blocky world" theme is generic voxel-game flavor with no trademarked names, mobs or logos.
