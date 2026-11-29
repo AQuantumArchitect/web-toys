@@ -35,3 +35,25 @@ main[tabindex="-1"]:focus-visible {
     animation: none;
   }
 }
+
+.layer-roll-print {
+  display: none;
+}
+
+@media print {
+  .layer-roll {
+    min-height: 0;
+    background: white;
+    color: black;
+  }
+
+  .layer-roll > :not(.layer-roll-print) {
+    display: none;
+  }
+
+  .layer-roll-print {
+    display: block;
+    break-inside: avoid;
+    overflow-wrap: anywhere;
+  }
+}

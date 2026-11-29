@@ -10,6 +10,21 @@ test('landing lists both toys', () => {
   assert.deepEqual(pages.map((p) => p.slug), ['trebuchet', 'layers']);
 });
 
+test('the three pages render a shared footer with the site links and package version', () => {
+  for (const file of ['Landing.jsx', 'Lobber.jsx', 'layers.jsx']) {
+    const source = read(`src/${file}`);
+    assert.match(source, /import SiteFooter from '\.\/SiteFooter\.jsx'/);
+    assert.match(source, /<SiteFooter\b/, `${file} footer`);
+  }
+
+  const footer = read('src/SiteFooter.jsx');
+  assert.match(footer, /href=\{HOME_URL\}>lukespooner\.com<\/a>/);
+  assert.match(footer, /href=\{REPO_URL\}>Source<\/a>/);
+  assert.match(footer, /href=\{`\$\{REPO_URL\}\/blob\/main\/LICENSE`\}>MIT License<\/a>/);
+  assert.match(footer, /import \{ version \} from '\.\.\/package\.json'/);
+  assert.match(footer, /<span>v\{version\}<\/span>/);
+});
+
 test('every toy has an entry HTML page and well-formed fields', () => {
   for (const p of pages) {
     assert.ok(p.name && p.pitch, `${p.slug} needs name and pitch`);

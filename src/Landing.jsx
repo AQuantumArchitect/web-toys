@@ -1,4 +1,5 @@
-import { pages, REPO_URL, HOME_URL } from './pages.js';
+import { pages } from './pages.js';
+import SiteFooter from './SiteFooter.jsx';
 
 export default function Landing() {
   return (
@@ -28,11 +29,7 @@ export default function Landing() {
           ))}
         </ul>
       </main>
-      <footer className="px-4 py-6 text-center text-sm text-stone-500">
-        <a className="underline" href={HOME_URL}>lukespooner.com</a>
-        {' · '}
-        <a className="underline" href={REPO_URL}>source</a>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
