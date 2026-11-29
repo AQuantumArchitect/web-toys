@@ -1,8 +1,53 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { makeRng, rollAll } from '../src/toys/layers/roll.js';
-import { summaryText, readUrl } from '../src/toys/layers/ui.js';
+import { makeRng, rollAll, rollLayer } from '../src/toys/layers/roll.js';
+import { advanceCard, newCard, readUrl, rerollCurrent, summaryText } from '../src/toys/layers/ui.js';
+
+test('a seeded card starts with just the original outline roll', () => {
+  const { seed, theme } = readUrl('?seed=abc&theme=space');
+  const card = newCard(seed, theme);
+  assert.deepEqual(card.results, [rollAll(makeRng(seed), { theme })[0]]);
+  assert.match(summaryText(card.results), /^Outline: .*\.$/);
+  assert.doesNotMatch(summaryText(card.results), /Mid:|Fine:/);
+});
+
+test('each advance rolls one layer and preserves earlier results', () => {
+  const outline = newCard('abc', 'space');
+  const mid = advanceCard(outline);
+  assert.deepEqual(mid.results.map(({ layer }) => layer), ['outline', 'mid']);
+  assert.strictEqual(mid.results[0], outline.results[0]);
+  assert.deepEqual(mid.results[1], rollLayer('mid', makeRng('abc:1:0'), { theme: 'space' }));
+
+  const fine = advanceCard(mid);
+  assert.deepEqual(fine.results.map(({ layer }) => layer), ['outline', 'mid', 'fine']);
+  assert.strictEqual(fine.results[0], mid.results[0]);
+  assert.strictEqual(fine.results[1], mid.results[1]);
+  assert.deepEqual(fine.results[2], rollLayer('fine', makeRng('abc:2:0'), { theme: 'space' }));
+  assert.strictEqual(advanceCard(fine), fine);
+});
+
+test('re-roll replaces only the current layer and honors its lock', () => {
+  const mid = advanceCard(newCard('abc', 'space'));
+  const rerolled = rerollCurrent(mid);
+  assert.equal(rerolled.results.length, 2);
+  assert.strictEqual(rerolled.results[0], mid.results[0]);
+  assert.notDeepEqual(rerolled.results[1], mid.results[1]);
+  const locked = { ...rerolled, locked: true };
+  assert.strictEqual(rerollCurrent(locked), locked);
+  const fine = advanceCard(locked);
+  assert.strictEqual(fine.results[1], locked.results[1]);
+  assert.equal(fine.locked, false);
+});
+
+test('a new card after fine starts with an unlocked outline and a new seed', () => {
+  const finished = advanceCard(advanceCard(newCard('abc', 'space')));
+  const fresh = newCard('next', finished.theme);
+  assert.notEqual(fresh.seed, finished.seed);
+  assert.equal(fresh.locked, false);
+  assert.equal(fresh.rerolls, 0);
+  assert.deepEqual(fresh.results, [rollLayer('outline', makeRng('next'), { theme: 'space' })]);
+});
 
 test('summary is one line with all three layers', () => {
   const t = summaryText(rollAll(makeRng('x')));

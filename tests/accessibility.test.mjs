@@ -23,7 +23,7 @@ test('Layer Roll actions use native keyboard-focusable buttons', () => {
   const source = readSource('layers.jsx');
   const buttons = source.match(/<button\b.*?<\/button>/gs) ?? [];
   for (const action of ['setMode(\'party\')', 'setMode(\'solo\')', 'changeTheme(id)',
-    'rerollOne(i)', 'toggleLock(i)', 'onClick={pass}', 'rollEverything(); setStep(0)', 'onClick={copy}']) {
+    'setCard(rerollCurrent)', 'locked: !value.locked', 'onClick={complete ? nextRound : nextLayer}', 'onClick={copy}']) {
     assert.ok(buttons.some((tag) => tag.includes('type="button"') && tag.includes(action)),
       `Expected a native button for ${action}`);
   }

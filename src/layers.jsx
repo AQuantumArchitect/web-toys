@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import SiteFooter from './SiteFooter.jsx';
-import { makeRng, rollAll, rollLayer, LAYER_IDS } from './toys/layers/roll.js';
-import { summaryText, newSeed, readUrl, writeUrl } from './toys/layers/ui.js';
+import { LAYER_IDS } from './toys/layers/roll.js';
+import { advanceCard, newCard, newSeed, readUrl, rerollCurrent, summaryText, writeUrl } from './toys/layers/ui.js';
 
 const THEMES = [
   ['', 'Base'],
@@ -20,15 +20,15 @@ const btn =
   'rounded-2xl px-5 py-3 text-lg font-bold shadow-sm motion-safe:active:translate-y-px';
 
 function App() {
-  const initial = useMemo(() => readUrl(window.location.search), []);
-  const [seed, setSeed] = useState(() => initial.seed || newSeed());
-  const [theme, setTheme] = useState(initial.theme);
+  const [card, setCard] = useState(() => {
+    const { seed, theme } = readUrl(window.location.search);
+    return newCard(seed || newSeed(), theme);
+  });
+  const { seed, theme, results, locked } = card;
+  const step = results.length - 1;
+  const complete = results.length === LAYER_IDS.length;
   const [mode, setMode] = useState('party');
   const [players, setPlayers] = useState(3);
-  const [results, setResults] = useState(() => rollAll(makeRng(seed), { theme: initial.theme }));
-  const [locked, setLocked] = useState([false, false, false]);
-  const [rerolls, setRerolls] = useState(0);
-  const [step, setStep] = useState(0);
   const [round, setRound] = useState(1);
   const [rolling, setRolling] = useState([false, false, false]);
   const [copied, setCopied] = useState(false);
@@ -40,38 +40,23 @@ function App() {
     setTimeout(() => setRolling((r) => r.map((v, i) => (idxs.includes(i) ? false : v))), 450);
   };
 
-  const rollEverything = (nextTheme = theme, keepLocks = true) => {
-    const s = newSeed();
-    const lockedArr = results.map((r, i) => (keepLocks && locked[i] ? r : null));
-    setSeed(s);
-    setRerolls(0);
-    setResults(rollAll(makeRng(s), { theme: nextTheme, locked: lockedArr }));
-    animate([0, 1, 2].filter((i) => !lockedArr[i]));
+  const startCard = (nextTheme) => {
+    setCard(newCard(newSeed(), nextTheme));
+    animate([0]);
   };
 
-  const rerollOne = (i) => {
-    const n = rerolls + 1;
-    setRerolls(n);
-    const next = [...results];
-    next[i] = rollLayer(i, makeRng(`${seed}:${i}:${n}`), { theme });
-    setResults(next);
-    animate([i]);
+  const nextLayer = () => {
+    setCard(advanceCard);
+    animate([step + 1]);
   };
 
-  const toggleLock = (i) => setLocked((l) => l.map((v, j) => (j === i ? !v : v)));
-
-  const changeTheme = (t) => {
-    setTheme(t);
-    rollEverything(t, true);
+  const changeTheme = (nextTheme) => {
+    if (nextTheme !== theme) startCard(nextTheme);
   };
 
-  const pass = () => {
-    if (step < 2) setStep(step + 1);
-    else {
-      setStep(0);
-      setRound(round + 1);
-      rollEverything(theme, true);
-    }
+  const nextRound = () => {
+    setRound((value) => value + 1);
+    startCard(theme);
   };
 
   const copy = async () => {
@@ -101,31 +86,33 @@ function App() {
             <span className="text-xs rounded-full bg-white/70 px-2 py-0.5">{r.source}</span>
           )}
         </div>
-        <p className={`mt-3 font-extrabold capitalize leading-tight ${big ? 'text-5xl sm:text-7xl' : 'text-3xl'}`}>
+        <p className={`mt-3 break-words font-extrabold capitalize leading-tight ${big ? 'text-5xl sm:text-7xl' : 'text-3xl'}`}>
           {r.item}
         </p>
-        <p className={`mt-2 font-semibold ${big ? 'text-3xl sm:text-4xl' : 'text-xl'} text-stone-700`}>{r.modifier}</p>
+        <p className={`mt-2 break-words font-semibold ${big ? 'text-3xl sm:text-4xl' : 'text-xl'} text-stone-700`}>{r.modifier}</p>
         <p className="mt-1 text-sm text-stone-500">{r.category}</p>
-        <div className="mt-4 flex gap-2">
-          <button
-            type="button"
-            className={`${btn} bg-white border-2 border-stone-300 flex-1`}
-            onClick={() => rerollOne(i)}
-            disabled={locked[i]}
-            aria-label={`Re-roll ${info.title}`}
-          >
-            🎲 Re-roll
-          </button>
-          <button
-            type="button"
-            className={`${btn} border-2 flex-1 ${locked[i] ? 'bg-stone-800 text-white border-stone-800' : 'bg-white border-stone-300'}`}
-            onClick={() => toggleLock(i)}
-            aria-pressed={locked[i]}
-            aria-label={`Lock ${info.title}`}
-          >
-            {locked[i] ? '🔒 Locked' : '🔓 Lock'}
-          </button>
-        </div>
+        {i === step && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={`${btn} bg-white border-2 border-stone-300 flex-1`}
+              onClick={() => { setCard(rerollCurrent); animate([i]); }}
+              disabled={locked}
+              aria-label={`Re-roll ${info.title}`}
+            >
+              🎲 Re-roll
+            </button>
+            <button
+              type="button"
+              className={`${btn} border-2 flex-1 ${locked ? 'bg-stone-800 text-white border-stone-800' : 'bg-white border-stone-300'}`}
+              onClick={() => setCard((value) => ({ ...value, locked: !value.locked }))}
+              aria-pressed={locked}
+              aria-label={`Lock ${info.title}`}
+            >
+              {locked ? '🔒 Locked' : '🔓 Lock'}
+            </button>
+          </div>
+        )}
       </section>
     );
   };
@@ -144,7 +131,7 @@ function App() {
         </header>
 
         <div className="flex gap-2" role="group" aria-label="Mode">
-          <button type="button" className={`${seg(mode === 'party')} flex-1`} aria-pressed={mode === 'party'} onClick={() => { setMode('party'); setStep(0); }}>
+          <button type="button" className={`${seg(mode === 'party')} flex-1`} aria-pressed={mode === 'party'} onClick={() => setMode('party')}>
             🎉 Party
           </button>
           <button type="button" className={`${seg(mode === 'solo')} flex-1`} aria-pressed={mode === 'solo'} onClick={() => setMode('solo')}>
@@ -182,24 +169,25 @@ function App() {
               Layer {step + 1} of 3 · {players} players
             </p>
             {layerCard(step, true)}
-            <button type="button" className={`${btn} w-full bg-indigo-600 text-white text-2xl py-5`} onClick={pass}>
-              {step < 2 ? '📄 Pass the paper' : '🎉 Done! Next round'}
-            </button>
           </>
         ) : (
-          <div className="space-y-4">{LAYER_IDS.map((_, i) => layerCard(i, false))}</div>
+          <div className="space-y-4">{results.map((_, i) => layerCard(i, i === step))}</div>
         )}
 
+        <button
+          type="button"
+          className={`${btn} w-full bg-indigo-600 text-white text-2xl py-5`}
+          onClick={complete ? nextRound : nextLayer}
+        >
+          {complete ? 'New card' : mode === 'party' ? 'Pass the paper' : 'Reveal next layer'}
+        </button>
         <div className="flex gap-2">
-          <button type="button" className={`${btn} flex-1 bg-emerald-700 text-white`} onClick={() => { rollEverything(); setStep(0); }}>
-            🎲 Roll All
-          </button>
           <button type="button" className={`${btn} flex-1 bg-white border-2 border-stone-300`} onClick={copy}>
             {copied ? '✓ Copied' : '📋 Copy rolls'}
           </button>
         </div>
         <p className="text-sm text-stone-600">
-          Copy saves the rolls as shown. The page link replays only the <b>starting roll</b>; re-rolls and locks aren't saved in it.
+          Copy saves all revealed rolls. The page link replays only the <b>starting outline</b>. Later layers, re-rolls, and locks aren't saved in it.
         </p>
 
         <section className="rounded-2xl bg-white border-2 border-stone-200 p-4">
