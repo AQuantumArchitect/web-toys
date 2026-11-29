@@ -74,13 +74,13 @@ function App() {
     const info = LAYER_INFO[i];
     return (
       <section
-        key={i}
+        key={`${seed}:${i}`}
         aria-label={info.title}
         className={`rounded-3xl border-4 p-5 ${info.color} ${rolling[i] ? 'dice-roll' : ''}`}
       >
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-stone-600">
-            {i + 1}. {info.title} <span className="normal-case font-medium">· {info.hint}</span>
+        <div className="flex flex-wrap items-start gap-2">
+          <h2 className="text-xl font-bold">
+            Layer {i + 1} of {LAYER_IDS.length} · {info.title} <span className="font-medium">· {info.hint}</span>
           </h2>
           {r.source !== 'base' && (
             <span className="text-xs rounded-full bg-white/70 px-2 py-0.5">{r.source}</span>
@@ -89,8 +89,13 @@ function App() {
         <p className={`mt-3 break-words font-extrabold capitalize leading-tight ${big ? 'text-5xl sm:text-7xl' : 'text-3xl'}`}>
           {r.item}
         </p>
-        <p className={`mt-2 break-words font-semibold ${big ? 'text-3xl sm:text-4xl' : 'text-xl'} text-stone-700`}>{r.modifier}</p>
-        <p className="mt-1 text-sm text-stone-500">{r.category}</p>
+        <details className="mt-2 text-sm text-stone-700">
+          <summary className="w-fit cursor-pointer rounded px-1 py-2 focus-visible:outline focus-visible:outline-2">
+            <span className="text-[0.65rem] font-semibold">optional</span> more
+          </summary>
+          <p className="mt-1 break-words"><strong>Twist:</strong> {r.modifier}</p>
+          <p className="mt-1 break-words"><strong>From:</strong> {r.category}</p>
+        </details>
         {i === step && (
           <div className="mt-4 flex flex-wrap gap-2">
             <button
@@ -164,12 +169,7 @@ function App() {
         )}
 
         {mode === 'party' ? (
-          <>
-            <p className="text-center font-semibold text-stone-600" aria-live="polite">
-              Layer {step + 1} of 3 · {players} players
-            </p>
-            {layerCard(step, true)}
-          </>
+          <div aria-live="polite">{layerCard(step, true)}</div>
         ) : (
           <div className="space-y-4">{results.map((_, i) => layerCard(i, i === step))}</div>
         )}
@@ -201,10 +201,11 @@ function App() {
       </main>
       <section className="layer-roll-print">
         <h1 className="mb-4 text-2xl font-bold">Layer Roll</h1>
-        {results.map(({ item, modifier }, i) => (
+        {results.map(({ item, modifier, category }, i) => (
           <section key={LAYER_IDS[i]} className="mb-4">
             <h2 className="font-bold">{LAYER_INFO[i].title}</h2>
             <p>{item}, {modifier}</p>
+            <p>From: {category}</p>
           </section>
         ))}
         {seed && <p className="text-sm">Seed: {seed}</p>}

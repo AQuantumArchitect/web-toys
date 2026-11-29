@@ -60,13 +60,29 @@ test('readUrl parses seed and ignores unknown themes', () => {
   assert.deepEqual(readUrl('?theme=nope'), { seed: '', theme: '' });
 });
 
+test('each layer card has a native disclosure that starts closed and reveals labeled extras', () => {
+  const source = readFileSync(new URL('../src/layers.jsx', import.meta.url), 'utf8');
+  const card = source.split('const layerCard =')[1]?.split('const seg =')[0];
+  assert.ok(card);
+  assert.match(card, /Layer \{i \+ 1\} of \{LAYER_IDS\.length\} · \{info\.title\}/);
+  const disclosure = card.match(/<details\b([^>]*)>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/);
+  assert.ok(disclosure);
+  const [markup, attributes, label, extras] = disclosure;
+  assert.doesNotMatch(attributes, /\bopen\b/);
+  assert.match(label, />optional<\/span> more/);
+  assert.match(extras, /Twist:<\/strong> \{r\.modifier\}/);
+  assert.match(extras, /From:<\/strong> \{r\.category\}/);
+  assert.doesNotMatch(card.replace(markup, ''), /r\.(modifier|category)/);
+});
+
 test('the print sheet contains all current prompts and the optional seed', () => {
   const source = readFileSync(new URL('../src/layers.jsx', import.meta.url), 'utf8');
   const sheet = source.split('<section className="layer-roll-print">')[1]?.split('<SiteFooter>')[0];
   assert.ok(sheet);
-  assert.match(sheet, /results\.map\(\(\{ item, modifier \}, i\)/);
+  assert.match(sheet, /results\.map\(\(\{ item, modifier, category \}, i\)/);
   assert.match(sheet, /\{LAYER_INFO\[i\]\.title\}/);
   assert.match(sheet, /\{item\}, \{modifier\}/);
+  assert.match(sheet, /From: \{category\}/);
   assert.match(sheet, /\{seed && <p[^>]*>Seed: \{seed\}<\/p>\}/);
   assert.doesNotMatch(sheet, /<button\b|\bmode\b/);
 });
