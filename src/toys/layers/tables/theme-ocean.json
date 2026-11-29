@@ -5,31 +5,183 @@
     {
       "id": "outline",
       "categories": {
-        "Deep sea dwellers": ["anglerfish", "narwhal", "manta ray", "sea dragon", "giant squid", "starfish", "walrus", "sea serpent"],
-        "Ocean places and craft": ["sunken ship", "coral castle", "diving bell", "underwater cave", "pirate raft", "sea stack", "kelp forest", "shipwreck lighthouse"]
+        "Deep sea dwellers": [
+          "anglerfish", "narwhal", "manta ray", "sea dragon", "giant squid",
+          "starfish", "walrus", "sea serpent", "nautilus", "gulper eel",
+          "dumbo octopus", "oarfish", "glass squid", "barreleye", "siphonophore",
+          "spider crab"
+        ],
+        "Ocean places and craft": [
+          "sunken ship", "coral castle", "diving bell", "underwater cave", "pirate raft",
+          "sea stack", "kelp forest", "shipwreck lighthouse", "research vessel", "harbor ferry",
+          "oyster barge", "pilot boat", "catamaran", "cable ship", "floating dock",
+          "outrigger canoe"
+        ],
+        "Shore birds": [
+          "sandpiper", "avocet", "oystercatcher", "cormorant", "tern",
+          "skimmer", "gannet", "plover", "gull", "frigatebird",
+          "curlew", "turnstone", "godwit", "egret", "auk",
+          "flamingo chick"
+        ],
+        "Coastal landforms": [
+          "tidal inlet", "barrier island", "sea arch", "shingle spit", "salt marsh",
+          "headland", "sandbar", "atoll", "rock pool", "pebble beach",
+          "sea cliff", "blowhole", "estuary", "cove", "tidal flat",
+          "basalt causeway"
+        ],
+        "Harbor structures": [
+          "boat lift", "signal tower", "breakwater", "harbormaster's hut", "lifeguard stand",
+          "dry dock", "floating pontoon", "slipway", "swinging gangway", "net shed",
+          "mooring post", "signal mast", "fish market", "foghorn tower", "dockside crane",
+          "harbor wall"
+        ],
+        "Deck equipment": [
+          "capstan", "sextant", "ship's wheel", "sounding line", "windlass",
+          "bilge pump", "hand winch", "rope fender", "weather vane", "sailmaker's bench",
+          "tiller", "life ring", "oar", "anchor buoy", "wind scoop",
+          "ship's bell"
+        ],
+        "Seaside boardwalk": [
+          "bathing hut", "saltwater taffy stand", "band pavilion", "beach umbrella",
+          "saltwater aquarium", "deck chair", "pedal skiff", "postcard kiosk", "sand sculpture",
+          "striped changing tent", "seafront tram", "windbreak", "souvenir stall",
+          "paddling pool", "coin telescope", "donkey cart"
+        ]
       },
       "modifier": {
-        "items": ["swimming in circles", "blowing bubbles", "riding a current", "diving deep", "surfing a wave", "sinking slowly", "hiding in the kelp", "splashing about"]
+        "items": [
+          "swimming in circles", "blowing bubbles", "riding a current", "diving deep",
+          "surfing a wave", "sinking slowly", "hiding in the kelp", "splashing about",
+          "bobbing between swells", "trimming a sail", "following a wake",
+          "listening for a foghorn", "turning with the tide", "floating belly up",
+          "picking through seaweed", "paddling for shore", "coiling a line",
+          "dipping below the foam", "skimming the shallows", "rattling a shell",
+          "signaling from the bow", "hauling a basket", "rocking at anchor",
+          "feeling for a breeze", "building a sand tower", "listening through a shell",
+          "shaking sand from a shoe", "waving a beach towel"
+        ]
       }
     },
     {
       "id": "mid",
       "categories": {
-        "Sea textures": ["barnacles", "coral branches", "seaweed", "sea foam", "shell crusts", "tentacles", "fins", "pearl patches"],
-        "Tide patterns": ["ripples", "tide lines", "wave curls", "sand ripples", "net patterns", "scale rows", "current streaks", "sunlight beams"]
+        "Sea textures": [
+          "barnacles", "coral branches", "seaweed", "sea foam", "shell crusts",
+          "tentacles", "fins", "pearl patches", "anemone frills", "sponge pores",
+          "urchin spines", "kelp ribbons", "pearly shell lining", "limpet ridges",
+          "sea grape clusters", "sandworm tubes"
+        ],
+        "Tide patterns": [
+          "ripples", "tide lines", "wave curls", "sand ripples", "net patterns",
+          "scale rows", "current streaks", "sunlight beams", "foam lace", "scoured hollows",
+          "herringbone ripples", "braided tide channels", "silt fans", "eddying swirls",
+          "backwash stripes", "tide wrack bands"
+        ],
+        "Sails and nets": [
+          "triangular canvas panels", "reefing cords", "rope mesh", "tarred twine", "gathered sailcloth",
+          "patched canvas", "bound rope ends", "braided hawsers", "diamond netting",
+          "overlapping sail seams", "knotted float lines", "folds along a sail edge", "furled canvas",
+          "taut rigging", "net mending loops", "striped awning cloth"
+        ],
+        "Hull surfaces": [
+          "overlapping hull planks", "caulked seams", "curved ribs", "waterline paint",
+          "copper sheathing", "deck grating", "bilge boards", "scuffed rub rails",
+          "varnished teak", "curved steel strips", "painted side rails", "polished handrails",
+          "rubber edging", "overlapping keel plates", "reeled cable", "slatted hatch covers"
+        ],
+        "Shallows and sand": [
+          "shelly grit", "silt layers", "mica sand", "waterlogged driftwood",
+          "smooth beach gravel", "mudflat ridges", "salt pans", "pressed eelgrass",
+          "broken shell beds", "clumped wet sand", "worm cast spirals", "water-worn cobbles",
+          "chalky ledges", "shell imprints", "dark sand streaks", "oyster banks"
+        ],
+        "Ocean light": [
+          "webs of sunlight", "wavy reflections", "dappled shallows", "bands of blue shade",
+          "plankton glow", "silver wave crests", "moonlit streaks", "flickering surface light",
+          "distorted shadows", "green glass gleams", "bright foam rims", "dark kelp silhouettes",
+          "shimmering sand bars", "flashes of nacre", "deep blue gradients", "glints on wet rock"
+        ],
+        "Seaside fabrics": [
+          "striped beach toweling", "canvas chair bands", "parasol scallops", "windbreak panels",
+          "terry loops", "sailor collar stripes", "faded deckchair cloth", "awning valances",
+          "fringed towel hems", "knotted hammock mesh", "wetsuit seams",
+          "flapping pennant strings", "tasseled shade cloth", "rippling tent cloth",
+          "patches of oilskin", "corded espadrille soles"
+        ]
       },
       "modifier": {
-        "items": ["on the ocean floor", "in a tide pool", "during a big wave", "in a coral reef", "beneath a ship", "in a stormy sea", "beside a whirlpool", "at low tide"]
+        "items": [
+          "on the ocean floor", "in a tide pool", "during a big wave", "in a coral reef",
+          "beneath a ship", "in a stormy sea", "beside a whirlpool", "at low tide",
+          "inside a sea cave", "near a buoy at dawn", "in a sheltered cove",
+          "below the ferry dock", "under a billowing sail", "in a moonlit bay",
+          "along a windy causeway", "beside a net loft", "at a tidal crossing",
+          "in the lee of a headland", "near a bubbling vent", "in the surf at dusk",
+          "above a shallow sandbank", "beyond the harbor lights", "among floating mangrove seeds",
+          "under the ice at sea", "under a striped parasol", "on a rain-speckled dinghy",
+          "outside a saltwater bath", "on a misty boardwalk"
+        ]
       }
     },
     {
       "id": "fine",
       "categories": {
-        "Beach bits": ["a seashell", "a tiny anchor", "a pearl", "a sand dollar", "a fishing hook", "a message bottle", "a small compass", "a sea glass chip"],
-        "Little swimmers": ["tiny fish", "a hermit crab", "a minnow school", "a baby seahorse", "a clam", "a plankton cloud", "a tiny shrimp", "a sea snail"]
+        "Beach bits": [
+          "a seashell", "a tiny anchor", "a pearl", "a sand dollar", "a fishing hook",
+          "a message bottle", "a small compass", "a sea glass chip", "a striped pebble",
+          "a curl of driftwood", "a gull feather", "a knotted weed stem", "a scrap of sea sponge",
+          "a bottle stopper", "a curl of dried kelp", "a sea bean"
+        ],
+        "Little swimmers": [
+          "tiny fish", "a hermit crab", "a minnow school", "a baby seahorse", "a clam",
+          "a plankton cloud", "a tiny shrimp", "a sea snail", "a pipefish", "a baby cuttlefish",
+          "a sand goby", "a glass shrimp", "a little blenny", "a comb jelly", "a sea butterfly",
+          "a darting fry"
+        ],
+        "Signal details": [
+          "a forked pennant", "a buoy stripe", "a fog bell tongue", "a checkered burgee",
+          "a light flash mark", "a call sign plate", "a striped windsock", "a lookout's whistle",
+          "a tiny cone marker", "a pennant clip", "a lamp shutter", "a knot in a flag line",
+          "a little signal mirror", "a pennant point", "a marker buoy cap", "a colored lamp lens"
+        ],
+        "Boat fittings": [
+          "a brass cleat", "a tiny oarlock", "a drain plug", "a grooved pulley wheel", "a band of tight twine",
+          "a sail eyelet", "a shackle pin", "a rope guide", "a mast ring", "a hatch handle",
+          "a painted draft mark", "a tiller peg", "a pulley axle", "a rope end cap",
+          "a cabin latch", "a deck screw"
+        ],
+        "Tide pool details": [
+          "a limpet cap", "a whelk spiral", "a kelp float", "a periwinkle trail",
+          "a barnacle flap", "a brittle star tip", "a scallop groove", "a shrimp whisker",
+          "an urchin spine", "a mussel thread", "a crab claw print", "a spiral tube shell",
+          "a sponge pore", "a sea lettuce ruffle", "an oyster lip", "a sea star footprint"
+        ],
+        "Chart marks": [
+          "a depth number", "a tiny reef symbol", "a tide arrow", "a chart grid cross",
+          "a dotted ferry route", "a compass petal", "a sounding dot", "a harbor initial",
+          "a shoal outline", "a lighthouse ray", "a bay label", "a buoy triangle",
+          "a curling course line", "a chart fold nick", "a penciled compass bearing", "a latitude tick"
+        ],
+        "Pier souvenirs": [
+          "a shell cameo", "a postcard corner", "a tiny lighthouse badge", "a salt taffy wrapper",
+          "a pier token", "a pennant souvenir", "a windwheel stick", "a sand mold",
+          "a tiny paper boat", "a scallop stamp", "a paper parasol", "a cone crumb",
+          "a striped candy twist", "a driftwood button", "a faded ferry stub",
+          "a tiny knotted bracelet"
+        ]
       },
       "modifier": {
-        "items": ["blows tiny bubbles", "glows like a jellyfish", "sings like a whale", "is always a bit damp", "points toward home", "tastes of salt", "ripples when it moves", "washes in and out"]
+        "items": [
+          "blows tiny bubbles", "glows like a jellyfish", "sings like a whale",
+          "is always a bit damp", "points toward home", "tastes of salt", "ripples when it moves",
+          "washes in and out", "keeps a tide in its pocket", "chimes when a wave breaks",
+          "reflects a fish instead", "smells of salt at noon", "pulls foam into spirals",
+          "sways without a current", "is lined with moonlit sand", "echoes a distant gull",
+          "folds shut at low tide", "grows pearls on rainy days", "blinks to a buoy's bell",
+          "trails a ribbon of brine", "paints stripes on ripples", "knows the next high tide",
+          "turns glassy in a breeze", "holds a thimbleful of sea", "folds a wave into a fan",
+          "blushes as pink as coral", "squeaks like wet sand", "hides when the mist lifts"
+        ]
       }
     }
   ]

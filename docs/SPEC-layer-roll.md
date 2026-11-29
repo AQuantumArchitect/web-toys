@@ -30,4 +30,4 @@ Do not copy word lists, table layouts or text from *Fantasy Genesis* (the book i
 - Copy-to-clipboard text: "Outline: a tree, sprinting. Mid: covered in rivets, under a waterfall. Fine: tiny glowing buttons, hums when touched."
 
 ## Size target
-Each sub-table at least 8 items; at least 8 categories per layer. Keep tables in plain JSON/JS data files so non-coders can extend them.
+Each base layer has at least 16 categories with at least 24 items each, plus at least 60 modifiers. Each layer in a theme pack has at least 6 categories with at least 16 items each, plus at least 24 modifiers. Keep tables in plain JSON/JS data files so non-coders can extend them.

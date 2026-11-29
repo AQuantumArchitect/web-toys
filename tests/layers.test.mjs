@@ -5,6 +5,7 @@ import { makeRng, rollLayer, rollAll, baseTable, themes } from '../src/toys/laye
 
 const tablesDir = new URL('../src/toys/layers/tables/', import.meta.url);
 const base = JSON.parse(readFileSync(new URL('base.json', tablesDir), 'utf8'));
+const allTables = [['base', base], ...Object.entries(themes)];
 
 test('same seed gives the same result; different seeds differ', () => {
   assert.deepEqual(rollAll(makeRng('abc')), rollAll(makeRng('abc')));
@@ -57,19 +58,17 @@ test('theme mixes roughly half base, half theme', () => {
 });
 
 test('every table meets the size minimums', () => {
-  assert.equal(base.layers.length, 3);
-  for (const l of base.layers) {
-    const cats = Object.entries(l.categories);
-    assert.ok(cats.length >= 8, `${l.id} categories`);
-    for (const [c, items] of cats) assert.ok(items.length >= 8, `${l.id}/${c}`);
-    assert.ok(l.modifier.items.length >= 8, `${l.id} modifier`);
-  }
-  for (const [name, t] of Object.entries(themes)) {
-    assert.equal(t.layers.length, 3, name);
-    for (const l of t.layers) {
-      assert.ok(Object.keys(l.categories).length >= 2, `${name} ${l.id}`);
-      for (const [c, items] of Object.entries(l.categories)) assert.ok(items.length >= 8, `${name}/${c}`);
-      assert.ok(l.modifier.items.length >= 8, `${name} ${l.id} modifier`);
+  for (const [name, table] of allTables) {
+    const [minCategories, minItems, minModifiers] = name === 'base' ? [16, 24, 60] : [6, 16, 24];
+    assert.deepEqual(table.layers.map(layer => layer.id), ['outline', 'mid', 'fine'], name);
+    for (const layer of table.layers) {
+      const where = `${name}/${layer.id}`;
+      const categoryNames = Object.keys(layer.categories).map(key => key.toLowerCase());
+      assert.ok(new Set(categoryNames).size >= minCategories, `${where} needs ${minCategories} categories`);
+      for (const [category, items] of Object.entries(layer.categories)) {
+        assert.ok(items.length >= minItems, `${where}/${category} needs ${minItems} items`);
+      }
+      assert.ok(layer.modifier.items.length >= minModifiers, `${where} needs ${minModifiers} modifiers`);
     }
   }
 });
@@ -80,7 +79,6 @@ test('outline includes non-creature core types', () => {
     assert.ok(all.includes(w), w);
 });
 
-const allTables = [['base', base], ...Object.entries(themes)];
 const strings = (l) => [...Object.values(l.categories).flat(), ...l.modifier.items];
 
 test('no item string appears in two different layers', () => {
