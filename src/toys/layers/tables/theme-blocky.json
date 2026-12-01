@@ -1,190 +1,74 @@
 {
-  "name": "blocky",
   "label": "Blocky world",
-  "layers": [
-    {
-      "id": "outline",
-      "categories": {
-        "Cube critters": [
-          "cube sheep", "square pig", "boxy cow", "blocky chicken", "cube wolf",
-          "pixel cat", "square squid", "cube bee", "angular armadillo", "stepped chameleon",
-          "box turtle", "brick-shaped beetle", "notched gecko", "zigzag caterpillar",
-          "cuboid capybara", "flat-sided toad"
-        ],
-        "Cube monsters": [
-          "sneaky cube critter", "grumpy block ghost", "stacked slime", "tall shadow cube",
-          "pixel skeleton", "moss golem", "lava blob", "cave lurker", "jigsaw giant",
-          "cupboard goblin", "crooked tile troll", "wobbly slab ogre", "walking cairn",
-          "pile of peeking bricks", "shy prism imp", "corner gremlin"
-        ],
-        "Puzzle shapes": [
-          "corner piece", "sliding tile", "notched cube", "stepped pyramid", "hollow frame",
-          "stacking ring", "interlocking cross", "hinged square", "folding cube", "wedge piece",
-          "puzzle tower", "zigzag prism", "balance block", "square arch", "offset block pair",
-          "slotted plank"
-        ],
-        "Block town": [
-          "terraced hall", "flat-roofed kiosk", "stair-step tower", "stacked apartments",
-          "cubicle hotel", "square bell tower", "box theater", "brick pavilion", "courtyard cube",
-          "tiered fountain", "arched block depot", "rooftop plaza", "block arcade",
-          "square clock face", "corner bakery", "brick viaduct"
-        ],
-        "Stepped landscapes": [
-          "flat-topped butte", "square sinkhole", "rock staircase", "blocky inlet",
-          "zigzag ravine", "terraced basin", "sheer-sided plateau", "tile marsh",
-          "stair-step falls", "notched ridge", "ledge garden", "boulder stack", "slab island",
-          "stepped valley", "box canyon", "cubical grotto"
-        ],
-        "Workshop movers": [
-          "brick lift", "rail trolley", "stacking crane", "belt conveyor", "tipper wagon",
-          "square-wheeled scooter", "pallet truck", "gantry hoist", "hopper cart",
-          "sliding platform", "block sorter", "rack railway", "pushcart", "tile press",
-          "lifting jack", "counterweight elevator"
-        ],
-        "Folded paper town": [
-          "box kite", "carton cottage", "paper lantern cube", "foldout theater", "gift box",
-          "hinged pencil box", "carton bus", "folding paper stool", "window box stage",
-          "pop-up clock tower", "paper windmill", "folded treasure chest", "paper bandstand",
-          "cardboard fort", "carton puppet", "foldout bookshop"
-        ]
-      },
-      "modifier": {
-        "items": [
-          "digging down", "stacking itself", "building a staircase", "mining for ore",
-          "crafting something", "dropping blocks", "hopping in squares", "carrying a pickaxe",
-          "turning one corner at a time", "sliding into a slot", "unstacking a tower",
-          "flipping end over end", "leaving square footprints", "hauling a slab",
-          "lining up edges", "pivoting on a corner", "shuffling sideways",
-          "unfolding into a strip", "filling in a gap", "climbing one ledge", "tiling a path",
-          "swapping places", "standing on one block", "peeking around a pillar",
-          "folding along a dotted line", "popping up from a page", "waving a paper flap",
-          "tucking in a corner"
-        ]
-      }
+  "shape": {
+    "Made thing": {
+      "At the bench": [
+        "pickaxe",
+        "bucket",
+        "pulley",
+        "spade",
+        "lever",
+        "cart",
+        "piston",
+        "cog"
+      ]
     },
-    {
-      "id": "mid",
-      "categories": {
-        "Block materials": [
-          "dirt blocks", "cobble blocks", "glass blocks", "wool blocks", "sand blocks",
-          "clay blocks", "brick blocks", "gravel blocks", "cork cubes", "pressed straw blocks",
-          "stacked slate", "chalk bricks", "salt blocks", "wax bricks", "packed snow blocks",
-          "squared timber"
-        ],
-        "Ores and veins": [
-          "coal chunks", "iron veins", "gold nuggets", "gem ore", "copper veins",
-          "stone seams", "glowing ore", "emerald-green ore", "mica bands", "silver seams",
-          "pyrite cubes", "tin flecks", "agate layers", "quartz pockets", "malachite rings",
-          "feldspar bands"
-        ],
-        "Tile patterns": [
-          "offset tile rows", "nested square bands", "notched spirals", "zigzag grout",
-          "two-tone steps", "staggered corners", "pixel rosettes", "tiled pinwheels",
-          "square fish scales", "interlocking elbows", "gridded chevrons", "alternating bars",
-          "stepped diamonds", "woven tile paths", "four-tile fans", "checker borders"
-        ],
-        "Edges and joints": [
-          "beveled corners", "finger joints", "stepped edges", "square dowels", "miter seams",
-          "brick teeth", "notched lips", "overlapping slabs", "dovetail slots", "corner caps",
-          "locking tabs", "peg sockets", "chamfered steps", "flush seams", "square joint holes",
-          "rounded block edges"
-        ],
-        "Garden squares": [
-          "seedling grids", "tufted sod cubes", "mossy brick faces", "square lily beds",
-          "terraced sprouts", "clover squares", "trimmed hedge tiers", "stacked turf",
-          "boxwood rows", "checkerboard lawns", "root-filled tiles", "square bark chips",
-          "stepped topiary", "vine-covered corners", "raised soil grids", "terraced fern beds"
-        ],
-        "Packing surfaces": [
-          "fluted card", "foam corner pads", "crinkled wrapping", "taped folds", "straw padding",
-          "folded carton flaps", "striped paper tape", "spongy dividers", "flat cardboard trays",
-          "paper shreds", "corrugated sleeves", "square foam cells", "joined box lids",
-          "ribbed packing strips", "crumpled paper", "overlapping labels"
-        ],
-        "Patchwork squares": [
-          "quilt blocks", "corduroy tiles", "gridded felt", "satin squares",
-          "stair-step stitching", "tiny log cabin patterns", "checkerboard flannel",
-          "tucked cloth corners", "square lace inserts", "stepped fabric bands",
-          "striped patch rows", "stitched grid lines", "windowpane checks", "four-patch seams",
-          "square fringe knots", "chunky waffle weave"
-        ]
-      },
-      "modifier": {
-        "items": [
-          "deep in a mine", "on a square hill", "next to a lava pool", "in a pixel forest",
-          "on a block bridge", "in a cube village", "beside a mine cart track",
-          "under a square moon", "under a stepped awning", "beside a tiled canal",
-          "inside a packing crate", "on a tiered rooftop", "in a garden of squares",
-          "below a brick clock", "at a puzzle fair", "on a grid of stepping pads",
-          "beneath a leaning stack", "inside a chalk quarry", "at a block print shop",
-          "between cube hedges", "in a box kite shed", "beside a stack of tiles",
-          "in a low square tunnel", "at a sawtooth ridge", "in a tilted carton",
-          "under a patchwork canopy", "in a tiled moon garden", "on the puzzle shop counter"
-        ]
-      }
+    "Structure": {
+      "Built in blocks": [
+        "kiln",
+        "well",
+        "vault",
+        "buttress",
+        "pillar",
+        "lintel",
+        "trestle",
+        "barricade"
+      ]
     },
-    {
-      "id": "fine",
-      "categories": {
-        "Tools and torches": [
-          "a tiny pickaxe", "a wall torch", "a little shovel", "a wooden axe", "a tool belt",
-          "a lantern block", "a mini furnace", "a signpost", "a stub of chalk", "a pocket level",
-          "a little mallet", "a ruler notch", "a folded tool roll", "a wick tip", "a brush nub",
-          "a tiny plumb bob"
-        ],
-        "Pixel bits": [
-          "pixel hearts", "square eyes", "a pixel sparkle", "tiny cubes", "a block button",
-          "a checker patch", "a pixel flower", "a square flag", "a pixel treble clef", "a pixel curl",
-          "a dotted cursor", "a square blush", "a four-dot grin", "a jagged glint",
-          "a pixel raindrop", "a checkered eyelid"
-        ],
-        "Corner fittings": [
-          "a corner shoe", "a brass elbow", "a corner stud", "a tiny angle bracket",
-          "a hinge leaf", "a rubber foot", "a square washer", "a corner stitch", "a chipped cap",
-          "a folded metal tab", "a tiny shim", "a felt bumper", "a square peg end", "a joint pin",
-          "a locking clip", "a corner strap"
-        ],
-        "Grid glyphs": [
-          "a boxed plus", "a stepped arrow", "a dotted numeral", "a square spiral stamp",
-          "a grid coordinate", "an empty checkbox", "a four-square seal", "a block letter",
-          "a pixel paw print", "a boxed dot", "a tiny grid key", "a corner guide",
-          "a dotted square", "a right-angle mark", "a stepped comma", "a tile tally"
-        ],
-        "Box keepsakes": [
-          "a ticket square", "a folded paper cube", "a tiny crate label", "a flat tile charm",
-          "a square bead", "a matchbox lid", "a box latch", "a tiny wrapped gift",
-          "a block eraser", "a small sample brick", "a photo booth print", "a game tile pouch",
-          "a hinged trinket box", "a checkerboard ribbon", "a box-top stamp",
-          "a puzzle-piece pin"
-        ],
-        "Little chips": [
-          "a nick in one edge", "a bit of brick dust", "a square notch", "a loose tile chip",
-          "a chalky corner", "a sliver of grout", "a chipped tile face", "a fleck of cork",
-          "a square dent", "a tuft of packing straw", "a nicked peg", "a snapped chalk tip",
-          "a scrap of veneer", "a crinkled tape end", "a loose foam square", "a crease in a flap"
-        ],
-        "Snack squares": [
-          "a caramel cube", "a square jelly sweet", "a wafer tile", "a cracker corner",
-          "a checkerboard biscuit", "a squared melon bite", "a brownie edge", "a toast square",
-          "a fudge crumb", "a chunk of holey cheese", "a waffle grid chip", "a square mint",
-          "a stack of cereal squares", "a tofu cube", "a chocolate square",
-          "a square of fruit leather"
-        ]
-      },
-      "modifier": {
-        "items": [
-          "breaks into tiny cubes", "drops a surprise item", "glows like a torch",
-          "makes a plink sound", "is made of one block", "rebuilds itself overnight",
-          "is secretly hollow", "blinks in squares", "has exactly eight echoes",
-          "only fits sideways", "clicks once per corner", "unfolds into six faces",
-          "sheds square shadows", "turns a quarter turn at dusk", "counts in rows of four",
-          "folds its corners in", "always lands on one edge", "casts a staircase shadow",
-          "flashes one tile at a time", "grows a ledge when tilted", "leaks dots from a corner",
-          "rolls with a soft clack", "hides its top face", "finds the missing piece",
-          "melts into perfect tiles", "toasts its edges in sunlight", "turns flat when folded",
-          "sheds a corner when it hiccups"
-        ]
-      }
+    "Element": {
+      "In the seam": [
+        "ingot",
+        "diamond",
+        "ruby",
+        "emerald",
+        "garnet",
+        "topaz"
+      ]
+    },
+    "Landscape": {
+      "Excavation": [
+        "quarry",
+        "pit",
+        "terrace",
+        "knoll",
+        "bluff"
+      ]
     }
-  ]
+  },
+  "style": {
+    "Structure": {
+      "Course by course": [
+        {"word": "Corbelled", "hint": "Nudge each square course beyond the last."},
+        {"word": "Crenellated", "hint": "Alternate raised blocks with neat gaps."},
+        {"word": "Mortared", "hint": "Leave a pale joint between dark blocks."},
+        {"word": "Keyed stone", "hint": "Interlock the corners with square teeth."}
+      ]
+    },
+    "Made thing": {
+      "Voxel craft": [
+        {"word": "Voxel", "hint": "Build each curve from tiny square steps."},
+        {"word": "Pixel dither", "hint": "Shade with alternating checks of two values."},
+        {"word": "Isometric", "hint": "Run edges along three fixed directions."},
+        {"word": "Tile repeat", "hint": "Fit the same small motif into every square."}
+      ]
+    },
+    "Element": {
+      "Cutaway": [
+        {"word": "Ore flecks", "hint": "Scatter small bright cubes through darker rock."},
+        {"word": "Cleavage planes", "hint": "Split each surface along flat parallel cuts."},
+        {"word": "Banded ore", "hint": "Alternate solid bars with gritty seams."},
+        {"word": "Block ice", "hint": "Leave white corners on transparent blocks."}
+      ]
+    }
+  }
 }

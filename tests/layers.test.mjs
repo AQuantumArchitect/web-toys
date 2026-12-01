@@ -1,113 +1,134 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { makeRng, rollLayer, rollAll, baseTable, themes } from '../src/toys/layers/roll.js';
+import { baseTable, getCollection, makeRng, rollShape, rollStyle, rollTwist, themes } from '../src/toys/layers/roll.js';
 
-const tablesDir = new URL('../src/toys/layers/tables/', import.meta.url);
-const base = JSON.parse(readFileSync(new URL('base.json', tablesDir), 'utf8'));
-const allTables = [['base', base], ...Object.entries(themes)];
+const kingdoms = ['Creature', 'Plant', 'Element', 'Made thing', 'Structure', 'Landscape'];
+const packs = ['', ...Object.keys(themes)];
 
-test('same seed gives the same result; different seeds differ', () => {
-  assert.deepEqual(rollAll(makeRng('abc')), rollAll(makeRng('abc')));
-  assert.deepEqual(rollAll(makeRng(42), { theme: 'space' }), rollAll(makeRng(42), { theme: 'space' }));
-  const seen = new Set();
-  for (let s = 0; s < 20; s++) seen.add(JSON.stringify(rollAll(makeRng(s))));
-  assert.ok(seen.size > 15);
+test('every branch holds original drawable prompts and packs extend known kingdoms', () => {
+  const shapes = new Set();
+  const details = new Set();
+  function unique(seen, word) {
+    assert.ok(word.trim() && word === word.trim());
+    assert.ok(!seen.has(word.toLowerCase()), `Duplicate: ${word}`);
+    seen.add(word.toLowerCase());
+  }
+  function detail(entry) {
+    unique(details, entry.word);
+    assert.match(entry.hint, /^[A-Z].+\.$/);
+    assert.ok(entry.hint.split(' ').length <= 16);
+  }
+  for (const data of [baseTable, ...Object.values(themes)]) {
+    for (const pass of ['shape', 'style']) {
+      assert.ok(Object.keys(data[pass]).length);
+      for (const [kingdom, categories] of Object.entries(data[pass])) {
+        assert.ok(kingdoms.includes(kingdom));
+        assert.ok(Object.keys(categories).length);
+        for (const [category, entries] of Object.entries(categories)) {
+          assert.ok(category.trim() && Array.isArray(entries) && entries.length);
+          if (data !== baseTable) assert.ok(!Object.hasOwn(baseTable[pass][kingdom], category));
+          for (const entry of entries) {
+            if (pass === 'shape') {
+              assert.match(entry, /^[a-z]+(?: \/ [a-z]+)?$/, entry);
+              for (const noun of entry.split(' / ')) unique(shapes, noun);
+            } else detail(entry);
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual(Object.keys(baseTable.twist), ['Emotion', 'Action']);
+  for (const entries of Object.values(baseTable.twist)) {
+    assert.ok(entries.length);
+    entries.forEach(detail);
+  }
+  assert.ok(getCollection().shapes >= 200);
+  for (const role of ['shape', 'style']) assert.deepEqual(Object.keys(baseTable[role]), kingdoms);
+  assert.ok(Object.values(baseTable.style).flatMap(Object.values).flat().length >= 100);
 });
 
-test('rollAll returns exactly 3 layers, in order', () => {
-  const r = rollAll(makeRng(1));
-  assert.equal(r.length, 3);
-  assert.deepEqual(r.map((x) => x.layer), ['outline', 'mid', 'fine']);
-  for (const x of r) assert.ok(x.category && x.item && x.modifier);
+test('tables retain the kid-friendly, generic theme-pack vocabulary', () => {
+  const deny = /\b(blood|gore|kill|dead|death|die|gun|bomb|drug|beer|wine|sexy|nude|naked|skull|murder|suicide|unicorn|rainbow|minecraft|enderman|creeper|zombie|steve|fantasy genesis)/i;
+  for (const data of [baseTable, ...Object.values(themes)]) assert.doesNotMatch(JSON.stringify(data), deny);
 });
 
-test('rolled values come from the tables', () => {
-  for (let s = 0; s < 50; s++) {
-    rollAll(makeRng(s)).forEach((x, i) => {
-      const l = baseTable.layers[i];
-      assert.ok(l.categories[x.category].includes(x.item));
-      assert.ok(l.modifier.items.includes(x.modifier));
-    });
+test('pair totals count reachable ordered prompts and exclude same-kingdom styles', () => {
+  for (const pack of packs) {
+    const table = getCollection(pack);
+    const pairs = new Set();
+    const shapes = new Set();
+    for (const [kingdom, categories] of Object.entries(table.shape)) {
+      for (const shape of Object.values(categories).flat()) {
+        shapes.add(shape);
+        for (const [other, branches] of Object.entries(table.style)) {
+          if (kingdom !== other) {
+            for (const { word } of Object.values(branches).flat()) pairs.add(shape + '/' + word);
+          }
+        }
+      }
+    }
+    assert.equal(table.pairs, pairs.size);
+    assert.equal(table.shapes, shapes.size);
   }
 });
 
-test('categories roll independently (all categories reachable)', () => {
-  const rng = makeRng(7);
-  const hit = new Set();
-  for (let n = 0; n < 500; n++) hit.add(rollLayer('outline', rng).category);
-  assert.equal(hit.size, Object.keys(base.layers[0].categories).length);
+test('seeds replay all passes and independent rolls can revisit a leaf', () => {
+  const run = (seed, pack) => {
+    const rng = makeRng(seed);
+    const table = getCollection(pack);
+    const shape = rollShape(rng, table);
+    return [shape, rollStyle(rng, table, shape), rollTwist(rng)];
+  };
+  for (const pack of packs) {
+    assert.deepEqual(run('aster', pack), run('aster', pack));
+    assert.notDeepEqual(run('aster', pack), run('ink', pack));
+  }
+  const zero = () => 0;
+  assert.deepEqual(rollShape(zero, getCollection()), rollShape(zero, getCollection()));
 });
 
-test('lock keeps a layer; re-roll changes the others', () => {
-  const first = rollAll(makeRng(5));
-  const again = rollAll(makeRng(99), { locked: [first[0], null, first[2]] });
-  assert.deepEqual(again[0], first[0]);
-  assert.deepEqual(again[2], first[2]);
-  assert.equal(again[1].layer, 'mid');
-  assert.deepEqual(rollLayer(0, makeRng(1), { locked: first[0] }), first[0]);
-});
-
-test('theme mixes roughly half base, half theme', () => {
-  const rng = makeRng(3);
-  let themed = 0;
-  const N = 2000;
-  for (let n = 0; n < N; n++) if (rollLayer(1, rng, { theme: 'ocean' }).source === 'ocean') themed++;
-  assert.ok(themed / N > 0.4 && themed / N < 0.6, `ratio ${themed / N}`);
-  for (let n = 0; n < 100; n++) assert.equal(rollLayer(0, rng).source, 'base');
-});
-
-test('every table meets the size minimums', () => {
-  for (const [name, table] of allTables) {
-    const [minCategories, minItems, minModifiers] = name === 'base' ? [16, 24, 60] : [6, 16, 24];
-    assert.deepEqual(table.layers.map(layer => layer.id), ['outline', 'mid', 'fine'], name);
-    for (const layer of table.layers) {
-      const where = `${name}/${layer.id}`;
-      const categoryNames = Object.keys(layer.categories).map(key => key.toLowerCase());
-      assert.ok(new Set(categoryNames).size >= minCategories, `${where} needs ${minCategories} categories`);
-      for (const [category, items] of Object.entries(layer.categories)) {
-        assert.ok(items.length >= minItems, `${where}/${category} needs ${minItems} items`);
-      }
-      assert.ok(layer.modifier.items.length >= minModifiers, `${where} needs ${minModifiers} modifiers`);
+test('branch frequencies follow uniform conditional odds at every fork across seeded rolls', () => {
+  // Check observed children against the number of draws that actually reached
+  // their parent. This also exercises pack branches of substantially different sizes.
+  function checkFork(counts, keys) {
+    assert.deepEqual(Object.keys(counts).sort(), [...keys].sort());
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+    const expected = total / keys.length;
+    const tolerance = 6 * Math.sqrt(expected * (1 - 1 / keys.length)) + 1;
+    for (const [key, count] of Object.entries(counts)) {
+      assert.ok(Math.abs(count - expected) < tolerance, `${key}: ${count} vs ${expected}`);
     }
   }
-});
-
-test('outline includes non-creature core types', () => {
-  const all = Object.values(base.layers[0].categories).flat();
-  for (const w of ['castle', 'cave', 'robot', 'portal', 'sailing ship', 'mountain', 'sword', 'altar'])
-    assert.ok(all.includes(w), w);
-});
-
-const strings = (l) => [...Object.values(l.categories).flat(), ...l.modifier.items];
-
-test('no item string appears in two different layers', () => {
-  const owner = new Map();
-  for (const [name, t] of allTables)
-    t.layers.forEach((l) => {
-      for (const s of strings(l)) {
-        const k = s.toLowerCase();
-        assert.ok(!owner.has(k) || owner.get(k) === l.id, `"${s}" in ${owner.get(k)} and ${l.id} (${name})`);
-        owner.set(k, l.id);
-      }
-    });
-});
-
-test('no duplicate items inside a layer', () => {
-  for (const [name, t] of allTables)
-    for (const l of t.layers) {
-      const s = strings(l).map((x) => x.toLowerCase());
-      assert.equal(new Set(s).size, s.length, `${name} ${l.id}`);
+  for (const pack of packs) {
+    const table = getCollection(pack);
+    const forks = new Map();
+    function observe(parent, child) {
+      if (!forks.has(parent)) forks.set(parent, {});
+      const counts = forks.get(parent);
+      counts[child] = (counts[child] || 0) + 1;
     }
-});
-
-test('kid-safety deny-list', () => {
-  const deny = ['blood', 'gore', 'kill', 'dead', 'death', 'die', 'gun', 'bomb', 'drug', 'beer', 'wine', 'sexy', 'nude',
-    'naked', 'skull', 'murder', 'suicide', 'unicorn', 'rainbow', 'minecraft', 'enderman', 'creeper', 'zombie', 'steve',
-    'fantasy genesis'];
-  const re = new RegExp(`\\b(${deny.join('|')})`, 'i');
-  for (const [name, t] of allTables) {
-    for (const l of t.layers) for (const s of strings(l)) assert.ok(!re.test(s), `${name}: "${s}"`);
-    for (const l of t.layers) for (const c of Object.keys(l.categories)) assert.ok(!re.test(c), `${name}: "${c}"`);
+    for (let seed = 0; seed < 48000; seed++) {
+      const rng = makeRng(seed);
+      const shape = rollShape(rng, table);
+      const style = rollStyle(rng, table, shape);
+      assert.notEqual(shape.kingdom, style.kingdom);
+      observe('Shape', shape.kingdom);
+      observe('after ' + shape.kingdom, style.kingdom);
+      for (const { role, kingdom, category, word } of [shape, style]) {
+        observe(role + kingdom, category);
+        observe(role + kingdom + category, word);
+      }
+    }
+    checkFork(forks.get('Shape'), kingdoms);
+    for (const kingdom of kingdoms) {
+      checkFork(forks.get('after ' + kingdom), kingdoms.filter((k) => k !== kingdom));
+      for (const role of ['Shape', 'Style']) {
+        const branches = table[role.toLowerCase()][kingdom];
+        checkFork(forks.get(role + kingdom), Object.keys(branches));
+        for (const [category, entries] of Object.entries(branches)) {
+          checkFork(forks.get(role + kingdom + category), entries.map((e) => e.word || e));
+        }
+      }
+    }
   }
 });

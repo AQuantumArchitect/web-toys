@@ -19,13 +19,21 @@ test('each page has a skip link before a unique, focusable main target', () => {
   }
 });
 
-test('Layer Roll actions use native keyboard-focusable buttons', () => {
+test('drawing controls have native keyboard behavior, names, state and announcements', () => {
   const source = readSource('layers.jsx');
-  const buttons = source.match(/<button\b.*?<\/button>/gs) ?? [];
-  for (const action of ['setMode(\'party\')', 'setMode(\'solo\')', 'changeTheme(id)',
-    'setCard(rerollCurrent)', 'locked: !value.locked', 'onClick={complete ? nextRound : nextLayer}', 'onClick={copy}']) {
-    assert.ok(buttons.some((tag) => tag.includes('type="button"') && tag.includes(action)),
-      `Expected a native button for ${action}`);
+  const buttons = source.match(/<button\b.*?<\/button>/gs);
+  assert.ok(buttons.length);
+  for (const tag of buttons) assert.ok(tag.includes('type="button"'));
+  for (const action of ['setMode(id)', 'setCard(rerollCurrent)', 'locked: !value.locked',
+    'complete ? startRound', 'copy(true)', 'copy(false)', 'window.print()']) {
+    assert.ok(buttons.some((tag) => tag.includes(action)), action);
+  }
+  assert.match(source, /aria-pressed=\{mode === id\}/);
+  assert.match(source, /aria-pressed=\{locked\}/);
+  assert.match(source, /disabled=\{locked\}/);
+  assert.match(source, /role="status" aria-atomic="true"/);
+  for (const label of ['Players', 'Theme pack', 'Exercise']) {
+    assert.match(source, new RegExp('<label>' + label + '\\s*<select'));
   }
   assert.doesNotMatch(source, /tabIndex=\{(?!-1\})|onKeyDown=|onKeyUp=/);
 });

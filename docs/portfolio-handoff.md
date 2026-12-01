@@ -14,21 +14,16 @@ Small, static web toys: no backend, no accounts, no trackers, no external fonts.
 - **Origin:** Born from a backyard marble trebuchet built with his kids.
 - **Screenshot:** `public/screens/trebuchet.png`
 
-## Layer Roll
+## Shape Then Style
 
-- **Live:** https://toys.lukespooner.com/layers/
-- **Pitch:** A three-layer pass-the-paper drawing game: roll an outline, mid details and fine details, draw one layer each, and pass the paper. Works for a party or solo, with optional theme packs and seeded rolls via `?seed=`.
-- **Origin:** A pass-the-paper drawing game played at the family table.
-- **Screenshot:** `public/screens/layers.png`
-
-## Landing page screenshot
-
-`public/screens/landing.png`
+- **Route** `/shape-then-style/` (also available through `/layers/`).
+- **Pitch** Draw a silhouette, then give it the surface of a different kingdom. Share a card to compare interpretations, or pass the drawing around a table.
+- **Preview** `public/screens/shape-then-style.svg`.
 
 ## Honest limits
 
 - Kid Lobber uses simplified physics. It is a rough-estimate toy, not engineering advice. Never launch a person; test only with sandbags.
-- Layer Roll's tables are original, inspired by the layered-prompt idea in *Fantasy Genesis*. No word lists, layouts or text are copied, and it is not affiliated with that book.
+- Shape Then Style uses original prompt lists and drawing hints.
 
 ## Suggested tags
 

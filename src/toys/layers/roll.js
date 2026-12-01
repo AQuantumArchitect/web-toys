@@ -1,5 +1,3 @@
-// Layer Roll: pure, seedable roller over plain-data tables.
-// Tables live in ./tables/*.json so non-coders can extend them.
 import base from './tables/base.json' with { type: 'json' };
 import blocky from './tables/theme-blocky.json' with { type: 'json' };
 import space from './tables/theme-space.json' with { type: 'json' };
@@ -7,7 +5,7 @@ import ocean from './tables/theme-ocean.json' with { type: 'json' };
 
 export const baseTable = base;
 export const themes = { blocky, space, ocean };
-export const LAYER_IDS = ['outline', 'mid', 'fine'];
+export const SHAPE_HINT = 'Draw one big silhouette. Save the details.';
 
 // mulberry32: tiny deterministic PRNG. Accepts a number or a string seed.
 export function makeRng(seed = 0) {
@@ -30,55 +28,58 @@ export function makeRng(seed = 0) {
 
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 
-function layerIndex(layer) {
-  const i = typeof layer === 'number' ? layer : LAYER_IDS.indexOf(layer);
-  if (!(i >= 0 && i < LAYER_IDS.length)) throw new Error(`Unknown layer: ${layer}`);
-  return i;
+// Packs contribute named branches to the same kingdom tree. Every fork
+// gets its own draw, independent of how many leaves sit below it.
+function branches(baseTree, additions = {}) {
+  return Object.fromEntries(Object.entries(baseTree).map(([kingdom, categories]) => [
+    kingdom, { ...categories, ...additions[kingdom] },
+  ]));
 }
 
-/**
- * Roll one layer: a category (independent), an item inside it, and the
- * layer's modifier (behavior / environment / odd property).
- *
- * layer: 0-2 or 'outline' | 'mid' | 'fine'
- * opts:  { theme: 'blocky'|'space'|'ocean'|null, themeMix = 0.5, locked: prevResult|null }
- * A locked result is returned untouched, without consuming rng.
- */
-export function rollLayer(layer, rng, opts = {}) {
-  const i = layerIndex(layer);
-  if (opts.locked) return opts.locked;
-  const { theme = null, themeMix = 0.5 } = opts;
-  const themeTable = theme ? themes[theme] : null;
-  if (theme && !themeTable) throw new Error(`Unknown theme: ${theme}`);
-
-  const pool = (table) => {
-    const l = table.layers[i];
-    return { categories: Object.keys(l.categories), l };
-  };
-  // Each of category and modifier flips its own base/theme coin.
-  const useTheme = () => Boolean(themeTable) && rng() < themeMix;
-
-  const fromTheme = useTheme();
-  const src = fromTheme ? themeTable : base;
-  const { categories, l } = pool(src);
-  const category = pick(rng, categories);
-  const item = pick(rng, l.categories[category]);
-
-  const modTheme = useTheme();
-  const modLayer = (modTheme ? themeTable : base).layers[i];
-  const modifier = pick(rng, modLayer.modifier.items);
-
-  return {
-    layer: LAYER_IDS[i],
-    category,
-    item,
-    modifier,
-    source: fromTheme ? theme : 'base',
-  };
+function collection(pack) {
+  const shape = branches(base.shape, pack?.shape);
+  const style = branches(base.style, pack?.style);
+  const styleCounts = Object.entries(style).map(([kingdom, categories]) => [
+    kingdom, Object.values(categories).reduce((n, words) => n + words.length, 0),
+  ]);
+  let shapes = 0;
+  let pairs = 0;
+  for (const [kingdom, categories] of Object.entries(shape)) {
+    const count = Object.values(categories).flat().length;
+    shapes += count;
+    for (const [other, styles] of styleCounts) {
+      if (other !== kingdom) pairs += count * styles;
+    }
+  }
+  return { shape, style, shapes, pairs };
 }
 
-/** Roll all three layers. opts.locked: array of up to 3 results (or null) to keep. */
-export function rollAll(rng, opts = {}) {
-  const { locked = [], ...rest } = opts;
-  return LAYER_IDS.map((_, i) => rollLayer(i, rng, { ...rest, locked: locked[i] || null }));
+const collections = new Map([['', collection()], ...Object.entries(themes).map(
+  ([id, pack]) => [id, collection(pack)],
+)]);
+
+export function getCollection(theme = '') {
+  const table = collections.get(theme);
+  if (!table) throw new Error('Unknown collection');
+  return table;
+}
+
+export function rollShape(rng, table) {
+  const kingdom = pick(rng, Object.keys(table.shape));
+  const category = pick(rng, Object.keys(table.shape[kingdom]));
+  const word = pick(rng, table.shape[kingdom][category]);
+  return { role: 'Shape', kingdom, category, word, hint: SHAPE_HINT };
+}
+
+export function rollStyle(rng, table, shape) {
+  const kingdom = pick(rng, Object.keys(table.style).filter((k) => k !== shape.kingdom));
+  const category = pick(rng, Object.keys(table.style[kingdom]));
+  const { word, hint } = pick(rng, table.style[kingdom][category]);
+  return { role: 'Style', kingdom, category, word, hint };
+}
+
+export function rollTwist(rng) {
+  const category = pick(rng, Object.keys(base.twist));
+  const { word, hint } = pick(rng, base.twist[category]);
+  return { role: 'Twist', kingdom: 'Gesture', category, word, hint };
 }

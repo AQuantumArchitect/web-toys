@@ -17,7 +17,7 @@ export default function Landing() {
               >
                 <img
                   src={p.shot}
-                  alt={`Screenshot of ${p.name}`}
+                  alt={p.shotAlt ?? `Screenshot of ${p.name}`}
                   width="1000"
                   height="625"
                   className="mb-3 w-full h-auto rounded-lg border border-stone-200"

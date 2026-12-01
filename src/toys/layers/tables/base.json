@@ -1,473 +1,508 @@
 {
-  "name": "base",
-  "layers": [
-    {
-      "id": "outline",
-      "label": "Outline",
-      "categories": {
-        "Land animals": [
-          "fox", "bear", "hedgehog", "tortoise", "camel",
-          "moose", "armadillo", "badger", "pangolin", "capybara",
-          "gazelle", "tapir", "wombat", "ibex", "aardvark",
-          "yak", "lemur", "alpaca", "anteater", "porcupine",
-          "kangaroo", "bison", "meerkat", "sloth"
-        ],
-        "Winged things": [
-          "owl", "dragonfly", "heron", "bat", "hawk",
-          "moth", "pelican", "parrot", "hoopoe", "flamingo",
-          "puffin", "hummingbird", "bumblebee", "flying fox", "cicada",
-          "crane", "kingfisher", "albatross", "lacewing", "toucan",
-          "cockatoo", "swift", "flying squirrel", "spoonbill"
-        ],
-        "Water creatures": [
-          "octopus", "crab", "seahorse", "whale", "eel",
-          "jellyfish", "frog", "turtle", "newt", "platypus",
-          "otter", "sturgeon", "axolotl", "manatee", "paddlefish",
-          "horseshoe crab", "water strider", "catfish", "salmon", "tadpole",
-          "freshwater mussel", "water beetle", "lungfish", "mudskipper"
-        ],
-        "Folk and warriors": [
-          "knight", "wizard", "pirate", "giant", "farmer",
-          "ninja", "queen", "explorer", "beekeeper", "potter",
-          "stilt walker", "conductor", "jester", "mapmaker", "shepherd",
-          "baker", "weaver", "painter", "drummer", "squire",
-          "puppeteer", "herbalist", "guide", "tightrope walker"
-        ],
-        "Buildings and places": [
-          "castle", "cave", "lighthouse", "windmill", "treehouse",
-          "tower", "bridge", "temple", "bandstand", "boathouse",
-          "bakery", "greenhouse", "clock tower", "igloo", "tent",
-          "planetarium", "bathhouse", "library", "covered market", "attic",
-          "train depot", "observatory", "cottage", "amphitheater"
-        ],
-        "Plants and trees": [
-          "oak tree", "cactus", "giant mushroom", "sunflower", "vine",
-          "pine tree", "lily pad", "bonsai", "baobab", "pitcher plant",
-          "fern", "weeping willow", "bamboo", "dandelion", "artichoke",
-          "mangrove", "cattail", "ginkgo", "orchid", "monkey puzzle tree",
-          "agave", "papyrus", "poppy", "banana plant"
-        ],
-        "Machines and vehicles": [
-          "robot", "steam engine", "hot-air balloon", "submarine", "tractor",
-          "clockwork machine", "sailing ship", "rocket cart", "funicular", "unicycle",
-          "paddle steamer", "forklift", "waterwheel", "glider", "streetcar",
-          "snowplow", "rickshaw", "cement mixer", "pedal boat", "tandem bicycle",
-          "spinning wheel", "cherry picker", "printing press", "sled"
-        ],
-        "Weapons and gear": [
-          "sword", "shield", "crossbow", "magic staff", "hammer",
-          "bow", "trident", "lantern", "knapsack", "spyglass",
-          "grappling hook", "snowshoes", "watering can", "walking stick", "sun hat",
-          "magnifying glass", "canteen", "bug net", "satchel", "helmet",
-          "wading boots", "parasol", "toolbox", "folding fan"
-        ],
-        "Landforms and portals": [
-          "mountain", "volcano", "island", "waterfall", "portal",
-          "altar", "floating rock", "canyon", "mesa", "geyser",
-          "dune", "limestone arch", "fjord", "stone circle", "sinkhole",
-          "lagoon", "lava tube", "glacier", "tunnel mouth", "gateway",
-          "moon gate", "natural stone window", "stepping stones", "hidden valley"
-        ],
-        "Musical instruments": [
-          "tuba", "harp", "accordion", "cello", "kettle drum",
-          "lute", "panpipes", "concertina", "gong", "marimba",
-          "bagpipes", "tambourine", "piano", "triangle", "sousaphone",
-          "ocarina", "banjo", "handbell", "bassoon", "lyre",
-          "tambura", "steel drum", "pipe organ", "hurdy-gurdy"
-        ],
-        "Comforts of home": [
-          "armchair", "four-poster bed", "rocking chair", "hammock", "footstool",
-          "rolltop desk", "cradle", "floor lamp", "coat stand", "bookcase",
-          "quilt rack", "ottoman", "wardrobe", "washstand", "sofa",
-          "folding screen", "fireplace", "porch swing", "sewing table", "toy chest",
-          "chaise longue", "bunk bed", "vanity mirror", "pouf"
-        ],
-        "Toys and games": [
-          "spinning top", "jack-in-the-box", "rocking horse", "kite", "dollhouse",
-          "yo-yo", "marionette", "pinwheel", "hoop", "cup and ball",
-          "toy theater", "kaleidoscope", "spring rocker", "chess rook", "domino",
-          "beanbag", "diabolo", "shape sorter", "nesting doll", "rag doll",
-          "rubber duck", "jigsaw puzzle", "jump rope", "paper airplane"
-        ],
-        "Fairground and festival": [
-          "carousel", "Ferris wheel", "maypole", "circus tent", "parade float",
-          "ticket booth", "puppet stage", "bumper car", "spiral slide", "roller coaster",
-          "popcorn cart", "mirror maze", "hoop toss stand", "bouncy castle", "show wagon",
-          "trapeze", "ribbon pole", "viewing stand", "balance beam", "storytelling tent",
-          "lantern arch", "picnic pavilion", "fairground swing", "braided streamer"
-        ],
-        "Kitchen shapes": [
-          "teapot", "colander", "rolling pin", "pitcher", "egg cup",
-          "honey pot", "waffle iron", "citrus press", "mixing bowl", "whisk",
-          "gravy boat", "cake stand", "cookie cutter", "bread box", "soup ladle",
-          "pepper mill", "steamer basket", "flour sifter", "toaster", "funnel",
-          "tea kettle", "oven mitt", "pie dish", "butter churn"
-        ],
-        "Sky and space": [
-          "crescent moon", "comet", "spiral galaxy", "eclipse", "aurora",
-          "cumulus cloud", "meteor", "sun pillar", "dust devil", "supernova remnant",
-          "double star", "lenticular cloud", "planetary ring", "star cluster", "nebula",
-          "sun dog", "waterspout", "ice giant", "cloud bank", "whirlwind",
-          "star nursery", "waning moon", "thunderhead", "solar flare"
-        ],
-        "Doorways and crossings": [
-          "drawbridge", "turnstile", "garden gate", "swing bridge", "trapdoor",
-          "lock gate", "revolving door", "tunnel", "rope bridge", "wicket gate",
-          "stairwell", "stile", "lift bridge", "ferry landing", "covered walkway",
-          "castle archway", "suspension bridge", "boardwalk", "spiral staircase",
-          "folding ladder", "hatchway", "viaduct", "stepladder", "portcullis"
-        ],
-        "Clocks and curiosities": [
-          "hourglass", "cuckoo clock", "sundial", "celestial globe", "weather house",
-          "zoetrope", "music box", "metronome", "water clock", "drinking bird toy",
-          "pendulum", "flipbook", "balance scales", "gyroscope", "barometer",
-          "sand pendulum", "armillary sphere", "prism", "bellows camera", "shadow puppet",
-          "magic lantern", "fortune wheel", "phonograph", "automaton"
-        ]
-      },
-      "modifier": {
-        "label": "Behavior",
-        "items": [
-          "sprinting", "sleeping", "juggling", "sneaking", "dancing",
-          "hiding", "singing", "stomping", "leaping", "waving hello",
-          "balancing", "tumbling", "tiptoeing", "bowing low", "doing a cartwheel",
-          "peeking over an edge", "skating backwards", "tipping a hat", "paddling",
-          "making a wish", "winding up", "catching a leaf", "rocking gently", "marching in place",
-          "stretching", "whistling", "standing on its head", "poking a head out", "folding up",
-          "tracing a circle", "shaking off raindrops", "wobbling on tiptoe", "skipping a stone",
-          "creaking open", "collecting pebbles", "conducting a tune", "blowing a kiss",
-          "twirling a hoop", "posing for a portrait", "following a footprint",
-          "carrying a parcel", "looking through a lens", "bouncing on one foot",
-          "settling into a nest", "sliding downhill", "parting a curtain", "ringing a bell",
-          "counting stars", "raising a sail", "tapping a rhythm", "offering a seat",
-          "rolling out a rug", "doing a handstand", "taking shelter", "watering seedlings",
-          "coasting around a bend", "playing peekaboo", "swaying in time", "floating on its back",
-          "unfurling a map", "casting a hand shadow", "shuffling a deck", "turning a crank",
-          "putting on a puppet show"
-        ]
-      }
+  "label": "Field collection",
+  "shape": {
+    "Creature": {
+      "On foot": [
+        "giraffe",
+        "hare",
+        "dormouse",
+        "bison",
+        "lynx",
+        "camel",
+        "pangolin",
+        "elk",
+        "fox",
+        "armadillo",
+        "ape",
+        "tortoise"
+      ],
+      "On wing": [
+        "moth / butterfly",
+        "heron",
+        "puffin",
+        "bat",
+        "swan",
+        "magpie",
+        "kestrel",
+        "swallow",
+        "cicada",
+        "crane",
+        "dragonfly",
+        "wren"
+      ],
+      "In water": [
+        "ray",
+        "seal",
+        "seahorse",
+        "newt",
+        "whale",
+        "squid",
+        "octopus",
+        "jellyfish",
+        "eel",
+        "narwhal",
+        "axolotl",
+        "shrimp"
+      ],
+      "Close to earth": [
+        "snail",
+        "cricket",
+        "beetle",
+        "gecko",
+        "toad",
+        "mantis",
+        "centipede",
+        "worm",
+        "scorpion",
+        "caterpillar",
+        "ant",
+        "chameleon"
+      ]
     },
-    {
-      "id": "mid",
-      "label": "Mid detail",
-      "categories": {
-        "Skin and coverings": [
-          "scales", "feathers", "fur", "spikes", "shell plates",
-          "bark", "fuzz", "leathery wrinkles", "downy tufts", "velvet nap",
-          "overlapping quills", "woolly curls", "knobby hide", "bristly patches", "silky fringe",
-          "soft undercoat", "folded membranes", "fleecy ridges", "bumpy pads", "banded fur",
-          "tufted edges", "whorls of hair", "rough calluses", "layered wing cases"
-        ],
-        "Metal and hardware": [
-          "rivets", "gears", "chains", "pipes", "bolts",
-          "hinges", "springs", "copper plating", "corrugated tin", "pitted iron",
-          "brass mesh", "linked washers", "steel ribs", "roller bearings", "hammered silver",
-          "wire coils", "perforated sheet metal", "copper tubes", "cast iron scrolls",
-          "interlocking cogs", "bronze bands", "cable bundles", "telescoping rods",
-          "aluminum fins"
-        ],
-        "Stone and earth": [
-          "cracks", "boulders", "pebbles", "crystals", "sand drifts",
-          "stripes of rock", "mud patches", "stalactites", "mica flakes", "slate layers",
-          "chalk cliffs", "basalt columns", "pumice holes", "packed earth", "granite speckles",
-          "sandstone ledges", "flint nodules", "gravel beds", "quartz clusters", "flaky shale",
-          "marble veins", "clay banks", "fossil beds", "sandstone honeycomb"
-        ],
-        "Plants and growth": [
-          "moss", "ivy", "flowers", "mushrooms", "leaves",
-          "roots", "thorns", "berry bushes", "fern fronds", "seed heads",
-          "clover mats", "lichen islands", "twisting tendrils", "grass tussocks", "leaf rosettes",
-          "reed beds", "velvety catkins", "lichen crusts", "twining stems", "spore cups",
-          "shelf fungi", "prickly burrs", "sprouting bulbs", "algae ribbons"
-        ],
-        "Cloth and craft": [
-          "patchwork", "stitches", "ribbons", "tassels", "knitted bits",
-          "flags", "straps", "woven baskets", "corduroy ridges", "quilted squares",
-          "pleated linen", "crocheted loops", "felt layers", "ruffled hems", "frayed denim",
-          "velour panels", "embroidered vines", "knotted fringe", "burlap weave",
-          "gathered muslin", "plaid wool", "lace bands", "tucked satin", "braided trim"
-        ],
-        "Water and ice": [
-          "icicles", "puddles", "bubbles", "frost", "drips",
-          "foam", "waves", "snow caps", "ice shelves", "slushy ridges",
-          "frozen rings", "flowing meltwater", "frost ferns", "glassy pools", "sliding droplets",
-          "snow flurries", "ice floes", "stream channels", "frozen spray", "sheets of sleet",
-          "rippled ice", "mist banks", "wet snow clumps", "icy scallops"
-        ],
-        "Wood and building": [
-          "planks", "ladders", "scaffolding", "barrels", "shingles",
-          "crates", "beams", "balconies", "shutter slats", "carved panels",
-          "bentwood hoops", "chipped clapboards", "bamboo poles", "parquet tiles", "roof thatch",
-          "tree rings", "wood knots", "log ends", "split rails", "lattice screens",
-          "stair treads", "cork slabs", "tongue-and-groove boards", "inlaid strips"
-        ],
-        "Shapes and patterns": [
-          "polka dots", "zigzags", "spirals", "checkerboard", "stripes",
-          "diamonds", "swirls", "stars", "herringbone bands", "chevrons",
-          "nested ovals", "offset squares", "sunburst rays", "teardrop rows", "fishbone lines",
-          "dashed rings", "looping figure eights", "scalloped borders", "interlocking hexagons",
-          "fan shapes", "wave bands", "step patterns", "pinstripes", "flower wheels"
-        ],
-        "Paper and folds": [
-          "accordion pleats", "tissue layers", "deckled edges", "folded fans", "curled newsprint",
-          "paper pulp", "corrugated cardboard", "overlapping envelopes", "rolled paper tubes",
-          "crinkled foil paper", "cutout chains", "honeycomb tissue", "pasted scraps",
-          "creased corners", "woven paper strips", "book pages", "paper doilies",
-          "folded pockets", "torn strips", "pleated rosettes", "tracing paper",
-          "marbled endpapers", "pleated maps", "fringed crepe paper"
-        ],
-        "Clay and tile": [
-          "glazed tiles", "thumb dents", "clay coils", "stamped borders", "porcelain panels",
-          "terracotta ridges", "crackle glaze", "scored clay", "pressed leaf shapes",
-          "pinched rims", "unglazed bands", "slipped stripes", "tiled steps", "fluted pottery",
-          "glaze pools", "mosaic shards", "clay rope handles", "grooved earthenware",
-          "beaded rims", "scalloped tiles", "kiln freckles", "comb marks", "stacked clay slabs",
-          "dimpled stoneware"
-        ],
-        "Glass and light": [
-          "bottle glass", "frosted panes", "pebbled glass", "mirror tiles", "rippled panes",
-          "colored windowpanes", "prism faces", "blown glass folds", "pressed glass rings",
-          "glass bricks", "stained glass seams", "smoky glass", "spiral glass rods",
-          "melted glass beads", "milky glass", "faceted panels", "bullseye panes",
-          "etched scrolls", "glass tiles", "lens ridges", "silvered edges", "glassy streaks",
-          "sandblasted bands", "bubbled glass"
-        ],
-        "Bread and sweets": [
-          "pretzel twists", "braided dough", "wafer grids", "puffed crusts", "sugar crystals",
-          "icing ruffles", "buttered folds", "piped rosettes", "poppy seed crust",
-          "sponge cake layers", "lacy caramel", "meringue peaks", "glossy toffee",
-          "crimped pastry", "biscuit dimples", "croissant flakes", "honeycomb candy",
-          "powdered sugar", "chocolate curls", "twisted taffy", "custard ripples", "jam swirls",
-          "crunchy cereal clusters", "shredded coconut"
-        ],
-        "Reeds and rope": [
-          "woven rushes", "knotted cord", "coiled seagrass", "wicker loops", "split cane strips",
-          "netted twine", "braided straw", "rope ribs", "willow hoops", "matting squares",
-          "tightly wound sisal", "open basket weave", "bound reed bundles", "flat rope mats",
-          "laced cane panels", "seagrass fringe", "lashed crossings", "twisted rush strands",
-          "rope ladders", "radial basket spokes", "grass plaits", "hemp webbing",
-          "frayed rope ends", "wrapped wicker rims"
-        ],
-        "Paint and finishes": [
-          "flaking paint", "speckled enamel", "brush ridges", "stippled ink", "wax rubbings",
-          "dry chalk smudges", "whitewashed patches", "roller stripes", "paint runs",
-          "swirled lacquer", "sponged color", "stenciled shapes", "pencil shading",
-          "faded lettering", "charcoal crosshatching", "pastel streaks", "dabbed petals",
-          "fingerpaint trails", "scuffed varnish", "blotted watercolor", "wax resist lines",
-          "gilded edges", "dribbled wax", "ink washes"
-        ],
-        "Tracks and trails": [
-          "webbed footprints", "wheel ruts", "paw prints", "sliding grooves",
-          "sweeping tail marks", "hoof dents", "looping trails", "woven paths", "bicycle treads",
-          "pressed grass", "winding furrows", "ski tracks", "dusty scuffs", "beetle tracks",
-          "twig scratches", "raked sand", "boot treads", "sled grooves", "brushed channels",
-          "claw dimples", "branching burrows", "wriggle marks", "muddy splashes",
-          "snowshoe impressions"
-        ],
-        "Maps and diagrams": [
-          "contour lines", "street grids", "branching rivers", "coastline curves", "route dashes",
-          "compass roses", "fold creases", "shaded regions", "elevation bands",
-          "dotted boundaries", "survey grids", "block diagrams", "scale bars", "island outlines",
-          "railway lines", "channel markers", "orchard rows", "radial street plans",
-          "penciled detours", "trail loops", "terraced fields", "bridge symbols", "depth bands",
-          "cutaway layers"
-        ],
-        "Carved ornament": [
-          "fluted columns", "carved acanthus leaves", "beaded molding", "sunken panels",
-          "floral reliefs", "rope molding", "fan vaults", "scroll brackets", "hollow quatrefoils",
-          "spiral fluting", "carved drapery", "gilded rosettes", "braided borders",
-          "scallop niches", "egg-shaped beads", "toothed ledges", "fan-shaped grooves",
-          "carved scale bands", "inset medallions", "curling finials", "shell reliefs",
-          "openwork arches", "twisted pillars", "raised garlands"
-        ]
-      },
-      "modifier": {
-        "label": "Environment",
-        "items": [
-          "under a waterfall", "in a thunderstorm", "on a tiny island", "in deep snow",
-          "during a sunset", "floating in clouds", "inside a bubble", "in a windy meadow",
-          "buried in sand", "on a mossy hill", "at the bottom of a lake", "in thick fog",
-          "beneath a quilt fort", "inside a clock tower", "on a moonlit porch",
-          "in a hollow stump", "at a kite festival", "above the treetops", "on a salt flat",
-          "near a creaky gate", "inside a lantern shop", "at a windy lookout", "along a canal",
-          "beneath a stone arch", "at a summer fair", "on a quiet windowsill", "under an eclipse",
-          "in a steamy greenhouse", "at the edge of a crater", "on a crowded ferry",
-          "beside a ticking clock", "at a puppet show", "across a rope bridge",
-          "in a candlelit hall", "on a rain-slick roof", "in an orchard at dawn",
-          "inside a hat shop", "on a frozen pond", "beside a camp lantern",
-          "under a blanket of leaves", "on a theater stage", "beneath a spiral stair",
-          "at a deserted station", "in a field of poppies", "inside a music box",
-          "at a potter's wheel", "in the branches of a pear tree", "among towering ferns",
-          "in the glow of a kiln", "at the end of a pier", "under flapping laundry",
-          "along a cave wall", "in a maze of hedges", "under a glass dome", "on a moving walkway",
-          "beside a festival drum", "at the crest of a dune", "in a snowy courtyard",
-          "inside a picnic hamper", "behind a velvet curtain", "in a hall of portraits",
-          "behind the organ pipes", "beneath a harbor lantern", "under the last patch of sun"
-        ]
-      }
+    "Plant": {
+      "Canopy": [
+        "willow",
+        "cedar",
+        "cypress",
+        "birch",
+        "palm",
+        "banyan",
+        "spruce",
+        "baobab",
+        "larch",
+        "yew",
+        "aspen",
+        "oak"
+      ],
+      "Blossom": [
+        "iris",
+        "poppy",
+        "rose",
+        "lily",
+        "orchid",
+        "thistle",
+        "crocus",
+        "tulip",
+        "dahlia",
+        "lotus",
+        "peony",
+        "lupine"
+      ],
+      "Fruit and seed": [
+        "gourd",
+        "pear",
+        "acorn",
+        "bean",
+        "fig",
+        "pod",
+        "quince",
+        "pumpkin",
+        "plum",
+        "cherry",
+        "pineapple",
+        "samara"
+      ],
+      "Understory": [
+        "fern",
+        "leek",
+        "nettle",
+        "clover",
+        "reed",
+        "aloe",
+        "cactus",
+        "artichoke",
+        "cattail",
+        "rhubarb",
+        "bamboo",
+        "ivy"
+      ]
     },
-    {
-      "id": "fine",
-      "label": "Fine detail",
-      "categories": {
-        "Marks and symbols": [
-          "runes", "tally marks", "tiny arrows", "a secret code", "a small crown",
-          "a map symbol", "a spiral badge", "a tiny flag", "a crooked check mark",
-          "a stamped moon", "a dotted initial", "a question mark", "a compass arrow",
-          "a spiral fingerprint", "a sun stamp", "a double underline", "a chalk cross",
-          "a wavy equals sign", "a paw seal", "a little infinity loop", "a cluster of dots",
-          "a kite emblem", "a leaf stencil", "a zigzag signature"
-        ],
-        "Small fasteners": [
-          "buttons", "buckles", "tiny keys", "small locks", "safety pins",
-          "zippers", "clasps", "bells", "a hook and eye", "a toggle",
-          "a split pin", "a snap", "a knot in string", "a thimble cap", "a brass tack",
-          "a paper clip", "a safety clasp", "a little latch", "a peg loop", "a tiny wing nut",
-          "a twist tie", "a shoe buckle", "a small grommet", "a bead stopper"
-        ],
-        "Faces and features": [
-          "freckles", "whiskers", "big eyelashes", "a monocle", "a tiny smile",
-          "eyebrows", "dimples", "a mustache", "a curled lip", "a wink",
-          "a dimpled chin", "tufted ears", "a button nose", "a single curl", "a raised brow",
-          "a toothy grin", "a rosy cheek", "a cowlick", "a cleft chin", "laugh lines",
-          "a pair of spectacles", "a droopy eyelid", "a patch of stubble", "a surprised mouth"
-        ],
-        "Tiny openings": [
-          "tiny windows", "keyholes", "small doors", "porthole", "mouse holes",
-          "chimney puffs", "peepholes", "tiny hatches", "a coin slot", "a mail flap",
-          "a round vent", "a drain hole", "a slit window", "a finger hole", "a flap in a pocket",
-          "a little skylight", "a whistle hole", "a laced eyelet", "a speaker notch",
-          "a loose floorboard", "a secret drawer", "a spout opening", "a small funnel mouth",
-          "a zipper gap"
-        ],
-        "Small critters": [
-          "a ladybug", "a snail", "a tiny spider", "a firefly", "a small bird",
-          "an ant parade", "a baby frog", "a butterfly", "a fuzzy caterpillar", "a pill bug",
-          "a jumping flea", "a grasshopper", "a water flea", "a leafhopper",
-          "a beetle on its back", "a woolly aphid", "a cricket", "a stick insect",
-          "a moth at rest", "a lacewing larva", "a damselfly", "a booklouse", "a baby gecko",
-          "a striped hoverfly"
-        ],
-        "Light and sparks": [
-          "glowing dots", "little sparks", "tiny lanterns", "star specks", "candle flames",
-          "glitter", "twinkles", "a small halo", "a pinprick of light", "a crescent glint",
-          "a gleaming rim", "a spark trail", "a dewdrop lens", "a soft afterglow",
-          "a reflected dot", "a tiny sunbeam", "a bright filament", "a blue flicker",
-          "a little light leak", "a wink of silver", "a candle halo", "a prism fleck",
-          "a golden glimmer", "a starry reflection"
-        ],
-        "Jewelry and trinkets": [
-          "a ring", "a pendant", "tiny medals", "beads", "a feather charm",
-          "an earring", "a pocket watch", "a ribbon bow", "a tiny brooch", "a cameo",
-          "a charm bracelet", "a locket", "a watch chain", "a polished pebble", "a shell bead",
-          "a lucky coin", "a friendship band", "a hat pin", "a tassel earring", "a tiny circlet",
-          "a glass marble", "a silver thimble", "a bead on a cord", "a felt rosette"
-        ],
-        "Food and snacks": [
-          "breadcrumbs", "a cherry", "an acorn", "cookie crumbs", "a tiny pie",
-          "a pea pod", "a lemon slice", "honey drips", "a sesame seed", "a popcorn kernel",
-          "a noodle curl", "a melon pip", "a chocolate chip", "a pretzel crumb", "a blueberry",
-          "a raisin", "a mint leaf", "a carrot curl", "a coconut flake", "a sugar cube",
-          "a peach slice", "a sprig of dill", "a radish rose", "a waffle corner"
-        ],
-        "Desk drawer": [
-          "a pencil stub", "a curled shaving", "a rubber stamp", "a folded memo", "a bent staple",
-          "a dab of glue", "a pencil grip", "an ink blot", "a torn page corner", "a worn eraser",
-          "a tiny ruler", "a scribbled margin", "a bookplate", "a brush tip", "a sticky tab",
-          "a ribbon bookmark", "a chalk nub", "a pointed pen nib", "a torn sticker",
-          "a folded page marker", "a scrap of graph paper", "a length of tape", "a wax seal",
-          "a pen spring"
-        ],
-        "Sewing basket": [
-          "a loose thread", "a cross stitch", "a spare sequin", "a tangle of floss",
-          "a satin loop", "a frayed cuff", "a button loop", "a scrap of lace", "a patch corner",
-          "a seam knot", "a little bobbin", "a chain stitch", "a cloth tag", "a pin cushion",
-          "a dart seam", "a curled selvage", "a spool end", "a knotted hem", "a felt dot",
-          "a blanket stitch", "a tailor's chalk line", "a tiny pleat", "a woven initial",
-          "a speckled snap"
-        ],
-        "Garden finds": [
-          "a maple key", "a curled tendril", "a dandelion seed", "a burr", "a pine nut",
-          "a bud cap", "a split husk", "a clover sprig", "a fallen petal", "a speck of pollen",
-          "a moss tuft", "a white root tip", "a fern fiddlehead", "a pea shoot", "a dry calyx",
-          "a leaf bud", "a twig fork", "a seed wing", "a catkin flake", "a papery sepal",
-          "a thistle tuft", "a little cone scale", "a seedling loop", "a blade of grass"
-        ],
-        "Game pieces": [
-          "a striped pawn", "a spotted tile", "a checker piece", "a tiny counter", "a score peg",
-          "a puzzle tab", "a folded clue", "a felt game piece", "a little spinner", "a card corner",
-          "a blank tile", "a paper trophy", "a number token", "a marble bag", "a miniature hoop",
-          "a tiny jack", "a letter cube", "a chess knight", "a domino pip", "a crumpled score slip",
-          "a star sticker", "a cardboard coin", "a goal flag", "a ribbon prize"
-        ],
-        "Musical details": [
-          "a treble clef", "a bass clef", "a single rest", "a note stem", "a tuning peg",
-          "a reed tip", "a bow hair", "a valve cap", "a pearly key", "a pick guard screw",
-          "a bell clapper", "a string end", "a rosin crumb", "a cymbal rivet",
-          "a padded flute key", "a tiny metronome weight", "a fret dot", "a double bar line",
-          "a drum key", "a loudness mark", "a loop of score paper", "a triangle beater",
-          "a dotted note", "a tie between notes"
-        ],
-        "Little weather signs": [
-          "one ice needle", "a snowflake tip", "a raindrop bead", "a fog wisp", "a curl of vapor",
-          "a dew pearl", "a frost star", "a mist halo", "a tiny cloud puff", "a slush bead",
-          "a speck of hail", "a sunlit droplet", "a windblown speck", "a little puddle ring",
-          "a rime fringe", "a wet smudge", "a drip at the tip", "a pinwheel shadow",
-          "a tiny snow curl", "a splash crown", "a puff of dust", "a bent grass tip",
-          "a breath cloud", "a tiny wind arrow"
-        ],
-        "Tickets and labels": [
-          "a punched ticket", "a luggage tag", "a postage stamp", "a faded price tag",
-          "a numbered stub", "a paper wristband", "a parcel label", "a bus pass", "a ribbon seal",
-          "a name badge", "a tiny receipt", "a coat check disc", "a baggage claim slip",
-          "a return address", "a little theater pass", "a jar label", "a folded coupon",
-          "a cloakroom number", "a book slip", "a plant marker", "a ticket notch",
-          "a handwritten shelf number", "a string tag", "a gold foil sticker"
-        ],
-        "Dials and pointers": [
-          "a clock hand", "a tiny tick mark", "a level bubble", "a reset pin", "a volume notch",
-          "a little slider", "a pivot screw", "a gauge needle", "a pointer shadow",
-          "a knurled knob", "a winding stem", "a compass tick", "a minute dot",
-          "a balance weight", "a dial rim", "a little lever", "a zero mark", "a stop peg",
-          "a turn counter", "a speed mark", "a spring tip", "a scale division", "a setting wheel",
-          "a blinking cursor"
-        ],
-        "Backstage bits": [
-          "a tiny paper mask", "a puppet string", "a playbill scrap", "a curtain ring",
-          "a dab of face paint", "a feather plume tip", "a velvet button", "a brass cue bell",
-          "a doll's slipper", "a tiny paper fan", "a loose pompom", "a felt star",
-          "a curtain tie", "a curled wig lock", "a scrap of tinsel", "a tiny bow tie",
-          "a painted tear", "a velvet cape clasp", "a strand of fringe", "a ticket punch hole",
-          "a prop key", "a pinch of confetti", "a prompt card", "a stage chalk mark"
-        ]
-      },
-      "modifier": {
-        "label": "Odd property",
-        "items": [
-          "hums when touched", "glows in the dark", "is slightly too big",
-          "leaves a trail of sparkles", "is always upside down", "giggles at night",
-          "can talk to birds", "changes color when happy", "is very ticklish",
-          "smells like cinnamon", "is a bit invisible", "floats an inch off the ground",
-          "casts a square shadow", "glows only in puddles", "unzips into mist",
-          "sneezes confetti", "spells its name in dots", "whispers the time",
-          "gets fluffier in fog", "rings like a teacup", "curls up at noon",
-          "smells of fresh bread", "folds into a pocket", "collects spare echoes",
-          "wears its shadow sideways", "fills with stars at dusk", "leaks little music notes",
-          "turns clear when wet", "shows tomorrow's moon", "grows a fringe of frost",
-          "borrows the nearest color", "shimmers when someone yawns", "is warm on snowy days",
-          "floats inside its own bubble", "ticks to a waltz", "hatches a new dot daily",
-          "projects a tiny map", "squeaks in rhyme", "grows rosy when praised",
-          "rolls uphill on Sundays", "draws loops in the dust", "is see-through at the edges",
-          "mirrors things upside down", "puffs up like popcorn", "hides a cloud inside",
-          "unfolds at moonrise", "wiggles to a whisper", "repeats the last whistle",
-          "has an extra reflection", "turns velvet in shade", "sprouts paper leaves",
-          "always faces the breeze", "fits through any keyhole", "casts a polka-dot glow",
-          "makes dew taste minty", "fizzes in the sunshine", "changes shape by candlelight",
-          "has a shadow that waves", "plays a note per step", "comes in invisible pairs",
-          "glows brighter during applause", "unbuttons into butterflies",
-          "has a sleepy reflection", "can whistle through a knot"
-        ]
-      }
+    "Element": {
+      "Stone": [
+        "stalactite / stalagmite",
+        "geode",
+        "flint",
+        "pebble",
+        "fossil",
+        "crystal",
+        "nugget",
+        "boulder",
+        "meteorite",
+        "shard"
+      ],
+      "Water": [
+        "wave",
+        "droplet",
+        "icicle",
+        "snowflake",
+        "puddle",
+        "whirlpool",
+        "bubble",
+        "iceberg",
+        "hailstone",
+        "ripple"
+      ],
+      "Sky": [
+        "comet",
+        "planet",
+        "nebula",
+        "sun",
+        "moon",
+        "star",
+        "eclipse",
+        "galaxy",
+        "asteroid",
+        "aurora"
+      ],
+      "Air and fire": [
+        "lightning",
+        "cloud",
+        "flame",
+        "plume",
+        "tornado",
+        "spark",
+        "ember",
+        "wisp",
+        "vortex",
+        "fireball"
+      ]
+    },
+    "Made thing": {
+      "Workshop": [
+        "hammer",
+        "axe",
+        "chisel",
+        "anvil",
+        "mallet",
+        "chainsaw",
+        "lathe",
+        "vise",
+        "sickle",
+        "plane",
+        "awl",
+        "wrench"
+      ],
+      "Vessel": [
+        "teapot",
+        "flask",
+        "amphora",
+        "cup",
+        "ewer",
+        "jar",
+        "kettle",
+        "basin",
+        "urn",
+        "goblet",
+        "vase",
+        "bowl"
+      ],
+      "Instrument": [
+        "lute",
+        "harp",
+        "horn",
+        "trumpet",
+        "drum",
+        "cello",
+        "lyre",
+        "gong",
+        "flute",
+        "accordion",
+        "bell",
+        "ocarina"
+      ],
+      "In motion": [
+        "wheel",
+        "canoe",
+        "sled",
+        "bicycle",
+        "kite",
+        "wagon",
+        "glider",
+        "rotor",
+        "robot",
+        "paddle",
+        "sail",
+        "propeller"
+      ]
+    },
+    "Structure": {
+      "Threshold": [
+        "gate",
+        "arch",
+        "doorway",
+        "portal",
+        "window",
+        "hatch",
+        "stile",
+        "turnstile",
+        "portcullis",
+        "shutter"
+      ],
+      "Shelter": [
+        "tent",
+        "igloo",
+        "cabin",
+        "hut",
+        "yurt",
+        "pavilion",
+        "silo",
+        "barn",
+        "greenhouse",
+        "castle"
+      ],
+      "Span and step": [
+        "bridge",
+        "stairway",
+        "ladder",
+        "ramp",
+        "viaduct",
+        "aqueduct",
+        "pier",
+        "causeway",
+        "scaffold",
+        "jetty"
+      ],
+      "Above the roof": [
+        "spire",
+        "dome",
+        "chimney",
+        "steeple",
+        "turret",
+        "belfry",
+        "parapet",
+        "minaret",
+        "pagoda",
+        "cupola"
+      ]
+    },
+    "Landscape": {
+      "High ground": [
+        "mountain",
+        "mesa",
+        "plateau",
+        "cliff",
+        "butte",
+        "ridge",
+        "tor",
+        "peak",
+        "hill",
+        "volcano"
+      ],
+      "Hollow": [
+        "cave",
+        "crater",
+        "ravine",
+        "canyon",
+        "gorge",
+        "valley",
+        "cavern",
+        "sinkhole",
+        "cirque"
+      ],
+      "At the shore": [
+        "island",
+        "cape",
+        "inlet",
+        "atoll",
+        "delta",
+        "beach",
+        "fjord",
+        "headland",
+        "lagoon",
+        "isthmus"
+      ],
+      "Inland": [
+        "meander",
+        "dune",
+        "waterfall",
+        "marsh",
+        "forest",
+        "glacier",
+        "oasis",
+        "lake",
+        "meadow",
+        "geyser"
+      ]
     }
-  ]
+  },
+  "style": {
+    "Creature": {
+      "Coats": [
+        {"word": "Velvet fur", "hint": "Stroke short shadows against the grain."},
+        {"word": "Quills", "hint": "Taper stiff strokes away from each bend."},
+        {"word": "Down", "hint": "Let tiny soft hooks dissolve the edges."},
+        {"word": "Rosettes", "hint": "Nest broken rings around uneven spots."},
+        {"word": "Brindled", "hint": "Drag thin dark stripes through broad ones."},
+        {"word": "Whiskered", "hint": "Pull long fine lines from a few dark pores."}
+      ],
+      "Shell and scale": [
+        {"word": "Carapace", "hint": "Fit domed plates edge to edge."},
+        {"word": "Fish scales", "hint": "Tuck each row of crescents under the last."},
+        {"word": "Nacre", "hint": "Echo the rim in pale shifting bands."},
+        {"word": "Tortoiseshell", "hint": "Give each tile its own smaller outline."},
+        {"word": "Snakeskin", "hint": "Squeeze little diamonds around tight bends."},
+        {"word": "Barnacled", "hint": "Cluster rough circles with pinhole centers."}
+      ],
+      "Wing and fin": [
+        {"word": "Flight feathers", "hint": "Sweep barbs out from curved center strokes."},
+        {"word": "Membranous", "hint": "Stretch thin arcs between strong ribs."},
+        {"word": "Eyespots", "hint": "Stack rings inside soft ovals."},
+        {"word": "Fin rays", "hint": "Fan out long lines joined by scallops."},
+        {"word": "Moth dust", "hint": "Stipple powder along softly blurred bands."},
+        {"word": "Antlered", "hint": "Fork each ridge into narrowing tines."}
+      ]
+    },
+    "Plant": {
+      "Leaf and stem": [
+        {"word": "Palm fronds", "hint": "Split each sweeping stroke into long blades."},
+        {"word": "Leaf veins", "hint": "Run a spine through the form and fork it finely."},
+        {"word": "Horsetail", "hint": "Band slender lengths at even joints."},
+        {"word": "Tendrils", "hint": "Coil fine lines back toward their roots."},
+        {"word": "Reeded", "hint": "Pack parallel ridges along the long axis."},
+        {"word": "Serrated", "hint": "Cut a rhythm of small teeth into the edges."}
+      ],
+      "Bark and root": [
+        {"word": "Birch bark", "hint": "Float dark horizontal cuts on a pale field."},
+        {"word": "Cork", "hint": "Break the surface into soft chunky islands."},
+        {"word": "Growth rings", "hint": "Wrap uneven rings around an off-center core."},
+        {"word": "Rootbound", "hint": "Braid thick lines into a mesh of hairlines."},
+        {"word": "Knotted wood", "hint": "Bend the grain around small dark eyes."},
+        {"word": "Overgrown", "hint": "Let trailing strokes creep into every seam."}
+      ],
+      "Petal and pith": [
+        {"word": "Citrus pith", "hint": "Divide the inside into wedges with thick white seams."},
+        {"word": "Pinecone", "hint": "Nest pointed shields in turning rows."},
+        {"word": "Foxglove", "hint": "Repeat open bells with speckled throats."},
+        {"word": "Seeded", "hint": "Press small dark dimples into the surface."},
+        {"word": "Petalled", "hint": "Curl broad overlapping edges toward the light."},
+        {"word": "Husk", "hint": "Wrap the form in tapering striated folds."}
+      ]
+    },
+    "Element": {
+      "Rock and light": [
+        {"word": "Crystal facets", "hint": "Break each plane into sharp fields of light."},
+        {"word": "Mica", "hint": "Stack thin glints along flaking edges."},
+        {"word": "Obsidian", "hint": "Cut curved chips into deep black patches."},
+        {"word": "Agate", "hint": "Wind tight bands around an irregular core."},
+        {"word": "Pyrite", "hint": "Step square corners through bright planes."},
+        {"word": "Opalescent", "hint": "Float pale flecks under an unbroken shine."}
+      ],
+      "Current and weather": [
+        {"word": "Frost", "hint": "Branch tiny strokes from cold pointed spines."},
+        {"word": "Foam", "hint": "Leave white pockets between broken curves."},
+        {"word": "Windblown", "hint": "Pull every mark toward one edge."},
+        {"word": "Molten", "hint": "Pool heavy dark lines around bright runnels."},
+        {"word": "Clouded", "hint": "Build up soft lobes with lost edges."},
+        {"word": "Rainwashed", "hint": "Pull thin streaks down through the shading."}
+      ],
+      "Night sky": [
+        {"word": "Eclipsed", "hint": "Leave a thin bright rim around a dark field."},
+        {"word": "Nebulous", "hint": "Smudge soft patches around pinpoints of light."},
+        {"word": "Orbital", "hint": "Wrap the form in tilted elliptical tracks."},
+        {"word": "Auroral", "hint": "Fold light bands into long sheer curtains."},
+        {"word": "Solar flare", "hint": "Fling tapered arcs out from bright patches."},
+        {"word": "Meteoric", "hint": "Draw short streaks with a pointed tail."}
+      ]
+    },
+    "Made thing": {
+      "Handwork": [
+        {"word": "Filigreed", "hint": "Bend hairline loops around open spaces."},
+        {"word": "Woven", "hint": "Alternate which strand crosses on top."},
+        {"word": "Hammered copper", "hint": "Dimple the surface with uneven glints."},
+        {"word": "Etched", "hint": "Scratch pale thin lines into dark patches."},
+        {"word": "Glazed", "hint": "Pool glossy shadows along lower rims."},
+        {"word": "Cut glass", "hint": "Break the outline into clear slivers of reflection."}
+      ],
+      "Mechanism": [
+        {"word": "Clockwork", "hint": "Mesh toothed rims along the curves."},
+        {"word": "Plated", "hint": "Divide the form with seams and rivet heads."},
+        {"word": "Cybernetic", "hint": "Turn fine traces at angles between tiny contacts."},
+        {"word": "Spring wound", "hint": "Wind tight even coils around each bend."},
+        {"word": "Machined", "hint": "Add parallel tool marks around clean holes."},
+        {"word": "Hinged", "hint": "Interrupt each seam with alternating knuckles."}
+      ],
+      "Cloth and paper": [
+        {"word": "Pleated", "hint": "Alternate deep and shallow zigzag folds."},
+        {"word": "Quilted", "hint": "Puff the spaces between stitched diamonds."},
+        {"word": "Paper cut", "hint": "Leave narrow bridges across crisp openings."},
+        {"word": "Frayed", "hint": "Tease loose threads from every worn edge."},
+        {"word": "Marbled ink", "hint": "Comb swirling light veins through dark pools."},
+        {"word": "Laced", "hint": "Cross narrow lines through paired holes."}
+      ]
+    },
+    "Structure": {
+      "Masonry": [
+        {"word": "Keystoned", "hint": "Fan wedge joints around the curves."},
+        {"word": "Brickwork", "hint": "Offset each course by half a brick."},
+        {"word": "Dry stone", "hint": "Fit irregular faces with dark gaps between them."},
+        {"word": "Tiled", "hint": "Turn the grid to follow each plane."},
+        {"word": "Fluted", "hint": "Carve shallow parallel grooves along the length."},
+        {"word": "Mosaic", "hint": "Fit chipped patches around a wandering outline."}
+      ],
+      "Light and span": [
+        {"word": "Tracery", "hint": "Divide openings with branching pointed arches."},
+        {"word": "Latticed", "hint": "Cross thin strips around diamond gaps."},
+        {"word": "Cantilevered", "hint": "Step ledges outward over narrow supports."},
+        {"word": "Vaulted", "hint": "Bring curved ribs together at high points."},
+        {"word": "Stained glass", "hint": "Outline patches of light with heavy dark joins."},
+        {"word": "Cable strung", "hint": "Stretch taut lines between the widest bends."}
+      ],
+      "Age and shadow": [
+        {"word": "Haunted", "hint": "Leave empty dark openings under sagging edges."},
+        {"word": "Whitewashed", "hint": "Let the grain show through a chalky coat."},
+        {"word": "Weathered", "hint": "Soften high edges and darken the cracks."},
+        {"word": "Ruined", "hint": "Break an edge into stepped gaps and fragments."},
+        {"word": "Gilded", "hint": "Catch the raised edges with narrow glints."},
+        {"word": "Scaffolded", "hint": "Divide the surface with crossbars and braces."}
+      ]
+    },
+    "Landscape": {
+      "Land contours": [
+        {"word": "Terraced", "hint": "Step the slopes into narrow level shelves."},
+        {"word": "Topographic", "hint": "Nest winding loops more tightly at steep edges."},
+        {"word": "Dune slipface", "hint": "Shade one side of each sweeping crest."},
+        {"word": "Karst", "hint": "Hollow small steep pockets into broad planes."},
+        {"word": "Braided delta", "hint": "Divide a line into streams that meet again."},
+        {"word": "Ravined", "hint": "Cut deep tapering grooves through the shading."}
+      ],
+      "Shore marks": [
+        {"word": "Tideline", "hint": "Trace looping borders and stipple just below them."},
+        {"word": "Tidepool", "hint": "Nest dark hollows inside uneven rims."},
+        {"word": "Mudflats", "hint": "Split smooth areas with branching hairline cracks."},
+        {"word": "Deep-sea", "hint": "Leave pinpricks of light in dense shadow."},
+        {"word": "Sand ripples", "hint": "Repeat low arcs that fork and rejoin."},
+        {"word": "Salt crust", "hint": "Gather pale angular flecks along the edges."}
+      ],
+      "Wild ground": [
+        {"word": "Scree", "hint": "Scatter angular chips below each slope."},
+        {"word": "Mossbound", "hint": "Thicken shaded edges with soft stippled mounds."},
+        {"word": "Glacial", "hint": "Drag long scratches across rounded planes."},
+        {"word": "Volcanic", "hint": "Cut bright branching fissures into dark fields."},
+        {"word": "Loamy", "hint": "Pack loose dots into crumbly shadows."},
+        {"word": "Lichen", "hint": "Map frilled patches with speckled centers."}
+      ]
+    }
+  },
+  "twist": {
+    "Emotion": [
+      {"word": "Shy", "hint": "Tuck the outer curves inward."},
+      {"word": "Delighted", "hint": "Let the marks skip and lift."},
+      {"word": "Wary", "hint": "Pull the weight back onto one edge."},
+      {"word": "Serene", "hint": "Stretch the spacing between marks."},
+      {"word": "Restless", "hint": "Shift the angle of each successive line."},
+      {"word": "Proud", "hint": "Lift the highest point and open the curves."},
+      {"word": "Sleepy", "hint": "Let long edges droop."},
+      {"word": "Startled", "hint": "Break smooth rhythms with sharp jumps."}
+    ],
+    "Action": [
+      {"word": "Uncoil", "hint": "Loosen each turn toward one end."},
+      {"word": "Sway", "hint": "Lean the contours in a slow arc."},
+      {"word": "Shiver", "hint": "Repeat the outline in short trembling strokes."},
+      {"word": "Float", "hint": "Leave air under the lightest edges."},
+      {"word": "Compress", "hint": "Push the lines tightly together."},
+      {"word": "Spin", "hint": "Sweep the texture around an off-center axis."},
+      {"word": "Stretch", "hint": "Lengthen one side and thin its marks."},
+      {"word": "Settle", "hint": "Broaden the base and deepen its shadow."}
+    ]
+  }
 }

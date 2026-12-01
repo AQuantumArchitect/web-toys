@@ -2,7 +2,7 @@
 
 Small, static web toys by Luke Spooner, live at **https://toys.lukespooner.com**. No backend, no accounts, no trackers, no external fonts.
 
-![Landing page](public/screens/landing.png)
+![Toy index](public/og.png)
 
 ## The toys
 
@@ -11,10 +11,13 @@ A simplified hammock-trebuchet physics calculator. Set arm, counterweight, sling
 
 ![Kid Lobber](public/screens/trebuchet.png)
 
-### Layer Roll: [toys.lukespooner.com/layers](https://toys.lukespooner.com/layers/)
-A three-layer pass-the-paper drawing game: roll an outline, mid details and fine details, draw one layer each, and pass the paper. Party and solo modes, optional theme packs, seeded rolls via `?seed=`. Spec: [docs/SPEC-layer-roll.md](docs/SPEC-layer-roll.md).
+### Shape Then Style
 
-![Layer Roll](public/screens/layers.png)
+Draw a teapot in one line. Now keep that outline and run leaf veins through it. Each card pairs a silhouette with a different kingdom’s way of making marks. Play side by side with the same link, or pass the paper after the first drawing.
+
+**[Play Shape Then Style](https://toys.lukespooner.com/shape-then-style/)** · [Rules and roll tables](docs/shape-then-style.md)
+
+![A teapot outline, then the same teapot with branching leaf veins](public/screens/shape-then-style.svg)
 
 ## Run locally
 
@@ -31,9 +34,6 @@ npm run preview  # serve dist/
 Stack: Vite + React + Tailwind, multi-page build (one HTML entry per toy).
 
 For production hosting, run `npm run build` and then `npm start`. The server listens on `PORT` (default 3000), serves the pages and assets in `dist/`, and returns `dist/404.html` with HTTP 404 for unknown paths.
-
-## IP note (Layer Roll)
-Layer Roll's tables are original. It is inspired by the layered-prompt idea in Chuck Lukacs's *Fantasy Genesis*, but copies none of that book's word lists, layouts or text, and is not affiliated with it. The "Blocky world" theme is generic voxel-game flavor with no trademarked names, mobs or logos.
 
 ## License
 [MIT](LICENSE).
