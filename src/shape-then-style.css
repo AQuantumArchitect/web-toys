@@ -1,0 +1,95 @@
+.drawing-game {
+  --ink: #222a24;
+  --paper: #faf8ef;
+  --rule: #adb0a1;
+  background-color: var(--paper);
+  background-image: radial-gradient(#73765b29 .65px, transparent .8px);
+  background-size: 6px 6px;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+}
+.drawing-desk { width: min(100%, 52rem); margin: auto; padding: 1.5rem clamp(1rem, 4vw, 2rem); }
+.back-link, .pair-count, .prompt-path, .pass-heading {
+  font: 600 .78rem/1.5 ui-monospace, monospace;
+  letter-spacing: .075em;
+}
+.back-link { display: inline-block; padding: .5rem 0; }
+.drawing-title { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1rem 0 .4rem; }
+.drawing-title h1, .drawing-print h1 {
+  font: bold clamp(2.35rem, 7.3vw, 4.75rem)/1.05 Georgia, serif;
+  letter-spacing: -.065em;
+}
+.drawing-title em { font-weight: normal; }
+.pass-illustration { width: clamp(5rem, 15vw, 8.75rem); flex: none; }
+.play-note { max-width: 40rem; font-size: 1.03rem; line-height: 1.55; }
+.table-bar, .party-settings, .play-modes, .prompt-actions, .share-bar, .option-fields {
+  display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+}
+.table-bar { justify-content: space-between; border-block: 1px solid var(--ink); padding: .65rem 0; margin-top: 1.35rem; }
+.play-modes { gap: 0; border: 1px solid var(--ink); border-radius: 2rem; overflow: clip; background: var(--paper); }
+.play-modes button { padding: .55rem 1.1rem; text-transform: capitalize; font-weight: 650; }
+.play-modes button[aria-pressed="true"] { background: var(--ink); color: white; border-radius: 2rem; }
+.play-modes button:focus-visible { outline-offset: -4px; outline-color: #9582f5; }
+.party-settings, .draw-options, .share-bar, .keep-shape { font-size: .9rem; }
+.party-settings label, .option-fields label { display: flex; align-items: center; gap: .5rem; font-weight: 650; }
+.drawing-game select { border: 1px solid var(--rule); border-radius: .35rem; background: var(--paper); padding: .4rem .45rem; }
+.draw-options { background: var(--paper); border-bottom: 1px solid var(--rule); }
+.draw-options summary { cursor: pointer; padding: .75rem .15rem; font-weight: 650; }
+.draw-options summary span { font-weight: 400; color: #475343; margin-left: .65rem; }
+.draw-options summary:focus-visible { outline: 3px solid #3730a3; }
+.option-fields { align-items: end; padding: .5rem .15rem; }
+.draw-options > p { margin: 0 .15rem .75rem; }
+.pass-stack { margin-top: 1.35rem; }
+.drawing-pass { --stock: #e8f0b4; margin-top: 1rem; }
+.pass-style { --stock: #e5dcf3; }
+.pass-twist { --stock: #ffdbbd; }
+.pass-heading { text-transform: uppercase; margin: 0 0 .5rem; }
+.prompt-face {
+  position: relative; isolation: isolate; padding: clamp(1rem, 4vw, 2rem);
+  background: var(--stock); border: 1.5px solid var(--ink); border-radius: .3rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.prompt-path { text-transform: uppercase; color: #364333; }
+.prompt-path span { margin-inline: .3rem; }
+.prompt-role { display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem .65rem; margin-top: .8rem; }
+.prompt-role strong { font: italic bold 1.4rem/1.4 Georgia, serif; }
+.prompt-role span { font-size: .94rem; }
+.prompt-word {
+  font: bold clamp(2.65rem, 8vw, 5rem)/1.09 Georgia, serif; letter-spacing: -.055em;
+  overflow-wrap: anywhere; margin: .45rem 0; text-transform: capitalize;
+}
+.prompt-actions { border-top: 1px solid #222a244f; margin-top: 1rem; padding-top: .75rem; gap: .55rem; }
+.prompt-actions button {
+  border: 1px solid var(--ink); border-radius: 2rem; padding: .4rem 1rem;
+  font-size: .9rem; font-weight: 650; min-height: 2.5rem;
+}
+.prompt-actions button[aria-pressed="true"] { color: white; background: var(--ink); }
+.prompt-actions button:disabled { opacity: .55; }
+.keep-shape { margin-top: .8rem; }
+.advance {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  margin-top: 1rem; padding: .95rem 1.2rem; border-radius: .3rem; background: var(--ink);
+  color: white; text-align: left; font-weight: bold;
+}
+.advance span { font-size: 1.45rem; line-height: 1; }
+.share-bar { gap: .1rem 1.35rem; margin-top: .5rem; }
+.share-bar button { min-height: 2.75rem; text-decoration: underline; text-underline-offset: .2em; }
+.pair-count { color: #475343; font-size: .73rem; font-weight: 400; letter-spacing: .025em; }
+.pair-count summary { cursor: pointer; width: fit-content; padding-block: .4rem; }
+.pair-count p { max-width: 38rem; padding: .3rem 0; }
+.drawing-print { display: none; }
+@media (max-width: 34rem) {
+  .drawing-title { gap: .3rem; }
+  .pass-illustration { width: 3.8rem; }
+  .party-settings { gap: .65rem; }
+  .play-modes button { padding-inline: .8rem; }
+}
+@media print {
+  .drawing-game { min-height: 0; background: white; color: black; }
+  .drawing-game > :not(.drawing-print) { display: none; }
+  .drawing-print { display: block; overflow-wrap: anywhere; }
+  .drawing-print h1 { font-size: 30pt; }
+  .drawing-print section { border-block-start: 1px solid; margin-block: 1.2rem; padding-block-start: .6rem; break-inside: avoid; }
+  .drawing-print .prompt-word { font-size: 32pt; }
+}

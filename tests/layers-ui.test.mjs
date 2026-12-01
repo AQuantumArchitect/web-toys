@@ -1,97 +1,100 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { makeRng, rollAll, rollLayer } from '../src/toys/layers/roll.js';
-import { advanceCard, newCard, readUrl, rerollCurrent, summaryText } from '../src/toys/layers/ui.js';
+import { advanceCard, cardQuery, newCard, readUrl, rerollCurrent, summaryText } from '../src/toys/layers/ui.js';
 
-test('a seeded card starts with just the original outline roll', () => {
-  const { seed, theme } = readUrl('?seed=abc&theme=space');
-  const card = newCard(seed, theme);
-  assert.deepEqual(card.results, [rollAll(makeRng(seed), { theme })[0]]);
-  assert.match(summaryText(card.results), /^Outline: .*\.$/);
-  assert.doesNotMatch(summaryText(card.results), /Mid:|Fine:/);
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const jsx = read('../src/layers.jsx');
+const css = read('../src/shape-then-style.css');
+
+test('default game reveals one shape, followed by a style for the same outline', () => {
+  const shape = readUrl('?seed=etch');
+  assert.deepEqual(shape.results.map((r) => r.role), ['Shape']);
+  const pair = advanceCard(shape);
+  assert.strictEqual(pair.results[0], shape.results[0]);
+  assert.deepEqual(pair.results.map((r) => r.role), ['Shape', 'Style']);
+  assert.notEqual(pair.results[0].kingdom, pair.results[1].kingdom);
+  assert.strictEqual(advanceCard(pair), pair);
+  assert.match(summaryText(pair.results), /^Shape: .* Style: .*\.$/);
+  assert.doesNotMatch(summaryText(pair.results), /\n|Twist:/);
 });
 
-test('each advance rolls one layer and preserves earlier results', () => {
-  const outline = newCard('abc', 'space');
-  const mid = advanceCard(outline);
-  assert.deepEqual(mid.results.map(({ layer }) => layer), ['outline', 'mid']);
-  assert.strictEqual(mid.results[0], outline.results[0]);
-  assert.deepEqual(mid.results[1], rollLayer('mid', makeRng('abc:1:0'), { theme: 'space' }));
-
-  const fine = advanceCard(mid);
-  assert.deepEqual(fine.results.map(({ layer }) => layer), ['outline', 'mid', 'fine']);
-  assert.strictEqual(fine.results[0], mid.results[0]);
-  assert.strictEqual(fine.results[1], mid.results[1]);
-  assert.deepEqual(fine.results[2], rollLayer('fine', makeRng('abc:2:0'), { theme: 'space' }));
-  assert.strictEqual(advanceCard(fine), fine);
+test('warmup stops at shape and the optional third pass supplies a drawable gesture', () => {
+  const warmup = newCard('w', 'space', 'warmup');
+  assert.strictEqual(advanceCard(warmup), warmup);
+  const pair = advanceCard(newCard('w', 'space', 'twist'));
+  const final = advanceCard(pair);
+  assert.strictEqual(final.results[0], pair.results[0]);
+  assert.strictEqual(final.results[1], pair.results[1]);
+  assert.equal(final.results[2].role, 'Twist');
+  assert.ok(['Emotion', 'Action'].includes(final.results[2].category));
+  assert.strictEqual(advanceCard(final), final);
 });
 
-test('re-roll replaces only the current layer and honors its lock', () => {
-  const mid = advanceCard(newCard('abc', 'space'));
-  const rerolled = rerollCurrent(mid);
-  assert.equal(rerolled.results.length, 2);
-  assert.strictEqual(rerolled.results[0], mid.results[0]);
-  assert.notDeepEqual(rerolled.results[1], mid.results[1]);
-  const locked = { ...rerolled, locked: true };
+test('lock protects the active pass, then releases for the next artist', () => {
+  const shape = rerollCurrent(newCard('ink'));
+  const locked = { ...shape, locked: true };
   assert.strictEqual(rerollCurrent(locked), locked);
-  const fine = advanceCard(locked);
-  assert.strictEqual(fine.results[1], locked.results[1]);
-  assert.equal(fine.locked, false);
+  const next = advanceCard(locked);
+  assert.equal(next.locked, false);
+  assert.strictEqual(next.results[0], shape.results[0]);
+  for (let card = next, i = 0; i < 40; i++) {
+    card = rerollCurrent(card);
+    assert.strictEqual(card.results[0], shape.results[0]);
+    assert.notEqual(card.results[1].kingdom, shape.results[0].kingdom);
+    assert.deepEqual(card.takes, [1, i + 1]);
+  }
 });
 
-test('a new card after fine starts with an unlocked outline and a new seed', () => {
-  const finished = advanceCard(advanceCard(newCard('abc', 'space')));
-  const fresh = newCard('next', finished.theme);
-  assert.notEqual(fresh.seed, finished.seed);
-  assert.equal(fresh.locked, false);
-  assert.equal(fresh.rerolls, 0);
-  assert.deepEqual(fresh.results, [rollLayer('outline', makeRng('next'), { theme: 'space' })]);
+test('a link replays every revealed prompt, including rerolls and subsequent reveals', () => {
+  for (const theme of ['', 'ocean', 'blocky', 'space']) {
+    for (const exercise of ['pair', 'twist', 'warmup']) {
+      let card = newCard('pen / ink & 2', theme, exercise);
+      do {
+        card = rerollCurrent(rerollCurrent(card));
+        const restored = readUrl(cardQuery(card));
+        assert.deepEqual(restored, card);
+        assert.deepEqual(advanceCard(restored), advanceCard(card));
+        if (advanceCard(card) === card) break;
+        card = advanceCard(card);
+      } while (true);
+    }
+  }
 });
 
-test('summary is one line with all three layers', () => {
-  const t = summaryText(rollAll(makeRng('x')));
-  assert.match(t, /^Outline: .* Mid: .* Fine: .*\.$/);
-  assert.ok(!t.includes('\n'));
+test('legacy URLs keep pack IDs, malformed options fall back to a fresh shape', () => {
+  assert.deepEqual(readUrl('?seed=old&theme=ocean'), newCard('old', 'ocean'));
+  for (const search of ['theme=constructor', 'exercise=toString', 'draw=1..3', 'draw=-1',
+    'draw=0.0.0.0', 'draw=9007199254740992']) {
+    assert.deepEqual(readUrl('?seed=old&' + search), newCard('old'));
+  }
+  const max = rerollCurrent(readUrl('?seed=old&draw=9007199254740991'));
+  assert.deepEqual(readUrl(cardQuery(max)), max);
+  assert.equal(readUrl('?seed=old&exercise=warmup&draw=2.3.4').results.length, 1);
+  assert.ok(readUrl('').seed);
 });
 
-test('readUrl parses seed and ignores unknown themes', () => {
-  assert.deepEqual(readUrl('?seed=abc&theme=space'), { seed: 'abc', theme: 'space' });
-  assert.deepEqual(readUrl('?theme=nope'), { seed: '', theme: '' });
+test('category, role and hint precede the prominent word on screen and paper', () => {
+  const face = jsx.split('function Prompt(')[1].split('function App(')[0];
+  assert.match(face, /result\.kingdom[\s\S]+result\.category[\s\S]+result\.role[\s\S]+result\.hint[\s\S]+result\.word/);
+  const pass = jsx.split('function showPass')[1].split('<div className="drawing-game">')[0];
+  assert.match(pass, /<h2[\s\S]+Pass \{index \+ 1\}[\s\S]+<Prompt result=\{result\}/);
+  assert.doesNotMatch(pass, /<details/);
+  assert.match(jsx, /<details className="draw-options">\s*<summary>Drawing options/);
+  assert.match(jsx, /mode === 'party' \? showPass\(results\[step\], step\) : results\.map\(showPass\)/);
+  const sheet = jsx.split('<section className="drawing-print"')[1].split('<SiteFooter')[0];
+  assert.match(sheet, /Shape Then Style[\s\S]+results\.map[\s\S]+<Prompt result=\{result\}[\s\S]+Seed \{seed\}/);
+  assert.doesNotMatch(sheet, /<button|\bmode\b/);
+  assert.match(css, /\.drawing-print \{ display: none; \}/);
+  assert.match(css, /@media print[\s\S]+:not\(\.drawing-print\) \{ display: none; \}[\s\S]+\.drawing-print \{ display: block;/);
 });
 
-test('each layer card has a native disclosure that starts closed and reveals labeled extras', () => {
-  const source = readFileSync(new URL('../src/layers.jsx', import.meta.url), 'utf8');
-  const card = source.split('const layerCard =')[1]?.split('const seg =')[0];
-  assert.ok(card);
-  assert.match(card, /Layer \{i \+ 1\} of \{LAYER_IDS\.length\} · \{info\.title\}/);
-  const disclosure = card.match(/<details\b([^>]*)>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/);
-  assert.ok(disclosure);
-  const [markup, attributes, label, extras] = disclosure;
-  assert.doesNotMatch(attributes, /\bopen\b/);
-  assert.match(label, />optional<\/span> more/);
-  assert.match(extras, /Twist:<\/strong> \{r\.modifier\}/);
-  assert.match(extras, /From:<\/strong> \{r\.category\}/);
-  assert.doesNotMatch(card.replace(markup, ''), /r\.(modifier|category)/);
-});
-
-test('the print sheet contains all current prompts and the optional seed', () => {
-  const source = readFileSync(new URL('../src/layers.jsx', import.meta.url), 'utf8');
-  const sheet = source.split('<section className="layer-roll-print">')[1]?.split('<SiteFooter>')[0];
-  assert.ok(sheet);
-  assert.match(sheet, /results\.map\(\(\{ item, modifier, category \}, i\)/);
-  assert.match(sheet, /\{LAYER_INFO\[i\]\.title\}/);
-  assert.match(sheet, /\{item\}, \{modifier\}/);
-  assert.match(sheet, /From: \{category\}/);
-  assert.match(sheet, /\{seed && <p[^>]*>Seed: \{seed\}<\/p>\}/);
-  assert.doesNotMatch(sheet, /<button\b|\bmode\b/);
-});
-
-test('Layer Roll print CSS swaps the interactive page for the prompt sheet', () => {
-  const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
-  const [screen, print] = css.split('@media print');
-  assert.match(screen, /\.layer-roll-print\s*\{\s*display: none/);
-  assert.ok(print);
-  assert.match(print, /\.layer-roll > :not\(\.layer-roll-print\)\s*\{\s*display: none/);
-  assert.match(print, /\.layer-roll-print\s*\{\s*display: block/);
+test('390px layout uses the compact header, wrapping controls and breakable prompt words', () => {
+  const breakpoint = Number(css.match(/@media \(max-width: (\d+)rem\)/)[1]) * 16;
+  assert.ok(390 <= breakpoint);
+  assert.match(css, /\.drawing-desk \{ width: min\(100%, 52rem\)/);
+  assert.match(css, /\.table-bar, [^{]+\.option-fields \{[^}]+flex-wrap: wrap/);
+  assert.match(css, /\.prompt-role \{[^}]+flex-wrap: wrap/);
+  assert.match(css, /\.prompt-word \{[^}]+overflow-wrap: anywhere/);
+  assert.match(read('../shape-then-style/index.html'), /width=device-width, initial-scale=1/);
 });

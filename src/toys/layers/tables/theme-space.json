@@ -1,191 +1,73 @@
 {
-  "name": "space",
   "label": "Space",
-  "layers": [
-    {
-      "id": "outline",
-      "categories": {
-        "Space travelers": [
-          "astronaut", "alien captain", "space explorer", "star pilot", "moon farmer",
-          "comet rider", "robot astronomer", "cosmic traveler", "shuttle mechanic",
-          "lunar surveyor", "station cook", "orbit gardener", "spacewalker", "rover driver",
-          "antenna rigger", "spacesuit tailor"
-        ],
-        "Space places and craft": [
-          "space station", "moon base", "ringed planet", "starship", "satellite",
-          "asteroid", "observatory dome", "wormhole gate", "solar sailboat", "observation deck",
-          "orbital greenhouse", "cargo capsule", "shuttle bus", "rocket sled", "space tug",
-          "rotating habitat"
-        ],
-        "Celestial sights": [
-          "binary star", "spiral nebula", "dwarf planet", "red giant", "blue supergiant",
-          "globular cluster", "pulsar", "dust cloud", "galactic arm", "icy moon",
-          "edge-on galaxy", "comet swarm", "sunspot group", "stellar halo",
-          "meteor shower", "partial ring of dust"
-        ],
-        "Sky instruments": [
-          "radio telescope", "star tracker", "spectroscope", "sun-tracking mirror", "orrery",
-          "dish array", "transit telescope", "space camera", "planet finder", "meteor detector",
-          "magnetometer", "solar filter wheel", "astrolabe", "tracking mount",
-          "reflecting telescope", "star clock"
-        ],
-        "Otherworldly terrain": [
-          "crater rim", "lunar rille", "ice plain", "impact basin", "lava dome",
-          "dust dune", "crater terrace", "frozen ridge", "long cliff ledge", "polygon plain",
-          "ice geyser", "boulder field", "rubble mound", "polar ice cap", "winding canyon",
-          "shadowed crater floor"
-        ],
-        "Expedition kit": [
-          "sample scoop", "pressure suit", "foldout shelter", "rover wheel", "thruster pack",
-          "sunshade", "survey tripod", "cargo pod", "air tank", "space boot",
-          "rock corer", "rescue beacon", "sample return bag", "helmet rack", "tether reel",
-          "portable airlock"
-        ],
-        "Life in orbit": [
-          "sleep pod", "galley booth", "seedling cabinet", "exercise wheel", "laundry drum",
-          "foldaway bunk", "algae tank", "viewing cupola", "cycling machine", "hydration station",
-          "floating parcel", "crew hammock", "plant centrifuge", "mesh pantry",
-          "inflatable lounge", "folding meal tray"
-        ]
-      },
-      "modifier": {
-        "items": [
-          "orbiting slowly", "drifting weightless", "blasting off", "waving from a window",
-          "spinning in zero gravity", "chasing a comet", "beaming up", "landing gently",
-          "deploying a sunshade", "taking a core sample", "hopping in low gravity",
-          "sending a greeting", "photographing a crater", "towing a cargo pod",
-          "catching a floating snack", "unrolling a star chart", "steering by starlight",
-          "docking nose first", "unspooling a tether", "bouncing off a cushion",
-          "aiming a telescope", "unfolding a dish", "raking moon dust", "turning toward the sun",
-          "zipping into a bunk", "netting a runaway sock", "watching the planet rise",
-          "sketching the moonrise"
-        ]
-      }
+  "shape": {
+    "Made thing": {
+      "In orbit": [
+        "rocket",
+        "capsule",
+        "satellite",
+        "rover",
+        "spacesuit",
+        "telescope",
+        "antenna",
+        "orrery",
+        "astrolabe",
+        "probe"
+      ]
     },
-    {
-      "id": "mid",
-      "categories": {
-        "Cosmic textures": [
-          "craters", "star dust", "solar panels", "antennas", "metal hull plates",
-          "meteor dents", "frozen gas swirls", "glowing rings", "frosted ridgelines",
-          "peppered impact pits", "dusty rays", "melted rock beads", "sweeps of plasma",
-          "jagged ice plates", "powdery moon soil", "dark sunspot clusters"
-        ],
-        "Orbit patterns": [
-          "orbit lines", "constellations", "moon phases", "planet stripes", "nebula clouds",
-          "comet tails", "laser grids", "dome windows", "crossing ellipses",
-          "dashed flight paths", "ring gaps", "nested arcs", "spiral arms", "transit tracks",
-          "eclipse bands", "radiating spokes"
-        ],
-        "Space blankets and shields": [
-          "gold foil layers", "stitched thermal pads", "pleated sunshades",
-          "ceramic shield tiles", "crinkled insulation", "foil-backed fabric",
-          "reflective scales", "black heat panels", "quilted white covers", "woven silica cloth",
-          "silver wrapping", "overlapping heat skirts", "ribbed radiator fins",
-          "honeycomb backing", "charcoal tile seams", "folded heat baffles"
-        ],
-        "Moon rocks and dust": [
-          "glassy rock droplets", "powder drifts", "rocks full of rock chips", "basalt rubble", "dust fused into crusts",
-          "fused crust", "bright mineral grains", "pale feldspar", "shadowed pits", "craggy rims",
-          "ash beds", "dusty slide marks", "tumbled fragments", "fine impact spray", "rock flour",
-          "scattered iron flecks"
-        ],
-        "Cabin surfaces": [
-          "padded wall panels", "handhold rows", "cargo netting", "air duct ribs",
-          "cable channels", "labeled drawer fronts", "modular lockers", "ribbed sleeping bags",
-          "filter mesh", "foot loops", "smooth grab rails", "curved bulkheads",
-          "soft bumper strips", "rack slots", "velvety grip patches", "inflated wall cells"
-        ],
-        "Lenses and mirrors": [
-          "hexagonal mirrors", "anti-glare grooves", "dark filter discs", "polished reflectors",
-          "smoked visor glass", "stacked lens rings", "dusty mirror faces", "frosted viewports",
-          "ribbed lens hoods", "colored filter bands", "star-smeared glass", "shutter blades",
-          "arc-shaped reflections", "ridged focus rings", "silver mirror segments",
-          "perforated sun screens"
-        ],
-        "Orbital gardens": [
-          "root pillows", "planting foam", "moisture beads", "silver grow trays", "seedling mats",
-          "tangled white roots", "rows of curled shoots", "plant lamp stripes",
-          "latticed vine racks", "clear water tubes", "wicking cords", "root chamber windows",
-          "pouches of soil", "sprout collars", "drip tube spirals", "fogged tray lids"
-        ]
-      },
-      "modifier": {
-        "items": [
-          "near a bright star", "in a meteor shower", "beside a black hole", "on a distant moon",
-          "inside a nebula", "in the dark of space", "under twin suns", "in an asteroid field",
-          "in a rover garage", "under a tilted ring", "at a crater outpost",
-          "inside a spinning cabin", "beneath a silver sunshade", "over the lunar horizon",
-          "in an orbital garden", "behind a passing moon", "at the edge of a dust sea",
-          "among the icy rings", "at a capsule window", "inside an inflatable dome",
-          "beside an idle rover", "in the hush before launch", "above a striped gas giant",
-          "below a field of stars", "beneath a violet grow lamp", "inside a drifting seed pod",
-          "at the station breakfast table", "in a quiet docking bay"
-        ]
-      }
+    "Structure": {
+      "Spaceport": [
+        "gantry",
+        "airlock",
+        "observatory",
+        "hangar",
+        "launchpad"
+      ]
     },
-    {
-      "id": "fine",
-      "categories": {
-        "Tiny tech": [
-          "blinking switches", "a mission patch", "a mini antenna", "a small dial", "a screen",
-          "a tiny thruster", "a radio dish", "a battery light", "a switch guard", "a lit diode",
-          "a cable clip", "a data port", "a curled wire", "a power tab", "a sensor dot",
-          "a tuning screw"
-        ],
-        "Star specks": [
-          "twinkly stars", "a tiny planet", "a small comet", "moon dust", "a baby satellite",
-          "a glow ring", "stardust freckles", "a little rocket", "a comet crumb",
-          "a crescent shadow", "a star-shaped glint", "a dust mote halo", "a tiny crescent",
-          "a meteor fleck", "a sliver of an eclipse", "a distant blue dot"
-        ],
-        "Suit details": [
-          "a glove seam", "a visor catch", "a wrist mirror", "a tether hook", "a helmet pad",
-          "a suit zip pull", "a boot tread nick", "a cuff ring", "a pressure mark",
-          "a hose collar", "a stitched call sign", "a glove grip dot", "a knee patch",
-          "a visor reflection", "a little oxygen dial", "an elbow pleat"
-        ],
-        "Star chart details": [
-          "a circled star", "a planet glyph", "a transit dot", "a route arrowhead",
-          "a dotted meridian", "a pole marker", "a bright star asterisk", "a lunar grid line",
-          "a horizon tick", "a course correction mark", "a cluster bracket", "a tiny orbit label",
-          "a solstice mark", "a star pair dash", "a chart legend box", "a penciled eclipse time"
-        ],
-        "Sample case": [
-          "a labeled vial", "a rock chip", "a grain of crater glass", "a numbered sleeve",
-          "a dust brush", "a scoop scrape", "a speck of basalt", "a foam sample nest",
-          "a foil pouch", "a sample seal", "a weight sticker", "a core sliver",
-          "a dust fingerprint", "a vial stopper", "a specimen divider", "a tiny lens cloth"
-        ],
-        "Cabin keepsakes": [
-          "a little crew photo", "a floating pencil", "a folded home letter",
-          "a pocket star chart", "a tiny bunk curtain", "a soft toy moon", "a seed packet",
-          "a calendar square", "a tiny model shuttle", "a stamped postcard", "a good-luck button",
-          "a mug loop", "a ribbon from home", "a taped-up sketch", "a straying cracker crumb",
-          "a rolled sleep mask"
-        ],
-        "Space snacks": [
-          "a floating oat", "a drifting pea", "a round juice drop", "a crumb in a net",
-          "a noodle loop", "a tethered spoon", "a juice pouch tab", "a stray rice puff",
-          "a floating cereal ring", "a little straw clip", "a cube of dried fruit",
-          "a meal tray magnet", "a floating cocoa speck", "a bite of tortilla",
-          "a squeeze tube tip", "a spoonful of wobbling jelly"
-        ]
-      },
-      "modifier": {
-        "items": [
-          "beeps in code", "weighs nothing", "glows like a star", "speaks in whistles",
-          "points to the north star", "is from another galaxy", "hums a space tune",
-          "floats away if untied", "blinks once per orbit", "makes crumbs orbit it",
-          "only glows in a vacuum", "unrolls a midnight sky", "turns silver at liftoff",
-          "reflects two suns", "hums through a spacesuit", "collects wayward starlight",
-          "folds flat during eclipses", "sleeps through every launch", "always faces its moon",
-          "shines through a glove", "turns a shadow into stars", "measures time in comets",
-          "wakes when a planet rises", "orbits its own reflection",
-          "sips sunlight through a straw", "catches meteors in its pocket",
-          "grows lighter with each giggle", "puts rings around crumbs"
-        ]
-      }
+    "Element": {
+      "Beyond orbit": [
+        "pulsar",
+        "supernova",
+        "sunspot",
+        "protostar",
+        "quasar",
+        "bolide"
+      ]
+    },
+    "Landscape": {
+      "Moon country": [
+        "rille",
+        "mare",
+        "escarpment",
+        "caldera",
+        "scarp"
+      ]
     }
-  ]
+  },
+  "style": {
+    "Made thing": {
+      "Flight hardware": [
+        {"word": "Thermal foil", "hint": "Crumple angular highlights around each seam."},
+        {"word": "Heat shield", "hint": "Fit blunt hexagons around a scorched edge."},
+        {"word": "Solar array", "hint": "Rule tiny cells across hinged panels."},
+        {"word": "Capsule seams", "hint": "Frame the curves with close pairs of bolts."}
+      ]
+    },
+    "Element": {
+      "Starlight": [
+        {"word": "Photon trails", "hint": "Stream fine bright paths from one point."},
+        {"word": "Sunspotted", "hint": "Cluster soft dark dots inside a grainy field."},
+        {"word": "Pulsing", "hint": "Repeat bright bands at regular intervals."},
+        {"word": "Ringed", "hint": "Slip thin tilted bands across the shading."}
+      ]
+    },
+    "Landscape": {
+      "Orbital survey": [
+        {"word": "Impact rays", "hint": "Feather pale streaks outward from dimples."},
+        {"word": "Lunar dust", "hint": "Soften pits with powdery shadows."},
+        {"word": "Lava tube", "hint": "Trace a dark winding channel under a broken crust."},
+        {"word": "Ice cap", "hint": "Fringe a pale patch with fine blue cracks."}
+      ]
+    }
+  }
 }

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>Shape Then Style</title>
+  <desc>A teapot in outline, then the same teapot with branching leaf veins.</desc>
+  <defs>
+    <pattern id="paper" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".9" fill="#c9c7b7"/>
+    </pattern>
+    <path id="contour" fill-rule="evenodd" clip-rule="evenodd" d="M74 88 Q64 92 57 109 Q44 106 29 78 L5 74 Q16 90 21 107 Q28 133 52 141 Q54 169 77 177 Q118 188 152 175 Q168 167 172 151 Q192 149 205 131 Q222 109 213 93 Q204 79 179 92 L167 100 Q160 90 149 87 Q138 74 122 72 Q130 60 119 56 Q106 50 99 59 Q94 65 102 72 Q85 75 74 88 Z M175 111 Q191 96 201 101 Q211 109 196 126 Q187 136 176 137 Q179 123 175 111 Z"/>
+    <clipPath id="silhouette"><use xlink:href="#contour"/></clipPath>
+    <g id="outline" stroke="#273127" stroke-linecap="round" stroke-linejoin="round">
+      <use xlink:href="#contour" fill="#faf8ef" stroke-width="3"/>
+    </g>
+    <g id="styled">
+      <use xlink:href="#outline"/>
+      <g clip-path="url(#silhouette)" fill="none" stroke="#273127" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke-width="3.2" d="M47 177 Q77 146 113 126 T178 83 M74 150 Q72 124 67 110 M87 143 Q84 117 88 91 M101 133 Q104 105 116 82 M117 124 Q127 96 140 90 M137 111 Q160 111 177 116 M117 123 Q144 127 166 149 M96 136 Q123 151 131 177 M74 151 Q98 166 101 185"/>
+        <path stroke-width="1.45" d="M71 133 58 126 M72 125 75 112 M85 116 78 103 M85 126 94 113 M105 110 98 99 M110 99 121 92 M128 105 128 94 M151 112 163 105 M138 130 153 128 M149 137 153 148 M116 150 117 161 M121 156 135 159 M89 164 87 175 M57 143 Q37 121 22 92 M39 117 30 112 M43 123 44 115 M111 76 111 60"/>
+        <path stroke-width="2.1" d="M71 89 Q112 95 151 86 M167 99 Q186 86 202 90 M54 167 Q95 185 157 169"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="1200" height="630" fill="#faf8ef"/>
+  <rect width="1200" height="630" fill="url(#paper)"/>
+  <text x="62" y="102" fill="#222a24" font-family="Georgia, 'Liberation Serif', serif" font-weight="bold" font-size="68">Shape <tspan font-style="italic" font-weight="normal">Then</tspan> Style</text>
+  <g stroke="#273127" stroke-width="2.5">
+    <rect x="65" y="145" width="515" height="427" rx="5" fill="#273127"/>
+    <rect x="60" y="140" width="515" height="427" rx="5" fill="#e8f0b4"/>
+    <rect x="632" y="145" width="510" height="427" rx="5" fill="#273127"/>
+    <rect x="627" y="140" width="510" height="427" rx="5" fill="#e5dcf3"/>
+  </g>
+  <g fill="#222a24" font-family="monospace" font-size="20" letter-spacing="2">
+    <text x="92" y="187">PASS 1 · SHAPE</text>
+    <text x="659" y="187">PASS 2 · STYLE</text>
+  </g>
+  <use xlink:href="#outline" transform="translate(131 156) scale(1.63)"/>
+  <use xlink:href="#styled" transform="translate(698 156) scale(1.63)"/>
+  <g fill="#222a24" font-family="Georgia, 'Liberation Serif', serif" font-weight="bold" font-size="52">
+    <text x="92" y="518">Teapot</text>
+    <text x="659" y="518">Leaf veins</text>
+  </g>
+</svg>

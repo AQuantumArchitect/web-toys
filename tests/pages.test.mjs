@@ -7,7 +7,7 @@ import { renderToyLinks, TOY_LINKS_MARKER } from '../src/toyLinks.js';
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 test('landing lists both toys', () => {
-  assert.deepEqual(pages.map((p) => p.slug), ['trebuchet', 'layers']);
+  assert.deepEqual(pages.map((p) => p.slug), ['trebuchet', 'shape-then-style']);
 });
 
 test('the three pages render a shared footer with the site links and package version', () => {
@@ -88,4 +88,10 @@ test('landing and Kid Lobber explain that JavaScript is needed', () => {
     assert.match(block, /JavaScript/);
     assert.ok(block.includes(`href="${REPO_URL}"`), `${file} repo link`);
   }
+});
+
+test('legacy drawing links forward the seed, pack and fragment to the new route', () => {
+  const html = read('layers/index.html');
+  assert.match(html, /location\.replace\('\/shape-then-style\/' \+ location\.search \+ location\.hash\)/);
+  assert.match(html, /href="\/shape-then-style\/"/);
 });

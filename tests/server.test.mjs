@@ -33,7 +33,7 @@ async function exchange(path, method = 'GET') {
 }
 
 test('serves each built page with HTTP 200', async () => {
-  for (const path of ['/', '/trebuchet/', '/layers/']) {
+  for (const path of ['/', '/trebuchet/', '/shape-then-style/', '/layers/']) {
     const response = await exchange(path);
     assert.equal(response.status, 200, path);
     assert.match(response.type, /^text\/html\b/);
