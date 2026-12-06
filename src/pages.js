@@ -14,7 +14,7 @@ export const pages = [
     path: '/shape-then-style/',
     name: 'Shape Then Style',
     shot: '/screens/shape-then-style.svg',
-    shotAlt: 'A teapot silhouette filled with leaf veins on the second pass.',
-    pitch: 'Roll a shape, then draw its details in a different theme. Play alone or pass the paper.',
+    shotAlt: 'A teapot gains fern branches and moth eyespots over three passes.',
+    pitch: 'Roll three entities for one drawing. Borrow a silhouette, a structure and a handful of little details.',
   },
 ];

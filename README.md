@@ -13,11 +13,11 @@ A simplified hammock-trebuchet physics calculator. Set arm, counterweight, sling
 
 ### Shape Then Style
 
-Draw a teapot in one line. Now keep that outline and run leaf veins through it. Each card pairs a silhouette with a different kingdom’s way of making marks. Play side by side with the same link, or pass the paper after the first drawing.
+A teapot, a fern, a moth. One artist might keep the teapot’s outline, build its belly out of fronds, and tuck eyespots between the leaflets. Roll three entities and decide what to borrow at each scale. Share a card to compare drawings, or pass the paper after each reveal.
 
 **[Play Shape Then Style](https://toys.lukespooner.com/shape-then-style/)** · [Rules and roll tables](docs/shape-then-style.md)
 
-![A teapot outline, then the same teapot with branching leaf veins](public/screens/shape-then-style.svg)
+![A teapot gains fern branches and moth eyespots over three passes](public/screens/shape-then-style.svg)
 
 ## Run locally
 

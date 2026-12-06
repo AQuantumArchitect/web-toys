@@ -1,28 +1,29 @@
 # Shape Then Style
 
-Draw **Shape** big enough to fill the page. Leave the inside blank. Reveal **Style** and redraw or ornament that same form using the marks in the hint. For example, a gourd given clockwork detailing can keep its pear-shaped outline while its curves become interlocking teeth.
+Roll three things to make one drawing. Any entity can land on any pass. The job changes as you move from the whole page down to the smallest marks.
 
-Party mode shows the current pass in large type. Pass the paper when revealing Style. Solo mode keeps earlier passes visible. A lock holds the current roll until the next pass. Two artists can also open the same card link and compare their drawings. The Players setting names the artist on each pass and on the advance button, and the starting artist rotates every round so everyone draws a Shape.
+1. **Overarching.** Borrow the first entity’s silhouette. A moth could give you a tent shape or a wide fan.
+2. **Mid detail.** Borrow structure or skin from the second entity. A telephone could turn those wings into two cupped earpieces, or give each wing a rotary dial.
+3. **Fine detail.** Look closely at the third entity. A geode could leave tiny facets along the wing edges or a few crystals at the antenna tips.
 
-Under **Drawing options**, the shape warmup ends after one silhouette. **Add a twist** reveals an emotion or action after Style. Change the gesture, weight or rhythm of the existing marks.
+Each card names the entity and its job. Open **Feature hints** for two things to look for at that scale. Two artists can start with the same card and find entirely different features. Open `/shape-then-style/?seed=56059` to play the illustrated teapot, fern and moth card from the beginning.
 
-## The draw
+## Playing a round
 
-1. Choose one of six Shape kingdoms with equal probability.
-2. Choose a category uniformly within that kingdom, then choose one Shape entry uniformly within the category. A slash-pair counts as one entry and lets the artist choose either silhouette.
-3. Draw Style the same way, with the Shape kingdom removed from the eligible kingdoms. Each of the other five has a one-in-five chance.
-4. In a twist round, flip between Emotion and Action and draw a word from that group.
+In party mode, draw the current pass before revealing the next one. The handoff button names the next artist. The starting artist rotates each round. In solo mode, revealed passes stay on the desk together. Re-roll the active pass as often as you like, or lock it while you draw. Advancing keeps your earlier choices and unlocks the new pass. Choose **Silhouette warmup** for a one-pass round.
 
-Re-rolls use replacement. The pair count adds up, for each Shape kingdom, its number of Shape entries multiplied by the number of Style entries in all other kingdoms. The base collection has 263 shapes and 108 styles, yielding 23,670 possible pairs. Individual pair probabilities depend on the sizes of their branches.
+**Copy card link** saves the seed, pack, exercise, wildness and re-roll counts for the revealed passes. Opening the link restores those prompts and their next reveal. Party size, rotation and the active lock belong to the local table. **Copy prompts** gives the revealed words and jobs as text. **Print** includes the same passes, their optional feature ideas and the replay parameters.
 
-## Tables and replay
+## How rolls work
 
-The original lists live in [the JSON tables](../src/toys/layers/tables). Shape entries are singular nouns or slash-pairs. Style and twist entries each have a word and a short drawing instruction. Space, Ocean and Blocky world add branches inside existing kingdoms. Keep category names distinct within a kingdom and pass when adding a pack.
+All entities come from the [shared catalog](../src/toys/layers/tables/entities.json). Each has a kingdom, descriptive tags and observations at three scales. A pack filters this catalog by tag. For example, Ocean selects the marine tag, which reaches across kingdoms to kelp, submarines and urchins.
 
-The URL records the seed, selected pack and exercise, plus one re-roll counter per revealed pass. The seed, pass index and counter determine that pass’s random stream. Opening a shared link restores the revealed prompts. Table order matters for replay. Old links through `/layers/` retain their seed and pack and start a card using the redesigned tables.
+Balanced draws choose an unused kingdom uniformly, then a tag within it uniformly, then an entity carrying that tag uniformly. An entity can appear on several tag branches. The card count counts each ordered trio of words once, regardless of how many branches lead to it. Re-rolls can repeat.
 
-Print includes every revealed pass, the drawing hints and replay parameters. Copy prompts gives the same instructions as plain text.
+Wildness affects the second and third passes. **Similar tags** and **Distant tags** each try three eligible draws. The roller scores each by the fraction of its tags shared with either earlier entity and keeps the highest or lowest respectively. Ties keep the first draw. Every setting keeps all three kingdoms different.
 
-## Checking the mobile layout
+The seed, pass index and re-roll counter establish each pass’s random stream. Catalog order and earlier entities determine how the stream maps to a word. Earlier links and the `/layers/` redirect retain their seed, pack and revealed depth and draw from the new catalog. Old pair and twist rounds continue as three-pass cards.
 
-With `npm run dev` running, open `/tests/shape-then-style.browser.html`. The fixture plays a seeded card in a 390px iframe and checks the rendered bounds, lock state, pass order, solo view and print prompts.
+## Checking the game
+
+Run `npm run build` and `npm test`. With `npm run dev` running, open `/tests/shape-then-style.browser.html` for the rendered 390px check. It plays all three passes through the legacy route, checks card reading order and horizontal bounds, opens hints, locks each pass, switches to solo, checks the print sheet and changes wildness.

@@ -12,7 +12,7 @@
 
   async function check() {
     const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
-    frame.src = '/layers/?seed=163';
+    frame.src = '/layers/?seed=56059';
     await loaded;
     // The legacy entry redirects, then the new entry mounts the app.
     const deadline = performance.now() + 10000;
@@ -68,6 +68,7 @@
       if (i < 2) main.querySelector('.advance').click();
     }
 
+    assert(words.join(', ') === 'Teapot, Fern, Moth', 'Replay the illustrated card');
     main.querySelector('.play-modes button:last-child').click();
     main.querySelector('.draw-options summary').click();
     await settled();
