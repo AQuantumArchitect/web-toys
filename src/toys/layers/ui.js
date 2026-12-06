@@ -6,6 +6,11 @@ export const exercises = {
   warmup: ['Shape'],
 };
 
+// 1-based artist for a pass; the starting artist rotates each round.
+export function artistFor(round, passIndex, players) {
+  return ((round - 1) + passIndex) % players + 1;
+}
+
 function resultFor(card, index, take) {
   const rng = makeRng(JSON.stringify([card.seed, index, take]));
   const table = getCollection(card.theme);

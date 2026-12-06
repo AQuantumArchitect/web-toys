@@ -5,7 +5,7 @@ import './shape-then-style.css';
 import SiteFooter from './SiteFooter.jsx';
 import { getCollection, themes } from './toys/layers/roll.js';
 import {
-  advanceCard, cardQuery, exercises, newCard, newSeed, readUrl, rerollCurrent, summaryText,
+  advanceCard, artistFor, cardQuery, exercises, newCard, newSeed, readUrl, rerollCurrent, summaryText,
 } from './toys/layers/ui.js';
 
 const exerciseNames = { pair: 'Two passes', twist: 'Add a twist', warmup: 'Shape warmup' };
@@ -75,7 +75,9 @@ function App() {
       <section className={`drawing-pass pass-${result.role.toLowerCase()}`} key={`${seed}-${index}`}
         aria-labelledby={`heading-${index}`}>
         <h2 id={`heading-${index}`} className="pass-heading">
-          Pass {index + 1} of {passes.length}<span className="sr-only"> · {result.role}</span>
+          Pass {index + 1} of {passes.length}
+          {mode === 'party' && <> · Artist {artistFor(round, index, players)}</>}
+          <span className="sr-only"> · {result.role}</span>
         </h2>
         <div className="prompt-face">
           <div key={takes[index]} className="dice-roll">
@@ -149,12 +151,12 @@ function App() {
         {mode === 'party' && step > 0 &&
           <p className="keep-shape">Keep your {results[0].word} silhouette{step === 2 ? ` and its ${results[1].word.toLowerCase()} detailing` : ''}.</p>}
         <p className="sr-only" role="status" aria-atomic="true">
-          Round {round}. Pass {step + 1}. {summaryText([results[step]])}
+          Round {round}. Pass {step + 1}.{mode === 'party' ? ` Artist ${artistFor(round, step, players)}.` : ''} {summaryText([results[step]])}
         </p>
 
         <button type="button" className="advance motion-safe:active:translate-y-px"
           onClick={complete ? startRound : () => setCard(advanceCard)}>
-          {complete ? 'New card' : mode === 'party' ? `Pass the paper · reveal ${passes[step + 1].toLowerCase()}` : `Reveal ${passes[step + 1].toLowerCase()}`}
+          {complete ? 'New card' : mode === 'party' ? `Pass the paper to Artist ${artistFor(round, step + 1, players)} · reveal ${passes[step + 1].toLowerCase()}` : `Reveal ${passes[step + 1].toLowerCase()}`}
           <span aria-hidden="true">→</span>
         </button>
         <div className="share-bar">
