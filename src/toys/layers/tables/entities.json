@@ -1,0 +1,434 @@
+[
+  {
+    "word": "Elephant", "kingdom": "Animal",
+    "tags": ["folded", "flowing"],
+    "hints": {
+      "overall": ["a high shoulder and low rump", "a trunk hanging past the chin"],
+      "mid": ["ears like loose blankets", "four pillar legs"],
+      "fine": ["creases across the trunk", "a brush at the tail tip"]
+    }
+  },
+  {
+    "word": "Pangolin", "kingdom": "Animal",
+    "tags": ["plated", "tapered"],
+    "hints": {
+      "overall": ["a low walking arch", "a long narrowing tail"],
+      "mid": ["overlapping scale rows", "a bare strip underneath"],
+      "fine": ["sharp scale tips", "tiny hooked claws"]
+    }
+  },
+  {
+    "word": "Flamingo", "kingdom": "Animal",
+    "tags": ["jointed", "tapered"],
+    "hints": {
+      "overall": ["a neck bent into an S", "a body balanced on stilts"],
+      "mid": ["knees jutting backward", "a beak bent halfway down"],
+      "fine": ["a dark beak tip", "slender webbed toes"]
+    }
+  },
+  {
+    "word": "Bat", "kingdom": "Animal",
+    "tags": ["folded", "veined"],
+    "hints": {
+      "overall": ["two scalloped wings", "a little peak between them"],
+      "mid": ["long fingers propping up membranes", "a folded wing hugging each side"],
+      "fine": ["thumb hooks", "parallel seams in the wings"]
+    }
+  },
+  {
+    "word": "Moth", "kingdom": "Insect",
+    "tags": ["fringed", "veined"],
+    "hints": {
+      "overall": ["a wide triangle at rest", "twin wings opening like a fan"],
+      "mid": ["one wing layered over another", "a fuzzy collar"],
+      "fine": ["feathery antennae", "rings around an eyespot"]
+    }
+  },
+  {
+    "word": "Beetle", "kingdom": "Insect",
+    "tags": ["plated", "jointed"],
+    "hints": {
+      "overall": ["a low oval dome", "a head tucked under its rim"],
+      "mid": ["two wing cases meeting down the back", "six angled legs"],
+      "fine": ["pinholes along the wing cases", "tiny feet with hooks"]
+    }
+  },
+  {
+    "word": "Dragonfly", "kingdom": "Insect",
+    "tags": ["veined", "segmented"],
+    "hints": {
+      "overall": ["a long needle of a body", "two pairs of outstretched wings"],
+      "mid": ["networks of wing cells", "a tail built from rings"],
+      "fine": ["a spot near each wingtip", "facets across the eyes"]
+    }
+  },
+  {
+    "word": "Jellyfish", "kingdom": "Sea life",
+    "tags": ["marine", "flowing", "fringed"],
+    "hints": {
+      "overall": ["a bell over a long trailing skirt", "a softly scalloped rim"],
+      "mid": ["ribbons hanging from the center", "threads growing from the rim"],
+      "fine": ["dots along a tentacle", "tiny radial strokes in the bell"]
+    }
+  },
+  {
+    "word": "Nautilus", "kingdom": "Sea life",
+    "tags": ["marine", "coiled", "ridged"],
+    "hints": {
+      "overall": ["a broad curl narrowing to a point", "a hood peeking out of the opening"],
+      "mid": ["a row of curved chambers", "arms gathered around the mouth"],
+      "fine": ["thin stripes crossing the shell", "tiny waves at the lip"]
+    }
+  },
+  {
+    "word": "Urchin", "kingdom": "Sea life",
+    "tags": ["marine", "spiky", "radial"],
+    "hints": {
+      "overall": ["a round cushion bristling all around", "a flattened base"],
+      "mid": ["spines radiating from plates", "five tracks down the shell"],
+      "fine": ["pairs of pores", "ball joints at the spine bases"]
+    }
+  },
+  {
+    "word": "Ray", "kingdom": "Sea life",
+    "tags": ["marine", "flowing", "tapered"],
+    "hints": {
+      "overall": ["a wide kite", "a whip of a tail"],
+      "mid": ["fins rippling along the sides", "a raised ridge down the middle"],
+      "fine": ["two raised eyes", "short gill slits"]
+    }
+  },
+  {
+    "word": "Fern", "kingdom": "Plant",
+    "tags": ["fringed", "branching"],
+    "hints": {
+      "overall": ["an arching plume", "a curled tip"],
+      "mid": ["leaflets stepping down a stem", "each leaflet branching again"],
+      "fine": ["spore dots underneath", "sawtooth edges"]
+    }
+  },
+  {
+    "word": "Cactus", "kingdom": "Plant",
+    "tags": ["ridged", "spiky"],
+    "hints": {
+      "overall": ["an upright column", "a bent arm reaching sideways"],
+      "mid": ["ribs running from crown to foot", "pads joined at narrow waists"],
+      "fine": ["starbursts of needles", "little tufts between ribs"]
+    }
+  },
+  {
+    "word": "Kelp", "kingdom": "Plant",
+    "tags": ["marine", "flowing", "branching"],
+    "hints": {
+      "overall": ["a ribbon rising in waves", "a bunch tied at one end"],
+      "mid": ["blades splitting from a stalk", "floats nestled at their bases"],
+      "fine": ["ruffled blade edges", "pinched float stems"]
+    }
+  },
+  {
+    "word": "Lotus", "kingdom": "Plant",
+    "tags": ["radial", "folded"],
+    "hints": {
+      "overall": ["an open cup", "a flat platter beneath it"],
+      "mid": ["overlapping scoops of petals", "a raised pod in the middle"],
+      "fine": ["seed holes", "thin veins on a petal"]
+    }
+  },
+  {
+    "word": "Morel", "kingdom": "Fungus",
+    "tags": ["hollow", "ridged"],
+    "hints": {
+      "overall": ["a tall uneven cone", "a short thick foot"],
+      "mid": ["deep pockets divided by ridges", "a hollow central stalk"],
+      "fine": ["rims curling around pits", "short grooves near the base"]
+    }
+  },
+  {
+    "word": "Puffball", "kingdom": "Fungus",
+    "tags": ["bulbous", "spiky"],
+    "hints": {
+      "overall": ["a pear standing upright", "a pinched foot"],
+      "mid": ["a round spore sack", "a skin covered in little cones"],
+      "fine": ["a pore at the crown", "scars where spines fell away"]
+    }
+  },
+  {
+    "word": "Polypore", "kingdom": "Fungus",
+    "tags": ["stacked", "fringed"],
+    "hints": {
+      "overall": ["fans spreading from one base", "a stack leaning sideways"],
+      "mid": ["tiered caps with rippled rims", "a shelf fastened to one side"],
+      "fine": ["pinprick pores underneath", "tiny notches around the lip"]
+    }
+  },
+  {
+    "word": "Stalactite", "kingdom": "Mineral",
+    "tags": ["tapered", "ridged"],
+    "hints": {
+      "overall": ["a hanging tooth", "a swollen root against the ceiling"],
+      "mid": ["layers building down from the roof", "narrow flutes down the sides"],
+      "fine": ["a bead on the tip", "rings around a broken end"]
+    }
+  },
+  {
+    "word": "Geode", "kingdom": "Mineral",
+    "tags": ["hollow", "faceted"],
+    "hints": {
+      "overall": ["a rough oval split open", "an uneven hollow in the middle"],
+      "mid": ["a banded rind", "crystals pointing inward"],
+      "fine": ["triangular facets", "tiny sparkles at the corners"]
+    }
+  },
+  {
+    "word": "Bismuth", "kingdom": "Mineral",
+    "tags": ["stepped", "faceted"],
+    "hints": {
+      "overall": ["a terraced mound", "square hollows cut into it"],
+      "mid": ["stairs spiraling inward", "ledges stacked on ledges"],
+      "fine": ["thin bands along a step", "right angles at each turn"]
+    }
+  },
+  {
+    "word": "Lightning", "kingdom": "Weather",
+    "tags": ["branching", "tapered"],
+    "hints": {
+      "overall": ["a long crooked slash", "a fork reaching sideways"],
+      "mid": ["side channels leaving the main stroke", "a thick core inside a halo"],
+      "fine": ["hairline forks", "points tapering into gaps"]
+    }
+  },
+  {
+    "word": "Tornado", "kingdom": "Weather",
+    "tags": ["coiled", "flowing"],
+    "hints": {
+      "overall": ["a funnel hanging from a cloud", "a narrow foot on the ground"],
+      "mid": ["spiral bands around a hollow center", "a skirt of debris at its base"],
+      "fine": ["short curved streaks", "specks circling the tip"]
+    }
+  },
+  {
+    "word": "Snowflake", "kingdom": "Weather",
+    "tags": ["radial", "branching"],
+    "hints": {
+      "overall": ["six arms from one center", "a hexagonal outline"],
+      "mid": ["paired branches down each arm", "a hub linking the spokes"],
+      "fine": ["forked tips", "tiny open diamonds"]
+    }
+  },
+  {
+    "word": "Telephone", "kingdom": "Machine",
+    "tags": ["coiled", "mechanical"],
+    "hints": {
+      "overall": ["a crescent resting on a wedge", "a curling cord off one side"],
+      "mid": ["a handset seated in two forks", "a dial sunk into the base"],
+      "fine": ["finger holes", "grille dots in the earpiece"]
+    }
+  },
+  {
+    "word": "Typewriter", "kingdom": "Machine",
+    "tags": ["stepped", "mechanical"],
+    "hints": {
+      "overall": ["a low wedge with a high back", "a bar jutting out to one side"],
+      "mid": ["banks of keys stepping uphill", "a roller held between posts"],
+      "fine": ["letters inside key rings", "a notched return lever"]
+    }
+  },
+  {
+    "word": "Satellite", "kingdom": "Machine",
+    "tags": ["orbital", "mechanical", "tiled"],
+    "hints": {
+      "overall": ["two paddles flanking a box", "a dish tipped to one side"],
+      "mid": ["panels hinged to a frame", "a stalk supporting a dish"],
+      "fine": ["a grid of solar cells", "thin antenna tips"]
+    }
+  },
+  {
+    "word": "Anchor", "kingdom": "Tool",
+    "tags": ["marine", "tapered"],
+    "hints": {
+      "overall": ["a long stem splitting into hooks", "a crossbar near the top"],
+      "mid": ["curved arms meeting at the crown", "a ring through the shaft"],
+      "fine": ["points on each fluke", "a pin across the shackle"]
+    }
+  },
+  {
+    "word": "Compass", "kingdom": "Tool",
+    "tags": ["jointed", "tapered"],
+    "hints": {
+      "overall": ["two legs spread into a V", "a knob at the top"],
+      "mid": ["a hinge linking the legs", "a pencil clamped to one side"],
+      "fine": ["grooves on the grip", "a screw head at the hinge"]
+    }
+  },
+  {
+    "word": "Bellows", "kingdom": "Tool",
+    "tags": ["folded", "hollow"],
+    "hints": {
+      "overall": ["a teardrop narrowing to a nozzle", "two handles spreading apart"],
+      "mid": ["pleats between rigid boards", "a tube at the pinched end"],
+      "fine": ["tack heads along the rim", "tiny folds at the corners"]
+    }
+  },
+  {
+    "word": "Lighthouse", "kingdom": "Structure",
+    "tags": ["marine", "stacked"],
+    "hints": {
+      "overall": ["a tall taper on a broad foot", "a cap wider than the tower"],
+      "mid": ["a glazed lantern room", "a balcony wrapping the top"],
+      "fine": ["rail posts", "panes around the lamp"]
+    }
+  },
+  {
+    "word": "Observatory", "kingdom": "Structure",
+    "tags": ["astronomy", "plated"],
+    "hints": {
+      "overall": ["a dome on a short drum", "a slit across the crown"],
+      "mid": ["curved shutters sliding apart", "a circular track beneath the dome"],
+      "fine": ["seams between panels", "rollers under the rim"]
+    }
+  },
+  {
+    "word": "Pagoda", "kingdom": "Structure",
+    "tags": ["stacked", "stepped"],
+    "hints": {
+      "overall": ["a tapering tower with flared eaves", "a pointed summit"],
+      "mid": ["roofs spaced along a central column", "balconies beneath each roof"],
+      "fine": ["upturned roof tips", "repeating tile ends"]
+    }
+  },
+  {
+    "word": "Igloo", "kingdom": "Structure",
+    "tags": ["tiled", "hollow"],
+    "hints": {
+      "overall": ["a low white dome", "a small tunnel at its foot"],
+      "mid": ["blocks spiraling upward", "a doorway cut through the wall"],
+      "fine": ["thin joints around a block", "a small vent at the crown"]
+    }
+  },
+  {
+    "word": "Rover", "kingdom": "Vehicle",
+    "tags": ["astronomy", "jointed", "mechanical"],
+    "hints": {
+      "overall": ["a low box riding high on wheels", "a mast above one corner"],
+      "mid": ["rocker arms connecting the wheels", "a deck carrying a camera"],
+      "fine": ["chevrons on the tires", "twin camera lenses"]
+    }
+  },
+  {
+    "word": "Submarine", "kingdom": "Vehicle",
+    "tags": ["marine", "hollow"],
+    "hints": {
+      "overall": ["a long rounded capsule", "a short tower on its back"],
+      "mid": ["a fin rising from the hull", "a propeller at the tail"],
+      "fine": ["hatch bolts", "periscope elbows"]
+    }
+  },
+  {
+    "word": "Balloon", "kingdom": "Vehicle",
+    "tags": ["bulbous", "segmented"],
+    "hints": {
+      "overall": ["a swelling envelope", "a basket dangling below"],
+      "mid": ["panels narrowing toward the neck", "ropes holding up the basket"],
+      "fine": ["stitches down each panel", "woven squares on the basket"]
+    }
+  },
+  {
+    "word": "Harp", "kingdom": "Instrument",
+    "tags": ["tapered", "ridged"],
+    "hints": {
+      "overall": ["a triangle with one curved side", "a foot projecting at the base"],
+      "mid": ["strings spanning an open frame", "a swelling soundbox"],
+      "fine": ["tuning pegs", "tiny knots at the string ends"]
+    }
+  },
+  {
+    "word": "Accordion", "kingdom": "Instrument",
+    "tags": ["folded", "mechanical"],
+    "hints": {
+      "overall": ["two blocks pulling apart", "a fan unfolding between them"],
+      "mid": ["zigzag bellows", "a keyboard down one side"],
+      "fine": ["pearl buttons", "metal corners on the pleats"]
+    }
+  },
+  {
+    "word": "Telescope", "kingdom": "Instrument",
+    "tags": ["astronomy", "hollow"],
+    "hints": {
+      "overall": ["a long barrel tipped skyward", "a tripod spreading beneath it"],
+      "mid": ["tubes nesting inside each other", "a pivot under the barrel"],
+      "fine": ["a ridged focus wheel", "glints on the lens"]
+    }
+  },
+  {
+    "word": "Pretzel", "kingdom": "Food",
+    "tags": ["looping", "ridged"],
+    "hints": {
+      "overall": ["a loop with crossed tails", "three windows in the middle"],
+      "mid": ["a rope folding over itself", "two ends pressed into the curve"],
+      "fine": ["salt crystals", "splits in the crust"]
+    }
+  },
+  {
+    "word": "Artichoke", "kingdom": "Food",
+    "tags": ["plated", "tapered"],
+    "hints": {
+      "overall": ["a pointed globe on a stalk", "a tight tip opening at the base"],
+      "mid": ["scales layered in a spiral", "a stem with heavy ribs"],
+      "fine": ["a small thorn on each scale", "pale arcs at the edges"]
+    }
+  },
+  {
+    "word": "Waffle", "kingdom": "Food",
+    "tags": ["tiled", "ridged"],
+    "hints": {
+      "overall": ["a flat slab with clipped corners", "a thin side profile"],
+      "mid": ["a grid of sunken wells", "raised walls framing each pocket"],
+      "fine": ["flecks in the crust", "small pits along the rim"]
+    }
+  },
+  {
+    "word": "Comet", "kingdom": "Celestial",
+    "tags": ["orbital", "flowing"],
+    "hints": {
+      "overall": ["a small head dragging a sweeping tail", "a wedge fading at one end"],
+      "mid": ["a cloud around the core", "two tails curving apart"],
+      "fine": ["wisps at the tail edges", "chips around the nucleus"]
+    }
+  },
+  {
+    "word": "Moon", "kingdom": "Celestial",
+    "tags": ["orbital", "ridged"],
+    "hints": {
+      "overall": ["a round disk", "a crescent with two horns"],
+      "mid": ["crater bowls set into plains", "ridges radiating from impacts"],
+      "fine": ["pits inside a crater", "tiny bright rays"]
+    }
+  },
+  {
+    "word": "Galaxy", "kingdom": "Celestial",
+    "tags": ["astronomy", "coiled"],
+    "hints": {
+      "overall": ["a tilted disk with trailing arms", "a bright bulge at its center"],
+      "mid": ["spiral lanes curling outward", "dark gaps between the arms"],
+      "fine": ["star clusters", "dust specks near the core"]
+    }
+  },
+  {
+    "word": "Teapot", "kingdom": "Vessel",
+    "tags": ["hollow", "looping"],
+    "hints": {
+      "overall": ["a round belly between handle and spout", "a button on the crown"],
+      "mid": ["a lid seated in a rim", "a handle bridging two points"],
+      "fine": ["holes in the strainer", "a little steam vent"]
+    }
+  },
+  {
+    "word": "Basket", "kingdom": "Vessel",
+    "tags": ["hollow", "tiled"],
+    "hints": {
+      "overall": ["a bowl beneath an arch", "a wide rim over a small foot"],
+      "mid": ["strips weaving over and under", "a handle bound to the sides"],
+      "fine": ["little gaps between strips", "wrapped ends along the lip"]
+    }
+  }
+]

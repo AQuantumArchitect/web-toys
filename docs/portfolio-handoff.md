@@ -17,7 +17,7 @@ Small, static web toys: no backend, no accounts, no trackers, no external fonts.
 ## Shape Then Style
 
 - **Route** `/shape-then-style/` (also available through `/layers/`).
-- **Pitch** Draw a silhouette, then give it the surface of a different kingdom. Share a card to compare interpretations, or pass the drawing around a table.
+- **Pitch** Roll three entities and borrow a silhouette, a structure and little details for one drawing. Share a card to compare interpretations, or pass the drawing around a table.
 - **Preview** `public/screens/shape-then-style.svg`.
 
 ## Honest limits

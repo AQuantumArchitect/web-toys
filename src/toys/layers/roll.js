@@ -1,11 +1,19 @@
-import base from './tables/base.json' with { type: 'json' };
-import blocky from './tables/theme-blocky.json' with { type: 'json' };
-import space from './tables/theme-space.json' with { type: 'json' };
-import ocean from './tables/theme-ocean.json' with { type: 'json' };
+import entities from './tables/entities.json' with { type: 'json' };
 
-export const baseTable = base;
-export const themes = { blocky, space, ocean };
-export const SHAPE_HINT = 'Draw one big silhouette. Save the details.';
+// Packs select from the same entity pool as the unfiltered game.
+export const themes = {
+  blocky: { label: 'Blocky world', tags: ['stepped', 'faceted', 'stacked', 'tiled'] },
+  space: { label: 'Space', tags: ['orbital', 'astronomy'] },
+  ocean: { label: 'Ocean', tags: ['marine'] },
+};
+
+export const passes = [
+  { id: 'overall', role: 'Overarching', job: 'Borrow its silhouette.' },
+  { id: 'mid', role: 'Mid detail', job: 'Borrow its structure or skin.' },
+  { id: 'fine', role: 'Fine detail', job: 'Borrow its little details.' },
+];
+
+export const wildnessLevels = { balanced: 'Balanced', echo: 'Similar tags', wild: 'Distant tags' };
 
 // mulberry32: tiny deterministic PRNG. Accepts a number or a string seed.
 export function makeRng(seed = 0) {
@@ -28,35 +36,31 @@ export function makeRng(seed = 0) {
 
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 
-// Packs contribute named branches to the same kingdom tree. Every fork
-// gets its own draw, independent of how many leaves sit below it.
-function branches(baseTree, additions = {}) {
-  return Object.fromEntries(Object.entries(baseTree).map(([kingdom, categories]) => [
-    kingdom, { ...categories, ...additions[kingdom] },
-  ]));
-}
-
-function collection(pack) {
-  const shape = branches(base.shape, pack?.shape);
-  const style = branches(base.style, pack?.style);
-  const styleCounts = Object.entries(style).map(([kingdom, categories]) => [
-    kingdom, Object.values(categories).reduce((n, words) => n + words.length, 0),
-  ]);
-  let shapes = 0;
-  let pairs = 0;
-  for (const [kingdom, categories] of Object.entries(shape)) {
-    const count = Object.values(categories).flat().length;
-    shapes += count;
-    for (const [other, styles] of styleCounts) {
-      if (other !== kingdom) pairs += count * styles;
-    }
+function collection(pool) {
+  const branches = {};
+  const sizes = {};
+  for (const entity of pool) {
+    const { kingdom, tags } = entity;
+    sizes[kingdom] = (sizes[kingdom] || 0) + 1;
+    const branch = branches[kingdom] ??= {};
+    for (const tag of tags) (branch[tag] ??= []).push(entity);
   }
-  return { shape, style, shapes, pairs };
+  // Add each new kingdom in any of the three positions in an ordered triple.
+  let singles = 0;
+  let pairs = 0;
+  let triples = 0;
+  for (const size of Object.values(sizes)) {
+    triples += 3 * size * pairs;
+    pairs += 2 * size * singles;
+    singles += size;
+  }
+  return { entities: pool, branches, triples };
 }
 
-const collections = new Map([['', collection()], ...Object.entries(themes).map(
-  ([id, pack]) => [id, collection(pack)],
-)]);
+const collections = new Map([['', collection(entities)]]);
+for (const [id, theme] of Object.entries(themes)) {
+  collections.set(id, collection(entities.filter((e) => e.tags.some((tag) => theme.tags.includes(tag)))));
+}
 
 export function getCollection(theme = '') {
   const table = collections.get(theme);
@@ -64,22 +68,28 @@ export function getCollection(theme = '') {
   return table;
 }
 
-export function rollShape(rng, table) {
-  const kingdom = pick(rng, Object.keys(table.shape));
-  const category = pick(rng, Object.keys(table.shape[kingdom]));
-  const word = pick(rng, table.shape[kingdom][category]);
-  return { role: 'Shape', kingdom, category, word, hint: SHAPE_HINT };
-}
-
-export function rollStyle(rng, table, shape) {
-  const kingdom = pick(rng, Object.keys(table.style).filter((k) => k !== shape.kingdom));
-  const category = pick(rng, Object.keys(table.style[kingdom]));
-  const { word, hint } = pick(rng, table.style[kingdom][category]);
-  return { role: 'Style', kingdom, category, word, hint };
-}
-
-export function rollTwist(rng) {
-  const category = pick(rng, Object.keys(base.twist));
-  const { word, hint } = pick(rng, base.twist[category]);
-  return { role: 'Twist', kingdom: 'Gesture', category, word, hint };
+// The default draw is uniform at each fork. An entity can be reached through
+// any of its tags, so equal branches need not give every word the same odds.
+export function rollEntity(rng, table, previous = [], wildness = 'balanced') {
+  const kingdoms = Object.keys(table.branches).filter((k) => !previous.some((p) => p.kingdom === k));
+  function draw() {
+    const kingdom = pick(rng, kingdoms);
+    const branch = table.branches[kingdom];
+    const tag = pick(rng, Object.keys(branch));
+    return { entity: pick(rng, branch[tag]), tag };
+  }
+  let choice = draw();
+  if (previous.length && wildness !== 'balanced') {
+    const seen = new Set(previous.flatMap((p) => p.tags));
+    const overlap = ({ entity }) => entity.tags.filter((tag) => seen.has(tag)).length / entity.tags.length;
+    for (let i = 0; i < 2; i++) {
+      const candidate = draw();
+      if (wildness === 'wild' ? overlap(candidate) < overlap(choice) : overlap(candidate) > overlap(choice)) {
+        choice = candidate;
+      }
+    }
+  }
+  const pass = passes[previous.length];
+  const { word, kingdom, tags, hints } = choice.entity;
+  return { ...pass, word, kingdom, tags, tag: choice.tag, hints: hints[pass.id] };
 }

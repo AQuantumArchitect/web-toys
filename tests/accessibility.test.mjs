@@ -32,9 +32,11 @@ test('drawing controls have native keyboard behavior, names, state and announcem
   assert.match(source, /aria-pressed=\{locked\}/);
   assert.match(source, /disabled=\{locked\}/);
   assert.match(source, /role="status" aria-atomic="true"/);
-  for (const label of ['Players', 'Theme pack', 'Exercise']) {
+  for (const label of ['Players', 'Theme pack', 'Exercise', 'Wildness']) {
     assert.match(source, new RegExp('<label>' + label + '\\s*<select'));
   }
+  assert.match(source, /<details className="feature-hints">\s*<summary>Feature hints[\s\S]+result\.word/);
+  assert.match(readSource('shape-then-style.css'), /summary:focus-visible \{ outline:/);
   assert.doesNotMatch(source, /tabIndex=\{(?!-1\})|onKeyDown=|onKeyUp=/);
 });
 

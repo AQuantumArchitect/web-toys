@@ -3,30 +3,36 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import './shape-then-style.css';
 import SiteFooter from './SiteFooter.jsx';
-import { getCollection, themes } from './toys/layers/roll.js';
+import { getCollection, themes, wildnessLevels } from './toys/layers/roll.js';
 import {
   advanceCard, artistFor, cardQuery, exercises, newCard, newSeed, readUrl, rerollCurrent, summaryText,
 } from './toys/layers/ui.js';
 
-const exerciseNames = { pair: 'Two passes', twist: 'Add a twist', warmup: 'Shape warmup' };
 const number = new Intl.NumberFormat('en');
 
 function PassIllustration() {
   return (
-    <svg className="pass-illustration" viewBox="0 48 485 144" aria-hidden="true">
+    <svg className="pass-illustration" viewBox="0 48 734 144" aria-hidden="true">
       <use href="/screens/shape-then-style.svg#outline" />
-      <path d="M225 120h24m-8-7 8 7-8 7" fill="none" stroke="currentColor" strokeWidth="3" />
-      <use href="/screens/shape-then-style.svg#styled" x="265" />
+      <use href="/screens/shape-then-style.svg#structured" x="258" />
+      <use href="/screens/shape-then-style.svg#detailed" x="516" />
     </svg>
   );
 }
 
-function Prompt({ result }) {
+function Prompt({ result, printing = false }) {
+  const hints = result.hints.join(' · ');
   return (
     <>
-      <p className="prompt-path">{result.kingdom} <span aria-hidden="true">/</span> {result.category}</p>
-      <p className="prompt-role"><strong>{result.role}</strong> <span>{result.hint}</span></p>
+      <p className="prompt-path"><strong>{result.kingdom}</strong> · {result.tags.join(' · ')}</p>
+      <p className="prompt-role"><strong>{result.role}</strong> <span>{result.job}</span></p>
       <p className="prompt-word">{result.word}</p>
+      {printing ? <p className="print-hints">{hints}</p> : (
+        <details className="feature-hints">
+          <summary>Feature hints<span className="sr-only"> for {result.word}</span></summary>
+          <p>{hints}</p>
+        </details>
+      )}
     </>
   );
 }
@@ -37,8 +43,8 @@ function App() {
   const [players, setPlayers] = useState(3);
   const [round, setRound] = useState(1);
   const [notice, setNotice] = useState('');
-  const { seed, theme, exercise, results, locked, takes } = card;
-  const passes = exercises[exercise];
+  const { seed, theme, exercise, wildness, results, locked, takes } = card;
+  const passes = exercises[exercise].passes;
   const step = results.length - 1;
   const complete = results.length === passes.length;
   const table = getCollection(theme);
@@ -50,12 +56,12 @@ function App() {
   }, [query]);
 
   function startRound() {
-    setCard(newCard(newSeed(), theme, exercise));
+    setCard(newCard(newSeed(), { theme, exercise, wildness }));
     setRound((value) => value + 1);
   }
 
-  function configure(nextTheme, nextExercise) {
-    setCard(newCard(newSeed(), nextTheme, nextExercise));
+  function configure(change) {
+    setCard(newCard(newSeed(), { theme, exercise, wildness, ...change }));
     setRound(1);
   }
 
@@ -72,7 +78,7 @@ function App() {
   function showPass(result, index) {
     const active = index === step;
     return (
-      <section className={`drawing-pass pass-${result.role.toLowerCase()}`} key={`${seed}-${index}`}
+      <section className={`drawing-pass pass-${result.id}`} key={`${seed}-${index}`}
         aria-labelledby={`heading-${index}`}>
         <h2 id={`heading-${index}`} className="pass-heading">
           Pass {index + 1} of {passes.length}
@@ -109,7 +115,7 @@ function App() {
         </header>
         <p className="play-note">{exercise === 'warmup'
           ? 'Fill the page with one big silhouette. See how much a single outline can say.'
-          : 'Draw the big shape first. Keep its outline and borrow another theme for the details.'}</p>
+          : 'Roll three things to make one drawing. Borrow the outline from the first, the structure from the second, and the little details from the third.'}</p>
 
         <div className="table-bar">
           <div className="play-modes" role="group" aria-label="Play mode">
@@ -128,35 +134,40 @@ function App() {
         </div>
 
         <details className="draw-options">
-          <summary>Drawing options <span>{themes[theme]?.label || 'Base'} · {exerciseNames[exercise]}</span></summary>
+          <summary>Drawing options <span>{themes[theme]?.label || 'All entities'} · {exercises[exercise].label}</span></summary>
           <div className="option-fields">
             <label>Theme pack
-              <select value={theme} onChange={(e) => configure(e.target.value, exercise)}>
-                <option value="">Base</option>
+              <select value={theme} onChange={(e) => configure({ theme: e.target.value })}>
+                <option value="">All entities</option>
                 {Object.entries(themes).map(([id, pack]) => <option key={id} value={id}>{pack.label}</option>)}
               </select>
             </label>
             <label>Exercise
-              <select value={exercise} onChange={(e) => configure(theme, e.target.value)}>
-                {Object.entries(exerciseNames).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              <select value={exercise} onChange={(e) => configure({ exercise: e.target.value })}>
+                {Object.entries(exercises).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+            <label>Wildness
+              <select value={wildness} disabled={passes.length === 1} onChange={(e) => configure({ wildness: e.target.value })}>
+                {Object.entries(wildnessLevels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
               </select>
             </label>
           </div>
-          <p>Changing either option starts a fresh card.</p>
+          <p>Changing an option starts a fresh card.</p>
         </details>
 
         <div className="pass-stack">
           {mode === 'party' ? showPass(results[step], step) : results.map(showPass)}
         </div>
         {mode === 'party' && step > 0 &&
-          <p className="keep-shape">Keep your {results[0].word} silhouette{step === 2 ? ` and its ${results[1].word.toLowerCase()} detailing` : ''}.</p>}
+          <p className="keep-shape">Build on your {results[0].word.toLowerCase()} outline{step === 2 ? ` and ${results[1].word.toLowerCase()} structure` : ''}.</p>}
         <p className="sr-only" role="status" aria-atomic="true">
           Round {round}. Pass {step + 1}.{mode === 'party' ? ` Artist ${artistFor(round, step, players)}.` : ''} {summaryText([results[step]])}
         </p>
 
         <button type="button" className="advance motion-safe:active:translate-y-px"
           onClick={complete ? startRound : () => setCard(advanceCard)}>
-          {complete ? 'New card' : mode === 'party' ? `Pass the paper to Artist ${artistFor(round, step + 1, players)} · reveal ${passes[step + 1].toLowerCase()}` : `Reveal ${passes[step + 1].toLowerCase()}`}
+          {complete ? 'New card' : mode === 'party' ? `Pass the paper to Artist ${artistFor(round, step + 1, players)} · reveal ${passes[step + 1].role.toLowerCase()}` : `Reveal ${passes[step + 1].role.toLowerCase()}`}
           <span aria-hidden="true">→</span>
         </button>
         <div className="share-bar">
@@ -165,18 +176,20 @@ function App() {
           <button type="button" onClick={() => window.print()}>Print</button>
           <span role="status">{notice}</span>
         </div>
-        <details className="pair-count">
-          <summary>{exercise === 'warmup' ? `1 of ${number.format(table.shapes)} possible shapes` : `1 of ${number.format(table.pairs)} possible shape–style pairings`}</summary>
-          <p>Roll a kingdom, a category within it, then a word. Each choice at a fork has equal odds.
-            {exercise !== 'warmup' && ' Style draws from the five other kingdoms.'} Re-rolls can repeat.</p>
+        <details className="roll-count">
+          <summary>{passes.length === 1 ? `${number.format(table.entities.length)} possible silhouettes` : `${number.format(table.triples)} possible three-pass cards`}</summary>
+          <p>Each pass draws from a new kingdom. Balanced rolls give equal odds to each available kingdom,
+            then each tag in it, then each entity with that tag. Re-rolls can repeat.</p>
+          {passes.length > 1 && <p>Similar tags and Distant tags try three draws for each later pass and keep
+            the one that shares the most or fewest tags by proportion.</p>}
         </details>
       </main>
       <section className="drawing-print" aria-label="Printable prompt sheet">
         <h1>Shape Then Style</h1>
         {results.map((result, i) => <section key={result.role}>
-          <h2>Pass {i + 1} of {passes.length}</h2><Prompt result={result} />
+          <h2>Pass {i + 1} of {passes.length}</h2><Prompt result={result} printing />
         </section>)}
-        <p>{themes[theme]?.label || 'Base'} · {exerciseNames[exercise]} · Seed {seed}</p>
+        <p>{themes[theme]?.label || 'All entities'} · {exercises[exercise].label} · Seed {seed}</p>
         <p>Replay {query}</p>
       </section>
       <SiteFooter />

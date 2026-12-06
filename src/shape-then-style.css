@@ -10,7 +10,7 @@
   font-family: system-ui, sans-serif;
 }
 .drawing-desk { width: min(100%, 52rem); margin: auto; padding: 1.5rem clamp(1rem, 4vw, 2rem); }
-.back-link, .pair-count, .prompt-path, .pass-heading {
+.back-link, .roll-count, .prompt-path, .pass-heading {
   font: 600 .78rem/1.5 ui-monospace, monospace;
   letter-spacing: .075em;
 }
@@ -21,7 +21,7 @@
   letter-spacing: -.065em;
 }
 .drawing-title em { font-weight: normal; }
-.pass-illustration { width: clamp(5rem, 15vw, 8.75rem); flex: none; }
+.pass-illustration { width: clamp(6rem, 23vw, 13rem); flex: none; }
 .play-note { max-width: 40rem; font-size: 1.03rem; line-height: 1.55; }
 .table-bar, .party-settings, .play-modes, .prompt-actions, .share-bar, .option-fields {
   display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
@@ -37,28 +37,30 @@
 .draw-options { background: var(--paper); border-bottom: 1px solid var(--rule); }
 .draw-options summary { cursor: pointer; padding: .75rem .15rem; font-weight: 650; }
 .draw-options summary span { font-weight: 400; color: #475343; margin-left: .65rem; }
-.draw-options summary:focus-visible { outline: 3px solid #3730a3; }
 .option-fields { align-items: end; padding: .5rem .15rem; }
 .draw-options > p { margin: 0 .15rem .75rem; }
 .pass-stack { margin-top: 1.35rem; }
 .drawing-pass { --stock: #e8f0b4; margin-top: 1rem; }
-.pass-style { --stock: #e5dcf3; }
-.pass-twist { --stock: #ffdbbd; }
+.pass-mid { --stock: #e5dcf3; }
+.pass-fine { --stock: #ffdbbd; }
 .pass-heading { text-transform: uppercase; margin: 0 0 .5rem; }
 .prompt-face {
   position: relative; isolation: isolate; padding: clamp(1rem, 4vw, 2rem);
   background: var(--stock); border: 1.5px solid var(--ink); border-radius: .3rem;
   box-shadow: 3px 3px 0 var(--ink);
 }
-.prompt-path { text-transform: uppercase; color: #364333; }
-.prompt-path span { margin-inline: .3rem; }
-.prompt-role { display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem .65rem; margin-top: .8rem; }
-.prompt-role strong { font: italic bold 1.4rem/1.4 Georgia, serif; }
-.prompt-role span { font-size: .94rem; }
+.prompt-path { font-size: .88rem; text-transform: uppercase; color: #364333; }
+.prompt-path strong { color: var(--ink); }
+.prompt-role { display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem .65rem; margin-top: .8rem; font-size: .84rem; line-height: 1.5; }
+.prompt-role strong { font-weight: 750; }
 .prompt-word {
   font: bold clamp(2.65rem, 8vw, 5rem)/1.09 Georgia, serif; letter-spacing: -.055em;
   overflow-wrap: anywhere; margin: .45rem 0; text-transform: capitalize;
 }
+.feature-hints { font-size: .85rem; }
+.feature-hints summary { width: fit-content; padding: .4rem 0; cursor: pointer; }
+.feature-hints p, .print-hints { font-family: Georgia, serif; font-style: italic; }
+.drawing-game summary:focus-visible { outline: 3px solid #3730a3; outline-offset: 2px; }
 .prompt-actions { border-top: 1px solid #222a244f; margin-top: 1rem; padding-top: .75rem; gap: .55rem; }
 .prompt-actions button {
   border: 1px solid var(--ink); border-radius: 2rem; padding: .4rem 1rem;
@@ -75,13 +77,13 @@
 .advance span { font-size: 1.45rem; line-height: 1; }
 .share-bar { gap: .1rem 1.35rem; margin-top: .5rem; }
 .share-bar button { min-height: 2.75rem; text-decoration: underline; text-underline-offset: .2em; }
-.pair-count { color: #475343; font-size: .73rem; font-weight: 400; letter-spacing: .025em; }
-.pair-count summary { cursor: pointer; width: fit-content; padding-block: .4rem; }
-.pair-count p { max-width: 38rem; padding: .3rem 0; }
+.roll-count { color: #475343; font-size: .73rem; font-weight: 400; letter-spacing: .025em; }
+.roll-count summary { cursor: pointer; width: fit-content; padding-block: .4rem; }
+.roll-count p { max-width: 38rem; padding: .3rem 0; }
 .drawing-print { display: none; }
 @media (max-width: 34rem) {
   .drawing-title { gap: .3rem; }
-  .pass-illustration { width: 3.8rem; }
+  .pass-illustration { width: 5.5rem; }
   .party-settings { gap: .65rem; }
   .play-modes button { padding-inline: .8rem; }
 }

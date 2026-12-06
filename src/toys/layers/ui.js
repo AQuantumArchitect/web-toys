@@ -1,9 +1,8 @@
-import { getCollection, makeRng, rollShape, rollStyle, rollTwist, themes } from './roll.js';
+import { getCollection, makeRng, passes, rollEntity, themes, wildnessLevels } from './roll.js';
 
 export const exercises = {
-  pair: ['Shape', 'Style'],
-  twist: ['Shape', 'Style', 'Twist'],
-  warmup: ['Shape'],
+  layers: { label: 'Three passes', passes },
+  warmup: { label: 'Silhouette warmup', passes: passes.slice(0, 1) },
 };
 
 // 1-based artist for a pass; the starting artist rotates each round.
@@ -14,14 +13,12 @@ export function artistFor(round, passIndex, players) {
 function resultFor(card, index, take) {
   const rng = makeRng(JSON.stringify([card.seed, index, take]));
   const table = getCollection(card.theme);
-  if (index === 0) return rollShape(rng, table);
-  if (index === 1) return rollStyle(rng, table, card.results[0]);
-  return rollTwist(rng);
+  return rollEntity(rng, table, card.results.slice(0, index), card.wildness);
 }
 
-export function newCard(seed, theme = '', exercise = 'pair', takes = [0]) {
-  const card = { seed, theme, exercise, takes: [], results: [], locked: false };
-  for (const take of takes.slice(0, exercises[exercise].length)) {
+export function newCard(seed, { theme = '', exercise = 'layers', wildness = 'balanced', takes = [0] } = {}) {
+  const card = { seed, theme, exercise, wildness, takes: [], results: [], locked: false };
+  for (const take of takes.slice(0, exercises[exercise].passes.length)) {
     card.results.push(resultFor(card, card.results.length, take));
     card.takes.push(take);
   }
@@ -30,7 +27,7 @@ export function newCard(seed, theme = '', exercise = 'pair', takes = [0]) {
 
 export function advanceCard(card) {
   const index = card.results.length;
-  if (index === exercises[card.exercise].length) return card;
+  if (index === exercises[card.exercise].passes.length) return card;
   return {
     ...card, locked: false, takes: [...card.takes, 0],
     results: [...card.results, resultFor(card, index, 0)],
@@ -48,7 +45,7 @@ export function rerollCurrent(card) {
 }
 
 export function summaryText(results) {
-  return results.map(({ role, word, hint }) => `${role}: ${word}. ${hint}`).join(' ');
+  return results.map(({ role, word, job }) => `${role} — ${word}. ${job}`).join(' ');
 }
 
 export function newSeed() {
@@ -58,18 +55,20 @@ export function newSeed() {
 export function readUrl(search) {
   const p = new URLSearchParams(search);
   const theme = Object.hasOwn(themes, p.get('theme')) ? p.get('theme') : '';
-  const exercise = Object.hasOwn(exercises, p.get('exercise')) ? p.get('exercise') : 'pair';
+  const exercise = Object.hasOwn(exercises, p.get('exercise')) ? p.get('exercise') : 'layers';
+  const wildness = Object.hasOwn(wildnessLevels, p.get('wildness')) ? p.get('wildness') : 'balanced';
   const raw = p.get('draw') || '0';
   const counts = raw.split('.');
-  const valid = counts.length <= 3 && counts.every((s) => /^\d{1,16}$/.test(s) && Number.isSafeInteger(Number(s)));
+  const valid = counts.length <= passes.length && counts.every((s) => /^\d{1,16}$/.test(s) && Number.isSafeInteger(Number(s)));
   const takes = valid ? counts.map(Number) : [0];
-  return newCard(p.get('seed') || newSeed(), theme, exercise, takes);
+  return newCard(p.get('seed') || newSeed(), { theme, exercise, wildness, takes });
 }
 
-export function cardQuery({ seed, theme, exercise, takes }) {
+export function cardQuery({ seed, theme, exercise, wildness, takes }) {
   const p = new URLSearchParams({ seed });
   if (theme) p.set('theme', theme);
-  if (exercise !== 'pair') p.set('exercise', exercise);
+  if (exercise !== 'layers') p.set('exercise', exercise);
+  if (wildness !== 'balanced') p.set('wildness', wildness);
   if (takes.length > 1 || takes[0]) p.set('draw', takes.join('.'));
   return '?' + p.toString();
 }
