@@ -25,7 +25,7 @@ function Field({ spec, value, system, onChange }) {
       <div className="flex items-center gap-2">
         <input type="range" aria-label={`${spec.label} slider`} className="flex-1 min-w-0" min={spec.min} max={spec.max} step={spec.step} value={value}
           onChange={(e) => onChange(Number(e.target.value))} />
-        <input id={id} type="number" inputMode="decimal" className="w-24 border border-stone-400 rounded px-2 py-1 text-right" value={draft}
+        <input id={id} type="number" step="any" inputMode="decimal" className="w-24 border border-stone-400 rounded px-2 py-1 text-right" value={draft}
           onChange={(e) => {
             setDraft(e.target.value);
             const n = Number(e.target.value);

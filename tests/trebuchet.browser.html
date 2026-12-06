@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Kid Lobber · 390px browser check</title>
+<p role="status">Checking Kid Lobber at 390px…</p>
+<iframe title="Kid Lobber at 390px" width="390" height="844" style="border:0"></iframe>
+<script type="module">
+  const frame = document.querySelector('iframe');
+  const status = document.querySelector('[role="status"]');
+  const paint = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const assert = (value, message) => { if (!value) throw new Error(message); };
+
+  async function check() {
+    frame.src = '/trebuchet/';
+    const summarySelector = '[data-testid="summary"]';
+    const deadline = performance.now() + 10000;
+    while (!frame.contentDocument?.querySelector(summarySelector)) {
+      assert(performance.now() < deadline, 'Kid Lobber did not mount');
+      await new Promise(requestAnimationFrame);
+    }
+    const doc = frame.contentDocument;
+    const summary = doc.querySelector(summarySelector);
+    const query = () => new URLSearchParams(frame.contentWindow.location.search);
+    const releaseAngle = () => doc.querySelector('#f-releaseAngle');
+    function clickButton(label) {
+      const button = [...doc.querySelectorAll('button')].find((el) => el.textContent.trim() === label);
+      assert(button, 'Missing button ' + label);
+      button.click();
+    }
+    function fits(label) {
+      assert(frame.contentWindow.innerWidth === 390, 'Unexpected viewport width');
+      assert(doc.documentElement.scrollWidth <= 390, label + ' overflows horizontally');
+      const rightEdge = doc.documentElement.clientWidth;
+      const readouts = '[aria-live="polite"] p, [aria-label="Safety readouts"] span, [aria-label="Safety readouts"] p, [data-testid="energy-budget"] + p, [data-testid="energy-budget"] p';
+      for (const el of doc.querySelectorAll('button, input, ' + readouts)) {
+        for (const rect of el.getClientRects()) {
+          assert(rect.left >= 0 && rect.right <= rightEdge, label + ' clips ' + (el.id || el.textContent.trim() || el.type));
+        }
+      }
+    }
+    function validNumbers(label) {
+      const fields = [...doc.querySelectorAll('input[type="number"]')];
+      assert(fields.length > 0, 'Missing number inputs');
+      const invalid = fields.filter((field) => field.matches(':invalid'));
+      assert(invalid.length === 0, label + ' has invalid fields: ' + invalid.map((field) => field.id).join(', '));
+    }
+
+    assert(summary.textContent.trim() && !/undefined|NaN/.test(summary.textContent), 'Invalid first-paint summary');
+    assert(!releaseAngle(), 'Release angle should be hidden in pendulum mode');
+    fits('Metric pendulum');
+    validNumbers('Metric');
+
+    const ballistic = [...doc.querySelectorAll('input[name="mode"]')]
+      .find((el) => el.closest('label').textContent.trim() === 'Ballistic release');
+    assert(ballistic, 'Missing Ballistic release mode');
+    ballistic.click();
+    await paint();
+    assert(releaseAngle()?.getClientRects().length, 'Ballistic release should show the release angle');
+    assert(query().get('enableRelease') === '1', 'Missing enableRelease=1');
+    fits('Metric ballistic');
+    validNumbers('Metric ballistic');
+
+    clickButton('imperial');
+    await paint();
+    assert(/\bft\b/.test(summary.textContent), 'Summary should use feet');
+    assert(query().get('u') === 'imp', 'Missing u=imp');
+    fits('Imperial ballistic');
+    validNumbers('Imperial');
+
+    clickButton('Reset');
+    await paint();
+    assert(!releaseAngle(), 'Reset should restore pendulum mode');
+    assert(query().toString() === 'u=imp', 'Reset should clear simulation parameters and keep imperial units');
+    fits('Imperial pendulum');
+    validNumbers('Imperial after Reset');
+
+    clickButton('metric');
+    await paint();
+    assert(frame.contentWindow.location.search === '', 'Metric defaults should clear the query string');
+    status.textContent = 'Passed the 390px layout, number inputs and URL checks.';
+  }
+  check().catch((error) => {
+    status.textContent = 'Failed · ' + error.message;
+    throw error;
+  });
+</script>
+</html>

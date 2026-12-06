@@ -14,6 +14,13 @@ test('notice says the important things in plain words, and the page renders it',
   assert.ok(page.indexOf('Safety notice') < page.indexOf('data-testid="summary"'), 'notice comes before the summary');
 });
 
+test('number inputs accept decimals (step any)', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  const numberInputs = page.match(/<input\b[^>]*\stype="number"[^>]*>/g) ?? [];
+  assert.ok(numberInputs.length > 0, 'Expected at least one number input');
+  for (const input of numberInputs) assert.match(input, /\sstep="any"/);
+});
+
 test('URL state round-trips and survives garbage', () => {
   const params = { ...DEFAULT_PARAMS, counterWeight: 300, enableRelease: true, releaseAngle: 20 };
   const back = fromQuery(toQuery(params, 'imperial'));
