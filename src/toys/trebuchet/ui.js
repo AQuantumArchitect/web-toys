@@ -73,6 +73,28 @@ export function summaryLine(r, system) {
   return `Lands at ${fmt(r.landingDistance, 'length', system)} ± ${fmt(half, 'length', system)} at ${fmt(r.impactSpeed, 'speed', system)}, peak ${show(r.peakGFelt, 1)} g`;
 }
 
+// Where the counterweight's drop energy goes: rider vs. losses (heuristic efficiency). Null if not computable.
+export function energyBudget(r) {
+  const e = r && r.energy;
+  if (!e || !Number.isFinite(e.potential) || !Number.isFinite(e.usable) || !(e.potential > 0)) return null;
+  const rider = Math.min(Math.max(e.usable, 0), e.potential);
+  const total = e.potential;
+  const riderFraction = rider / total;
+  return {
+    total,
+    segments: [
+      { key: 'rider', joules: rider, fraction: riderFraction },
+      { key: 'losses', joules: total - rider, fraction: 1 - riderFraction },
+    ],
+  };
+}
+export function energyText(budget, efficiency) {
+  if (!budget) return 'Energy budget: N/A for this geometry.';
+  const kj = (j) => `${(j / 1000).toFixed(1)} kJ`;
+  const [rider, losses] = budget.segments;
+  return `Counterweight drop ${kj(budget.total)}: ${kj(rider.joules)} to the rider, ${kj(losses.joules)} lost (heuristic ${Math.round(efficiency * 100)}% efficiency)`;
+}
+
 // --- URL state: metric values, short keys; `u=imp` for imperial. Unknown/garbage keys fall back to defaults.
 export function toQuery(params, system) {
   const q = new URLSearchParams();

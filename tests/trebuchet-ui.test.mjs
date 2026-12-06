@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, marginText, summaryLine, fmt } from '../src/toys/trebuchet/ui.js';
+import { NOTICE, fromQuery, toQuery, marginText, summaryLine, fmt, energyBudget } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -45,4 +45,27 @@ test('marginText says "right at" when the safe margin is float noise', () => {
   const t = marginText('maxHeight', { value: 5 - 1e-9, level: 'safe', caution: 5, danger: 8 }, 'metric');
   assert.match(t, /^right at the caution edge \(5\.0 m\)$/);
   assert.doesNotMatch(t, /0\.000/);
+});
+
+test('energyBudget splits counterweight PE into rider and losses by EFFICIENCY', () => {
+  const r = computeLobber(DEFAULT_PARAMS);
+  const b = energyBudget(r);
+  assert.equal(b.total, r.energy.potential);
+  assert.equal(b.segments[0].key, 'rider');
+  assert.equal(b.segments[0].joules, r.energy.usable);
+  assert.equal(b.segments[1].key, 'losses');
+  assert.ok(Math.abs(b.segments[0].fraction - r.energy.efficiency) < 1e-9);
+  assert.ok(Math.abs(b.segments[0].fraction + b.segments[1].fraction - 1) < 1e-9);
+});
+
+test('energyBudget returns null for non-finite energy', () => {
+  const r = computeLobber(DEFAULT_PARAMS);
+  assert.equal(energyBudget({ ...r, energy: { ...r.energy, potential: null } }), null);
+  assert.equal(energyBudget({ ...r, energy: { ...r.energy, usable: NaN } }), null);
+  assert.equal(energyBudget({ ...r, energy: { ...r.energy, potential: 0 } }), null);
+});
+
+test('Lobber.jsx renders the energy budget', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  assert.ok(page.includes('energyBudget(r)'));
 });

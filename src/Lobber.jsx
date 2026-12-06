@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
-import { NOTICE, PARAM_SPECS, LEVEL_TEXT, fmt, fromQuery, marginText, round, summaryLine, toDisplay, toMetric, toQuery, unitFor } from './toys/trebuchet/ui.js';
+import { NOTICE, PARAM_SPECS, LEVEL_TEXT, energyBudget, energyText, fmt, fromQuery, marginText, round, summaryLine, toDisplay, toMetric, toQuery, unitFor } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
 import SiteFooter from './SiteFooter.jsx';
 
@@ -36,6 +36,23 @@ function Field({ spec, value, system, onChange }) {
         <span className="w-8 text-sm text-stone-600">{unit}</span>
       </div>
     </div>
+  );
+}
+
+function EnergyBar({ r }) {
+  const budget = energyBudget(r);
+  const text = energyText(budget, r.energy.efficiency);
+  return (
+    <section aria-label="Energy budget" data-testid="energy-budget" className="space-y-1">
+      <h2 className="text-sm font-medium">Energy budget</h2>
+      {budget && (
+        <div role="img" aria-label={text} className="flex h-4 w-full overflow-hidden rounded border border-stone-400">
+          <div className="bg-stone-800" style={{ width: `${budget.segments[0].fraction * 100}%` }} />
+          <div className="bg-stone-300" style={{ width: `${budget.segments[1].fraction * 100}%` }} />
+        </div>
+      )}
+      <p className="text-sm text-stone-700 break-words">{text}</p>
+    </section>
   );
 }
 
@@ -104,6 +121,7 @@ export default function Lobber() {
             )}
 
             <Diagram r={r} system={system} />
+            <EnergyBar r={r} />
             <p className="text-sm text-stone-700">
               Clear zone: {fmt(r.landingZone.min, 'length', system)} to {fmt(r.landingZone.max, 'length', system)} from the base.
             </p>
