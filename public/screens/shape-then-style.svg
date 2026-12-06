@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
   <title>Shape Then Style</title>
-  <desc>A teapot in outline, then the same teapot with branching leaf veins.</desc>
+  <desc>A teapot gains the branching fronds of a fern and the eyespots of a moth.</desc>
   <defs>
     <pattern id="paper" width="9" height="9" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r=".9" fill="#c9c7b7"/>
@@ -10,7 +10,7 @@
     <g id="outline" stroke="#273127" stroke-linecap="round" stroke-linejoin="round">
       <use xlink:href="#contour" fill="#faf8ef" stroke-width="3"/>
     </g>
-    <g id="styled">
+    <g id="structured">
       <use xlink:href="#outline"/>
       <g clip-path="url(#silhouette)" fill="none" stroke="#273127" stroke-linecap="round" stroke-linejoin="round">
         <path stroke-width="3.2" d="M47 177 Q77 146 113 126 T178 83 M74 150 Q72 124 67 110 M87 143 Q84 117 88 91 M101 133 Q104 105 116 82 M117 124 Q127 96 140 90 M137 111 Q160 111 177 116 M117 123 Q144 127 166 149 M96 136 Q123 151 131 177 M74 151 Q98 166 101 185"/>
@@ -18,24 +18,48 @@
         <path stroke-width="2.1" d="M71 89 Q112 95 151 86 M167 99 Q186 86 202 90 M54 167 Q95 185 157 169"/>
       </g>
     </g>
+    <g id="eyespot" stroke="#273127">
+      <ellipse rx="4.8" ry="3.1" fill="#faf8ef" stroke-width="1.2"/>
+      <ellipse rx="2" ry="1.5" fill="#273127" stroke="none"/>
+    </g>
+    <g id="detailed">
+      <use xlink:href="#structured"/>
+      <g fill="none" stroke="#273127" stroke-linecap="round" stroke-width="1.2">
+        <path d="M81 143q-7-12-17-13m13 8-3-8m-1 4-8-1m7-2-3-6 M129 125q10-13 24-10m-18 4 3-7m1 5 8 2m-4-3 5-6"/>
+      </g>
+      <use xlink:href="#eyespot" transform="translate(63 150) rotate(20)"/>
+      <use xlink:href="#eyespot" transform="translate(78 114) rotate(65)"/>
+      <use xlink:href="#eyespot" transform="translate(115 103) rotate(-45)"/>
+      <use xlink:href="#eyespot" transform="translate(143 152) rotate(32)"/>
+      <use xlink:href="#eyespot" transform="translate(156 130) rotate(15)"/>
+      <use xlink:href="#eyespot" transform="translate(110 163) rotate(52)"/>
+    </g>
   </defs>
   <rect width="1200" height="630" fill="#faf8ef"/>
   <rect width="1200" height="630" fill="url(#paper)"/>
   <text x="62" y="102" fill="#222a24" font-family="Georgia, 'Liberation Serif', serif" font-weight="bold" font-size="68">Shape <tspan font-style="italic" font-weight="normal">Then</tspan> Style</text>
-  <g stroke="#273127" stroke-width="2.5">
-    <rect x="65" y="145" width="515" height="427" rx="5" fill="#273127"/>
-    <rect x="60" y="140" width="515" height="427" rx="5" fill="#e8f0b4"/>
-    <rect x="632" y="145" width="510" height="427" rx="5" fill="#273127"/>
-    <rect x="627" y="140" width="510" height="427" rx="5" fill="#e5dcf3"/>
+  <g transform="translate(55 148)" fill="#222a24">
+    <rect x="4" y="5" width="345" height="414" rx="5" fill="#273127"/>
+    <rect width="345" height="414" rx="5" fill="#e8f0b4" stroke="#273127" stroke-width="2.5"/>
+    <text x="21" y="42" font-family="monospace" font-size="19" letter-spacing="1.5">1 · OVERARCHING</text>
+    <use xlink:href="#outline" transform="translate(24 31) scale(1.35)"/>
+    <text x="22" y="339" font-family="Georgia, serif" font-weight="bold" font-size="50">Teapot</text>
+    <text x="23" y="375" font-family="Georgia, serif" font-size="23">Belly, handle, spout</text>
   </g>
-  <g fill="#222a24" font-family="monospace" font-size="20" letter-spacing="2">
-    <text x="92" y="187">PASS 1 · SHAPE</text>
-    <text x="659" y="187">PASS 2 · STYLE</text>
+  <g transform="translate(427 148)" fill="#222a24">
+    <rect x="4" y="5" width="345" height="414" rx="5" fill="#273127"/>
+    <rect width="345" height="414" rx="5" fill="#e5dcf3" stroke="#273127" stroke-width="2.5"/>
+    <text x="21" y="42" font-family="monospace" font-size="19" letter-spacing="1.5">2 · MID DETAIL</text>
+    <use xlink:href="#structured" transform="translate(24 31) scale(1.35)"/>
+    <text x="22" y="339" font-family="Georgia, serif" font-weight="bold" font-size="50">Fern</text>
+    <text x="23" y="375" font-family="Georgia, serif" font-size="23">Branching leaflets</text>
   </g>
-  <use xlink:href="#outline" transform="translate(131 156) scale(1.63)"/>
-  <use xlink:href="#styled" transform="translate(698 156) scale(1.63)"/>
-  <g fill="#222a24" font-family="Georgia, 'Liberation Serif', serif" font-weight="bold" font-size="52">
-    <text x="92" y="518">Teapot</text>
-    <text x="659" y="518">Leaf veins</text>
+  <g transform="translate(799 148)" fill="#222a24">
+    <rect x="4" y="5" width="345" height="414" rx="5" fill="#273127"/>
+    <rect width="345" height="414" rx="5" fill="#ffdbbd" stroke="#273127" stroke-width="2.5"/>
+    <text x="21" y="42" font-family="monospace" font-size="19" letter-spacing="1.5">3 · FINE DETAIL</text>
+    <use xlink:href="#detailed" transform="translate(24 31) scale(1.35)"/>
+    <text x="22" y="339" font-family="Georgia, serif" font-weight="bold" font-size="50">Moth</text>
+    <text x="23" y="375" font-family="Georgia, serif" font-size="23">Antennae and eyespots</text>
   </g>
 </svg>

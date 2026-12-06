@@ -7,65 +7,72 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const jsx = read('../src/layers.jsx');
 const css = read('../src/shape-then-style.css');
 
-test('default game reveals one shape, followed by a style for the same outline', () => {
-  const shape = readUrl('?seed=etch');
-  assert.deepEqual(shape.results.map((r) => r.role), ['Shape']);
-  const pair = advanceCard(shape);
-  assert.strictEqual(pair.results[0], shape.results[0]);
-  assert.deepEqual(pair.results.map((r) => r.role), ['Shape', 'Style']);
-  assert.notEqual(pair.results[0].kingdom, pair.results[1].kingdom);
-  assert.strictEqual(advanceCard(pair), pair);
-  assert.match(summaryText(pair.results), /^Shape: .* Style: .*\.$/);
-  assert.doesNotMatch(summaryText(pair.results), /\n|Twist:/);
-});
-
-test('warmup stops at shape and the optional third pass supplies a drawable gesture', () => {
-  const warmup = newCard('w', 'space', 'warmup');
-  assert.strictEqual(advanceCard(warmup), warmup);
-  const pair = advanceCard(newCard('w', 'space', 'twist'));
-  const final = advanceCard(pair);
-  assert.strictEqual(final.results[0], pair.results[0]);
-  assert.strictEqual(final.results[1], pair.results[1]);
-  assert.equal(final.results[2].role, 'Twist');
-  assert.ok(['Emotion', 'Action'].includes(final.results[2].category));
+test('default game reveals three jobs in order and keeps each earlier entity', () => {
+  const first = readUrl('?seed=etch');
+  assert.deepEqual(first.results.map((r) => r.role), ['Overarching']);
+  const mid = advanceCard(first);
+  assert.strictEqual(mid.results[0], first.results[0]);
+  const final = advanceCard(mid);
+  assert.strictEqual(final.results[1], mid.results[1]);
+  assert.deepEqual(final.results.map((r) => r.role), ['Overarching', 'Mid detail', 'Fine detail']);
+  assert.equal(new Set(final.results.map((r) => r.kingdom)).size, 3);
   assert.strictEqual(advanceCard(final), final);
+  assert.equal(summaryText(mid.results), `Overarching — ${first.results[0].word}. Borrow its silhouette. Mid detail — ${mid.results[1].word}. Borrow its structure or skin.`);
 });
 
-test('lock protects the active pass, then releases for the next artist', () => {
-  const shape = rerollCurrent(newCard('ink'));
-  const locked = { ...shape, locked: true };
-  assert.strictEqual(rerollCurrent(locked), locked);
-  const next = advanceCard(locked);
-  assert.equal(next.locked, false);
-  assert.strictEqual(next.results[0], shape.results[0]);
-  for (let card = next, i = 0; i < 40; i++) {
-    card = rerollCurrent(card);
-    assert.strictEqual(card.results[0], shape.results[0]);
-    assert.notEqual(card.results[1].kingdom, shape.results[0].kingdom);
-    assert.deepEqual(card.takes, [1, i + 1]);
-  }
+test('warmup uses the opening roll and ends after one silhouette', () => {
+  const warmup = newCard('w', { theme: 'space', exercise: 'warmup' });
+  assert.deepEqual(warmup.results, newCard('w', { theme: 'space' }).results);
+  assert.strictEqual(advanceCard(warmup), warmup);
 });
 
-test('a link replays every revealed prompt, including rerolls and subsequent reveals', () => {
-  for (const theme of ['', 'ocean', 'blocky', 'space']) {
-    for (const exercise of ['pair', 'twist', 'warmup']) {
-      let card = newCard('pen / ink & 2', theme, exercise);
-      do {
-        card = rerollCurrent(rerollCurrent(card));
-        const restored = readUrl(cardQuery(card));
-        assert.deepEqual(restored, card);
-        assert.deepEqual(advanceCard(restored), advanceCard(card));
-        if (advanceCard(card) === card) break;
-        card = advanceCard(card);
-      } while (true);
+test('each active pass can be locked or rerolled without disturbing its predecessors', () => {
+  let card = newCard('ink');
+  for (let i = 0; i < 3; i++) {
+    const earlier = card.results.slice(0, i);
+    const locked = { ...card, locked: true };
+    assert.strictEqual(rerollCurrent(locked), locked);
+    for (let take = 1; take <= 40; take++) {
+      card = rerollCurrent(card);
+      assert.equal(card.takes[i], take);
+      earlier.forEach((r, index) => assert.strictEqual(card.results[index], r));
+      assert.equal(new Set(card.results.map((r) => r.kingdom)).size, i + 1);
+    }
+    if (i < 2) {
+      card = advanceCard({ ...card, locked: true });
+      assert.equal(card.locked, false);
+      assert.equal(card.takes[i + 1], 0);
     }
   }
 });
 
-test('legacy URLs keep pack IDs, malformed options fall back to a fresh shape', () => {
-  assert.deepEqual(readUrl('?seed=old&theme=ocean'), newCard('old', 'ocean'));
-  for (const search of ['theme=constructor', 'exercise=toString', 'draw=1..3', 'draw=-1',
-    'draw=0.0.0.0', 'draw=9007199254740992']) {
+test('a link replays revealed entities, settings, rerolls and subsequent reveals', () => {
+  for (const theme of ['', 'ocean', 'blocky', 'space']) {
+    for (const exercise of ['layers', 'warmup']) {
+      for (const wildness of ['balanced', 'echo', 'wild']) {
+        let card = newCard('pen / ink & 2', { theme, exercise, wildness });
+        while (true) {
+          card = rerollCurrent(rerollCurrent(card));
+          const restored = readUrl(cardQuery(card));
+          assert.deepEqual(restored, card);
+          const next = advanceCard(card);
+          assert.deepEqual(advanceCard(restored), next);
+          if (next === card) break;
+          card = next;
+        }
+      }
+    }
+  }
+});
+
+test('legacy links keep seed, filter and depth while malformed options fall back', () => {
+  for (const exercise of ['pair', 'twist']) {
+    const legacy = readUrl('?seed=old&theme=ocean&exercise=' + exercise + '&draw=1.2');
+    assert.deepEqual(legacy, newCard('old', { theme: 'ocean', takes: [1, 2] }));
+    assert.equal(cardQuery(legacy), '?seed=old&theme=ocean&draw=1.2');
+  }
+  for (const search of ['theme=constructor', 'exercise=toString', 'wildness=__proto__',
+    'draw=1..3', 'draw=-1', 'draw=0.0.0.0', 'draw=9007199254740992']) {
     assert.deepEqual(readUrl('?seed=old&' + search), newCard('old'));
   }
   const max = rerollCurrent(readUrl('?seed=old&draw=9007199254740991'));
@@ -74,22 +81,21 @@ test('legacy URLs keep pack IDs, malformed options fall back to a fresh shape', 
   assert.ok(readUrl('').seed);
 });
 
-test('category, role and hint precede the prominent word on screen and paper', () => {
+test('cards display tags, job, entity and folded hints in order, with plain hints on paper', () => {
   const face = jsx.split('function Prompt(')[1].split('function App(')[0];
-  assert.match(face, /result\.kingdom[\s\S]+result\.category[\s\S]+result\.role[\s\S]+result\.hint[\s\S]+result\.word/);
+  assert.match(face, /result\.kingdom[\s\S]+result\.tags\.join[\s\S]+result\.role[\s\S]+result\.job[\s\S]+result\.word[\s\S]+<details className="feature-hints">\s*<summary>Feature hints/);
+  assert.match(face, /printing \? <p className="print-hints">\{hints\}/);
   const pass = jsx.split('function showPass')[1].split('<div className="drawing-game">')[0];
   assert.match(pass, /<h2[\s\S]+Pass \{index \+ 1\}[\s\S]+<Prompt result=\{result\}/);
-  assert.doesNotMatch(pass, /<details/);
-  assert.match(jsx, /<details className="draw-options">\s*<summary>Drawing options/);
   assert.match(jsx, /mode === 'party' \? showPass\(results\[step\], step\) : results\.map\(showPass\)/);
   const sheet = jsx.split('<section className="drawing-print"')[1].split('<SiteFooter')[0];
-  assert.match(sheet, /Shape Then Style[\s\S]+results\.map[\s\S]+<Prompt result=\{result\}[\s\S]+Seed \{seed\}/);
+  assert.match(sheet, /Shape Then Style[\s\S]+results\.map[\s\S]+<Prompt result=\{result\} printing[\s\S]+Seed \{seed\}/);
   assert.doesNotMatch(sheet, /<button|\bmode\b/);
   assert.match(css, /\.drawing-print \{ display: none; \}/);
   assert.match(css, /@media print[\s\S]+:not\(\.drawing-print\) \{ display: none; \}[\s\S]+\.drawing-print \{ display: block;/);
 });
 
-test('390px layout uses the compact header, wrapping controls and breakable prompt words', () => {
+test('390px layout uses the compact header, wrapping controls and breakable entity words', () => {
   const breakpoint = Number(css.match(/@media \(max-width: (\d+)rem\)/)[1]) * 16;
   assert.ok(390 <= breakpoint);
   assert.match(css, /\.drawing-desk \{ width: min\(100%, 52rem\)/);

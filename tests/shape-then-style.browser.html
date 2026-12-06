@@ -29,39 +29,58 @@
     function fits(label) {
       assert(frame.contentWindow.innerWidth === 390, 'Unexpected viewport width');
       assert(doc.documentElement.scrollWidth <= 390, label + ' overflows horizontally');
-      for (const el of main.querySelectorAll('button, select, summary, .prompt-word')) {
+      for (const el of main.querySelectorAll('button, select, summary, .prompt-path, .prompt-role, .prompt-word, .feature-hints p')) {
         if (!el.getClientRects().length) continue;
         const rect = el.getBoundingClientRect();
         assert(rect.left >= 0 && rect.right <= 390, label + ' clips ' + el.textContent.trim());
       }
     }
-    assert(main.querySelector('.prompt-word').textContent.includes('/'), 'Expected a slash-pair');
-    await settled();
-    fits('Shape');
-    const lock = main.querySelector('[aria-label="Lock Shape"]');
-    lock.focus();
-    assert(doc.activeElement === lock, 'Lock must accept focus');
-    lock.click();
-    await paint();
-    assert(lock.getAttribute('aria-pressed') === 'true', 'Lock must report pressed state');
-    assert(main.querySelector('[aria-label="Re-roll Shape"]').disabled, 'Lock must disable re-roll');
+    const words = [];
+    for (const [i, role] of ['Overarching', 'Mid detail', 'Fine detail'].entries()) {
+      await settled();
+      assert(main.querySelectorAll('.drawing-pass').length === 1, 'Party shows the active pass');
+      const face = main.querySelector('.prompt-face');
+      assert(face.querySelector('.prompt-role strong').textContent === role, 'Wrong job on reveal');
+      assert(main.querySelector('.pass-heading').textContent.includes('Artist ' + (i + 1)), 'Wrong artist');
+      const word = face.querySelector('.prompt-word').textContent;
+      assert(/^[A-Z][a-z]+$/.test(word), 'Expected a single entity');
+      words.push(word);
+      fits(role);
+      const boxes = ['.prompt-path', '.prompt-role', '.prompt-word', '.feature-hints'].map(
+        (selector) => face.querySelector(selector).getBoundingClientRect(),
+      );
+      assert(boxes.every((box, j) => box.height > 0 && (!j || boxes[j - 1].bottom <= box.top)), 'Card reading order');
 
-    main.querySelector('.advance').click();
-    await settled();
-    assert(main.querySelector('.prompt-role strong').textContent === 'Style', 'Expected a style reveal');
-    fits('Party style');
+      const hints = face.querySelector('.feature-hints');
+      assert(!hints.open, 'Hints start folded');
+      hints.querySelector('summary').click();
+      assert(hints.open && hints.querySelector('p').textContent.trim(), 'Hints expand below the word');
+      fits(role + ' with hints');
+
+      const lock = face.querySelector(`[aria-label="Lock ${role}"]`);
+      const reroll = face.querySelector(`[aria-label="Re-roll ${role}"]`);
+      lock.focus();
+      assert(doc.activeElement === lock, 'Lock must accept focus');
+      lock.click();
+      await paint();
+      assert(lock.getAttribute('aria-pressed') === 'true' && reroll.disabled, 'Lock protects this pass');
+      assert(doc.querySelectorAll('.drawing-print .prompt-word').length === i + 1, 'Print only revealed passes');
+      if (i < 2) main.querySelector('.advance').click();
+    }
+
     main.querySelector('.play-modes button:last-child').click();
     main.querySelector('.draw-options summary').click();
     await settled();
-    assert(main.querySelectorAll('.drawing-pass').length === 2, 'Solo must show both passes');
+    const solo = [...main.querySelectorAll('.drawing-pass .prompt-word')].map((el) => el.textContent);
+    assert(JSON.stringify(solo) === JSON.stringify(words), 'Solo keeps all three entities in order');
     fits('Solo with drawing options open');
-
-    const face = main.querySelector('.pass-style .prompt-face');
-    const boxes = ['.prompt-path', '.prompt-role', '.prompt-word'].map(
-      (selector) => face.querySelector(selector).getBoundingClientRect(),
-    );
-    assert(boxes[0].bottom <= boxes[1].top && boxes[1].bottom <= boxes[2].top, 'Card reading order');
-    assert(doc.querySelectorAll('.drawing-print .prompt-word').length === 2, 'Print both passes');
+    assert(doc.querySelectorAll('.drawing-print .print-hints').length === 3, 'Print all revealed hints');
+    const wildness = [...main.querySelectorAll('select')].find((el) => el.closest('label').textContent.includes('Wildness'));
+    wildness.value = 'wild';
+    wildness.dispatchEvent(new frame.contentWindow.Event('change', { bubbles: true }));
+    await settled();
+    assert(main.querySelectorAll('.drawing-pass').length === 1, 'New options start a fresh card');
+    assert(frame.contentWindow.location.search.includes('wildness=wild'), 'Share the new wildness setting');
     status.textContent = 'Passed the 390px layout and roll-flow checks.';
   }
   check().catch((error) => {
