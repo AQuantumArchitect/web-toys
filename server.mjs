@@ -4,6 +4,7 @@ import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const dist = resolve(import.meta.dirname, 'dist');
+const assets = join(dist, 'assets') + sep;
 const contentTypes = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -14,35 +15,47 @@ const contentTypes = {
 const htmlType = contentTypes['.html'];
 
 async function readAsset(target) {
+  const queryStart = target.indexOf('?');
+  const path = queryStart === -1 ? target : target.slice(0, queryStart);
+  if (!path.startsWith('/') || path.startsWith('//')) return;
+
   let pathname;
   try {
-    pathname = decodeURIComponent(target.split('?', 1)[0]);
+    pathname = decodeURIComponent(path);
   } catch {
     return;
   }
-  if (!pathname.startsWith('/') || pathname.includes('\\') || pathname.includes('\0')) return;
+  if (pathname.includes('\\') || pathname.includes('\0')) return;
 
   let file = resolve(dist, `.${pathname}`);
   if (file !== dist && !file.startsWith(dist + sep)) return;
 
   try {
     const info = await stat(file);
+    let location;
     if (info.isDirectory()) {
       file = join(file, 'index.html');
+      if (!path.endsWith('/')) location = `${path}/${target.slice(path.length)}`;
     } else if (!info.isFile() || pathname.endsWith('/')) {
       return;
     }
-    return { file, body: await readFile(file) };
+    return { file, body: await readFile(file), location };
   } catch (error) {
     if (!['ENOENT', 'ENOTDIR', 'EISDIR'].includes(error.code)) throw error;
   }
 }
 
-function send(response, status, type, body) {
-  response.writeHead(status, {
+function send(response, status, type, body, file) {
+  const headers = {
     'Content-Type': type,
     'Content-Length': Buffer.byteLength(body),
-  }).end(body);
+  };
+  if (type === htmlType) {
+    headers['Cache-Control'] = 'no-cache';
+  } else if (file?.startsWith(assets)) {
+    headers['Cache-Control'] = 'public, max-age=31536000, immutable';
+  }
+  response.writeHead(status, headers).end(body);
 }
 
 export async function createStaticServer() {
@@ -55,9 +68,11 @@ export async function createStaticServer() {
 
     try {
       const asset = await readAsset(request.url);
-      if (asset) {
+      if (asset?.location) {
+        response.writeHead(301, { Location: asset.location, 'Content-Length': 0 }).end();
+      } else if (asset) {
         const type = contentTypes[extname(asset.file)] ?? 'application/octet-stream';
-        send(response, 200, type, asset.body);
+        send(response, 200, type, asset.body, asset.file);
       } else {
         send(response, 404, htmlType, notFound);
       }
