@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { Duplex, PassThrough } from 'node:stream';
@@ -8,6 +9,7 @@ import { createStaticServer } from '../server.mjs';
 
 const server = await createStaticServer();
 const readBuilt = (file) => readFile(new URL(`../dist/${file}`, import.meta.url));
+const htmlPaths = ['/', '/trebuchet/', '/shape-then-style/', '/layers/', '/no-such-toy'];
 
 async function exchange(path, method = 'GET') {
   // Use Node's HTTP parser and serializer without binding a network socket.
@@ -114,4 +116,51 @@ test('returns HTTP 405 for methods other than GET and HEAD', async () => {
   const response = await exchange('/trebuchet', 'POST');
   assert.equal(response.status, 405);
   assert.equal(response.headers.allow, 'GET, HEAD');
+});
+
+test('sends nosniff and referrer policy on every response', async () => {
+  const cases = [
+    ...htmlPaths.map((path) => ['GET', path, path === '/no-such-toy' ? 404 : 200]),
+    ['HEAD', '/layers/', 200],
+    ['GET', '/trebuchet', 301],
+    ['POST', '/trebuchet', 405],
+  ];
+  for (const [method, path, status] of cases) {
+    const response = await exchange(path, method);
+    const label = `${method} ${path}`;
+    assert.equal(response.status, status, label);
+    assert.equal(response.headers['x-content-type-options'], 'nosniff', label);
+    assert.equal(response.headers['referrer-policy'], 'strict-origin-when-cross-origin', label);
+  }
+});
+
+test('HTML responses carry a same-origin CSP', async () => {
+  for (const path of htmlPaths) {
+    const { headers } = await exchange(path);
+    const policy = headers['content-security-policy'];
+    assert.ok(policy, path);
+    const directives = new Map(policy.split(';').map((directive) => {
+      const [name, ...sources] = directive.trim().split(/\s+/);
+      return [name, sources];
+    }));
+    assert.deepEqual(directives.get('default-src'), ["'self'"], path);
+    for (const name of ['style-src', 'img-src', 'connect-src']) {
+      assert.deepEqual(directives.get(name) ?? directives.get('default-src'), ["'self'"], path);
+    }
+    assert.match(directives.get('script-src')?.join(' ') ?? '', /^'self' 'sha256-[A-Za-z0-9+/]{43}='$/, path);
+    assert.deepEqual(directives.get('object-src'), ["'none'"], path);
+    assert.deepEqual(directives.get('base-uri'), ["'self'"], path);
+    assert.deepEqual(directives.get('frame-ancestors'), ["'self'"], path);
+  }
+});
+
+test('CSP allows the legacy layers redirect by hash', async () => {
+  const html = (await readBuilt('layers/index.html')).toString();
+  const script = html.match(/<script>(.*?)<\/script>/s)?.[1];
+  assert.ok(script, 'built layers page contains an inline script');
+  const hash = createHash('sha256').update(script.replace(/\r\n?/g, '\n')).digest('base64');
+  const { headers } = await exchange('/layers/');
+  const scriptDirective = headers['content-security-policy'].split(/;\s*/)
+    .find((directive) => directive.startsWith('script-src '));
+  assert.ok(scriptDirective?.split(/\s+/).includes(`'sha256-${hash}'`));
 });

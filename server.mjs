@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
@@ -45,22 +46,38 @@ async function readAsset(target) {
   }
 }
 
-function send(response, status, type, body, file) {
-  const headers = {
-    'Content-Type': type,
-    'Content-Length': Buffer.byteLength(body),
-  };
-  if (type === htmlType) {
-    headers['Cache-Control'] = 'no-cache';
-  } else if (file?.startsWith(assets)) {
-    headers['Cache-Control'] = 'public, max-age=31536000, immutable';
-  }
-  response.writeHead(status, headers).end(body);
-}
-
 export async function createStaticServer() {
   const notFound = await readFile(join(dist, '404.html'));
+  const layers = await readFile(join(dist, 'layers/index.html'), 'utf8');
+  // Match the browser's HTML line-ending normalization and preserve other whitespace.
+  const redirectScript = layers.match(/<script>(.*?)<\/script>/s)?.[1];
+  if (!redirectScript) throw new Error('Missing redirect script in dist/layers/index.html');
+  const redirectHash = createHash('sha256').update(redirectScript.replace(/\r\n?/g, '\n')).digest('base64');
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'sha256-${redirectHash}'`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'self'",
+  ].join('; ');
+
+  function send(response, status, type, body, file) {
+    const headers = {
+      'Content-Type': type,
+      'Content-Length': Buffer.byteLength(body),
+    };
+    if (type === htmlType) {
+      headers['Cache-Control'] = 'no-cache';
+      headers['Content-Security-Policy'] = csp;
+    } else if (file?.startsWith(assets)) {
+      headers['Cache-Control'] = 'public, max-age=31536000, immutable';
+    }
+    response.writeHead(status, headers).end(body);
+  }
+
   return createServer(async (request, response) => {
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       response.writeHead(405, { Allow: 'GET, HEAD' }).end();
       return;
