@@ -53,3 +53,7 @@ Earlier in the session Luke said the 4 g pendulum threshold "was fine" and "a 10
 - Energy budget bar (PE → losses → rider KE).
 - Units toggle (metric / imperial).
 - Share link via URL query params.
+
+## Checking Kid Lobber
+
+Run `npm run build` and `npm test`. With `npm run dev` running, open `/tests/trebuchet.browser.html` for the rendered 390px check. It checks the initial summary and horizontal bounds, validates number fields in both unit systems, and exercises the mode toggle, units toggle and Reset with URL sync.
