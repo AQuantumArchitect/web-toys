@@ -81,12 +81,15 @@ test('404 page only links out to the repo and home', () => {
   assert.doesNotMatch(html, /(?:src|href)="\/\//);
 });
 
-test('landing and Kid Lobber explain that JavaScript is needed', () => {
-  for (const file of ['index.html', 'trebuchet/index.html']) {
+test('every entry page explains that JavaScript is needed', () => {
+  for (const file of ['index.html', ...pages.map((p) => `${p.slug}/index.html`)]) {
     const block = read(file).match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1];
     assert.ok(block, `${file} needs a noscript block`);
     assert.match(block, /JavaScript/);
     assert.ok(block.includes(`href="${REPO_URL}"`), `${file} repo link`);
+    if (file.startsWith('shape-then-style/')) {
+      assert.ok(block.includes(`href="${REPO_URL}/blob/main/docs/shape-then-style.md"`), 'rules link');
+    }
   }
 });
 
