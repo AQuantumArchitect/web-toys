@@ -7,6 +7,15 @@ export const NOTICE = {
   origin: 'It started as an 18-inch marble trebuchet that throws marbles for my kids; this is the "what if it were much bigger?" daydream.',
 };
 
+// Footnote from the original design chat (spec, Mechanism). Sandbag dummies only.
+export const TEST_IDEAS = [
+  'Run sandbag dummy runs first, and only ever with sandbags, long before anything else is trusted.',
+  'Mount the rig on a dock so a short landing is still water and a sandbag does not hit hard ground.',
+  'Try mildly elastic tethers on the sandbag to soften the end of its flight.',
+  'Put a phone in a bag of rice inside the sandbag and use its accelerometer (an app like phyphox works) to measure the real peak g.',
+  'Use a parent-operated trigger, so an adult stands clear and releases the arm by a long line.',
+];
+
 const FT = 3.28084;
 const LB = 2.20462;
 

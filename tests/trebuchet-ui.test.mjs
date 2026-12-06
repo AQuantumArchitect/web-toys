@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, marginText, summaryLine, fmt, energyBudget } from '../src/toys/trebuchet/ui.js';
+import { NOTICE, fromQuery, toQuery, marginText, summaryLine, fmt, energyBudget, TEST_IDEAS } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -68,4 +68,16 @@ test('energyBudget returns null for non-finite energy', () => {
 test('Lobber.jsx renders the energy budget', () => {
   const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
   assert.ok(page.includes('energyBudget(r)'));
+});
+
+test('testing ideas footnote covers the five spec ideas and stays dummy-only', () => {
+  const text = TEST_IDEAS.join(' ');
+  assert.equal(TEST_IDEAS.length, 5);
+  for (const re of [/dock/i, /tether/i, /phone.*accelerometer/i, /dummy runs/i, /parent-operated trigger/i])
+    assert.match(text, re);
+  assert.ok(text.includes('sandbag'));
+  assert.doesNotMatch(text, /launch (a|your) (person|kid|child|rider)/i);
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  assert.match(page, /<details[^>]*>\s*<summary[^>]*>Testing ideas<\/summary>[\s\S]+TEST_IDEAS\.map[\s\S]+<\/details>/);
+  assert.ok(page.indexOf('NOTICE.lead') < page.indexOf('Testing ideas'));
 });
