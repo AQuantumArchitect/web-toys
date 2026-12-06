@@ -77,7 +77,19 @@
     clickButton('metric');
     await paint();
     assert(frame.contentWindow.location.search === '', 'Metric defaults should clear the query string');
-    status.textContent = 'Passed the 390px layout, number inputs and URL checks.';
+    const win = frame.contentWindow;
+    const prompts = [];
+    Object.defineProperty(win.navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('denied')) } });
+    win.prompt = (...args) => { prompts.push(args); return null; };
+    clickButton('imperial');
+    await paint();
+    clickButton('Copy share link');
+    await paint();
+    assert(prompts.length === 1, 'Rejected clipboard should fall back to window.prompt');
+    assert(new URL(prompts[0][1]).search === win.location.search && win.location.search !== '', 'Prompt should receive the current URL with its query');
+    clickButton('metric');
+    await paint();
+    status.textContent = 'Passed the 390px layout, number inputs, URL and share-link fallback checks.';
   }
   check().catch((error) => {
     status.textContent = 'Failed · ' + error.message;

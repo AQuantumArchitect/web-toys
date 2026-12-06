@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
 import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, energyBudget, energyText, fmt, fromQuery, marginText, round, summaryLine, toDisplay, toMetric, toQuery, unitFor } from './toys/trebuchet/ui.js';
@@ -67,8 +67,20 @@ export default function Lobber() {
 
   const set = (key, v) => setState((s) => ({ ...s, params: { ...s.params, [key]: v } }));
   const [copied, setCopied] = useState(false);
+  const timer = useRef(null);
+  const clearTimer = () => { clearTimeout(timer.current); timer.current = null; };
+  useEffect(() => clearTimer, []);
+  useEffect(() => { clearTimer(); setCopied(false); }, [params, system]);
   const share = async () => {
-    try { await navigator.clipboard.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* user can copy the address bar */ }
+    clearTimer();
+    setCopied(false);
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      timer.current = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt('Copy this Kid Lobber link', window.location.href);
+    }
   };
 
   return (
@@ -136,6 +148,7 @@ export default function Lobber() {
                 ))}
               </div>
               <button type="button" onClick={share} className="px-3 py-1 text-sm border border-stone-400 rounded bg-white">{copied ? 'Link copied' : 'Copy share link'}</button>
+              <span className="sr-only" role="status" aria-atomic="true">{copied ? 'Link copied.' : ''}</span>
               <button type="button" onClick={() => setState((s) => ({ ...s, params: { ...DEFAULT_PARAMS } }))} className="px-3 py-1 text-sm border border-stone-400 rounded bg-white">Reset</button>
             </div>
 

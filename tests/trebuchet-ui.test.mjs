@@ -21,6 +21,14 @@ test('number inputs accept decimals (step any)', () => {
   for (const input of numberInputs) assert.match(input, /\sstep="any"/);
 });
 
+test('share link falls back to a prompt and announces status', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  const catchBlock = page.slice(page.indexOf('const share'), page.indexOf('return (', page.indexOf('const share')));
+  assert.match(catchBlock, /catch\s*\{[^}]*window\.prompt\([^)]*window\.location\.href/);
+  assert.match(page, /role="status"[^>]*>\{copied \? 'Link copied\.' : ''\}/);
+  assert.match(page, /clearTimeout\(timer\.current\)/);
+});
+
 test('URL state round-trips and survives garbage', () => {
   const params = { ...DEFAULT_PARAMS, counterWeight: 300, enableRelease: true, releaseAngle: 20 };
   const back = fromQuery(toQuery(params, 'imperial'));
