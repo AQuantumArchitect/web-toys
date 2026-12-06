@@ -2,7 +2,7 @@
 
 Draw **Shape** big enough to fill the page. Leave the inside blank. Reveal **Style** and redraw or ornament that same form using the marks in the hint. For example, a gourd given clockwork detailing can keep its pear-shaped outline while its curves become interlocking teeth.
 
-Party mode shows the current pass in large type. Pass the paper when revealing Style. Solo mode keeps earlier passes visible. A lock holds the current roll until the next pass. Two artists can also open the same card link and compare their drawings.
+Party mode shows the current pass in large type. Pass the paper when revealing Style. Solo mode keeps earlier passes visible. A lock holds the current roll until the next pass. Two artists can also open the same card link and compare their drawings. The Players setting names the artist on each pass and on the advance button, and the starting artist rotates every round so everyone draws a Shape.
 
 Under **Drawing options**, the shape warmup ends after one silhouette. **Add a twist** reveals an emotion or action after Style. Change the gesture, weight or rhythm of the existing marks.
 

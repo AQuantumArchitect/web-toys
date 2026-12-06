@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { advanceCard, cardQuery, newCard, readUrl, rerollCurrent, summaryText } from '../src/toys/layers/ui.js';
+import { advanceCard, artistFor, cardQuery, newCard, readUrl, rerollCurrent, summaryText } from '../src/toys/layers/ui.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const jsx = read('../src/layers.jsx');
@@ -97,4 +97,18 @@ test('390px layout uses the compact header, wrapping controls and breakable prom
   assert.match(css, /\.prompt-role \{[^}]+flex-wrap: wrap/);
   assert.match(css, /\.prompt-word \{[^}]+overflow-wrap: anywhere/);
   assert.match(read('../shape-then-style/index.html'), /width=device-width, initial-scale=1/);
+});
+
+test('artistFor rotates the starting artist each round and wraps at the player count', () => {
+  const grid = (players) => [1, 2, 3].map((r) => [0, 1, 2].map((i) => artistFor(r, i, players)));
+  assert.deepEqual(grid(2), [[1, 2, 1], [2, 1, 2], [1, 2, 1]]);
+  assert.deepEqual(grid(8), [[1, 2, 3], [2, 3, 4], [3, 4, 5]]);
+  assert.equal(artistFor(8, 0, 8), 8);
+  assert.equal(artistFor(9, 0, 8), 1);
+});
+
+test('party mode reads players outside the select and announces the artist', () => {
+  const jsx = readFileSync(new URL('../src/layers.jsx', import.meta.url), 'utf8');
+  assert.match(jsx, /artistFor\(round, step \+ 1, players\)/);
+  assert.match(jsx, /Artist \$\{artistFor\(round, step, players\)\}/);
 });
