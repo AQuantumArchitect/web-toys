@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
-import { NOTICE, PARAM_SPECS, LEVEL_TEXT, energyBudget, energyText, fmt, fromQuery, marginText, round, summaryLine, toDisplay, toMetric, toQuery, unitFor } from './toys/trebuchet/ui.js';
+import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, energyBudget, energyText, fmt, fromQuery, marginText, round, summaryLine, toDisplay, toMetric, toQuery, unitFor } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
 import SiteFooter from './SiteFooter.jsx';
 
@@ -152,6 +152,13 @@ export default function Lobber() {
               <Field key={spec.key} spec={spec} value={params[spec.key]} system={system} onChange={(v) => set(spec.key, v)} />
             ))}
             <p className="text-xs text-stone-600">Efficiency (70%) and arm mass (15 kg/m) are rough heuristics, not measurements.</p>
+            <details className="border border-stone-300 rounded p-2 text-sm">
+              <summary className="cursor-pointer font-medium rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800">Testing ideas</summary>
+              <p className="mt-2 text-stone-700">Ideas for testing with sandbag dummies only. Never launch a person.</p>
+              <ul className="list-disc pl-5 mt-1 space-y-1 text-stone-700">
+                {TEST_IDEAS.map((t) => <li key={t}>{t}</li>)}
+              </ul>
+            </details>
           </section>
         </div>
       </main>
