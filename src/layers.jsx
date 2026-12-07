@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import './shape-then-style.css';
@@ -49,9 +49,13 @@ function App() {
   const complete = results.length === passes.length;
   const table = getCollection(theme);
   const query = cardQuery(card);
+  const timer = useRef(null);
+  const clearTimer = () => { clearTimeout(timer.current); timer.current = null; };
+  useEffect(() => clearTimer, []);
 
   useEffect(() => {
     window.history.replaceState(null, '', query + window.location.hash);
+    clearTimer();
     setNotice('');
   }, [query]);
 
@@ -67,9 +71,12 @@ function App() {
 
   async function copy(link) {
     const text = link ? new URL(query, window.location.href).href : summaryText(results);
+    clearTimer();
+    setNotice('');
     try {
       await navigator.clipboard.writeText(text);
       setNotice(link ? 'Link copied.' : 'Prompts copied.');
+      timer.current = setTimeout(() => setNotice(''), 2000);
     } catch {
       window.prompt(link ? 'Copy this card link' : 'Copy these prompts', text);
     }

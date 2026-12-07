@@ -46,3 +46,14 @@ test('shared styles provide keyboard focus and suppress decorative motion on req
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*\.dice-roll\s*\{\s*animation:\s*none/);
   assert.match(readSource('layers.jsx'), /motion-safe:active:translate-y-px/);
 });
+
+test('drawing share status re-announces and clears', () => {
+  const source = readSource('layers.jsx');
+  const copy = source.slice(source.indexOf('async function copy'), source.indexOf('function showPass'));
+  assert.match(copy, /clearTimer\(\);\s*setNotice\(''\);\s*try \{/);
+  assert.ok(copy.indexOf("setNotice('')") < copy.indexOf('writeText'));
+  assert.match(copy, /setTimeout\(\(\) => setNotice\(''\), 2000\)/);
+  assert.doesNotMatch(copy.slice(copy.indexOf('catch')), /setNotice/);
+  assert.match(source, /clearTimeout\(timer\.current\)/);
+  assert.match(source, /useEffect\(\(\) => clearTimer, \[\]\)/);
+});

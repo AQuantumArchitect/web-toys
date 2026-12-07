@@ -82,7 +82,31 @@
     await settled();
     assert(main.querySelectorAll('.drawing-pass').length === 1, 'New options start a fresh card');
     assert(frame.contentWindow.location.search.includes('wildness=wild'), 'Share the new wildness setting');
-    status.textContent = 'Passed the 390px layout and roll-flow checks.';
+
+    // Copy status: re-announce repeats, clear after ~2s, no "copied" on prompt fallback.
+    const win = frame.contentWindow;
+    const live = main.querySelector('.share-bar [role="status"]');
+    const copyLink = [...main.querySelectorAll('.share-bar button')].find((el) => el.textContent === 'Copy card link');
+    const seen = [];
+    new win.MutationObserver(() => seen.push(live.textContent)).observe(live, { childList: true, characterData: true, subtree: true });
+    const prompts = [];
+    win.prompt = (message, value) => { prompts.push(value); return null; };
+    Object.defineProperty(win.navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.resolve() } });
+    copyLink.click();
+    await paint();
+    assert(live.textContent === 'Link copied.', 'Copy announces');
+    copyLink.click();
+    await paint();
+    assert(seen.filter((text) => text === 'Link copied.').length === 2 && seen.includes(''), 'Second copy re-announces after a clear');
+    await new Promise((resolve) => setTimeout(resolve, 2300));
+    assert(live.textContent === '', 'Copy status clears after about 2s');
+    Object.defineProperty(win.navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('denied')) } });
+    copyLink.click();
+    await paint();
+    assert(live.textContent === '', 'No copied text when the clipboard rejects');
+    const seed = new URLSearchParams(win.location.search).get('seed');
+    assert(prompts.length === 1 && prompts[0].includes('seed=' + seed), 'Prompt receives a link with the current seed');
+    status.textContent = 'Passed the 390px layout, roll-flow and copy-status checks.';
   }
   check().catch((error) => {
     status.textContent = 'Failed · ' + error.message;
