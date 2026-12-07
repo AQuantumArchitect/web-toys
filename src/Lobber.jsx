@@ -32,7 +32,7 @@ function Field({ spec, value, system, onChange }) {
     <div>
       <label htmlFor={id} className="text-sm font-medium">{spec.label}</label>
       <div className="flex items-center gap-2">
-        <input type="range" aria-label={`${spec.label} slider`} className="flex-1 min-w-0" min={spec.min} max={spec.max} step={spec.step} value={value}
+        <input type="range" aria-label={`${spec.label} slider`} aria-valuetext={fmt(value, spec.kind, system)} className="flex-1 min-w-0" min={spec.min} max={spec.max} step={spec.step} value={value}
           onChange={(e) => onChange(Number(e.target.value))} />
         <input id={id} type="number" step="any" inputMode="decimal" aria-describedby={hintId} className="w-24 border border-stone-400 rounded px-2 py-1 text-right" value={draft}
           onFocus={() => { editing.current = true; }}
