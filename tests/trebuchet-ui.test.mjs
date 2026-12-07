@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, marginText, summaryLine, fmt, energyBudget, TEST_IDEAS, PARAM_SPECS, parseDraft, rangeText, warningText } from '../src/toys/trebuchet/ui.js';
+import { NOTICE, fromQuery, toQuery, marginText, summaryLine, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, rangeText, warningText } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -182,4 +182,51 @@ test('rangeText shows the allowed range in current units, typeable at both ends'
 test('Field never resyncs the draft while focused and describes its range', () => {
   const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
   assert.ok(page.includes('editing.current') && page.includes('aria-describedby={hintId}'));
+});
+
+const ballisticParams = { ...DEFAULT_PARAMS, enableRelease: true, counterWeight: 1000, releaseAngle: 30 };
+
+test('detailRows lists geometry in metric and imperial', () => {
+  const r = computeLobber(DEFAULT_PARAMS);
+  const metric = detailRows(r, 'metric');
+  const labels = metric.map((x) => x.label);
+  for (const l of ['Long arm', 'Short arm', 'Swing radius', 'Counterweight drop', 'Rider start height', 'Swing bottom height', 'Max swing angle'])
+    assert.ok(labels.some((x) => x.startsWith(l)), l);
+  assert.ok(metric.every((x) => !/\bft\b/.test(x.text)));
+  const imperial = detailRows(r, 'imperial');
+  assert.ok(imperial.find((x) => x.label === 'Long arm').text.endsWith(' ft'));
+  assert.ok(imperial.find((x) => x.label === 'Max swing angle').text.endsWith('°'));
+});
+
+test('detailRows adds ballistic rows only when a trajectory exists', () => {
+  const ok = computeLobber(ballisticParams);
+  assert.ok(ok.ballistic);
+  const labels = detailRows(ok, 'imperial').map((x) => x.label);
+  for (const l of ['Release speed', 'Flight time', 'Apex height', 'Range']) assert.ok(labels.includes(l), l);
+  assert.match(detailRows(ok, 'imperial').find((x) => x.label === 'Release speed').text, /ft\/s$/);
+  assert.match(detailRows(ok, 'metric').find((x) => x.label === 'Flight time').text, / s$/);
+  const unreachable = computeLobber({ ...DEFAULT_PARAMS, enableRelease: true, counterWeight: 10, releaseAngle: 90 });
+  assert.equal(unreachable.ballistic, null);
+  assert.equal(detailRows(unreachable, 'metric').length, 7);
+  assert.equal(detailRows(computeLobber(DEFAULT_PARAMS), 'metric').length, 7);
+});
+
+test('detailRows never prints NaN/undefined', () => {
+  const garbage = [
+    computeLobber({ ...DEFAULT_PARAMS, armLength: NaN, slingLength: Infinity }),
+    computeLobber({ ...ballisticParams, startAngle: -1e9, fulcrumHeight: NaN }),
+    { geometry: { longArm: null, shortArm: undefined }, ballistic: { releaseSpeed: NaN }, params: { enableRelease: true } },
+    {},
+    null,
+  ];
+  for (const r of garbage) for (const sys of ['metric', 'imperial'])
+    for (const row of detailRows(r, sys)) assert.ok(!/NaN|undefined|Infinity/.test(row.text), `${row.label}: ${row.text}`);
+});
+
+test('model details panel is a closed details below the energy budget', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  assert.ok(page.indexOf('<EnergyBar') < page.indexOf('Model details'));
+  assert.match(page, /<details[^>]*data-testid="model-details"/);
+  assert.ok(!/<details[^>]*\sopen\b/.test(page));
+  assert.match(page, /release-beyond-swing warning/);
 });

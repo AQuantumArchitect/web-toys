@@ -139,6 +139,34 @@ export function energyText(budget, efficiency) {
   return `Counterweight drop ${kj(budget.total)}: ${kj(rider.joules)} to the rider, ${kj(losses.joules)} lost (heuristic ${Math.round(efficiency * 100)}% efficiency)`;
 }
 
+// Model details: the geometry and (in ballistic mode) release numbers behind the readouts. Never throws, null shows N/A.
+export function detailRows(r, system) {
+  const g = (r && r.geometry) || {};
+  const num = (v) => (typeof v === 'number' ? v : NaN);
+  const startRad = ((r && r.params && num(r.params.startAngle)) * Math.PI) / 180;
+  const drop = num(g.shortArm) * Math.sin(startRad);
+  const rows = [
+    ['Long arm', fmt(num(g.longArm), 'length', system)],
+    ['Short arm', fmt(num(g.shortArm), 'length', system)],
+    ['Swing radius (fulcrum to rider)', fmt(num(g.radius), 'length', system)],
+    ['Counterweight drop', fmt(drop, 'length', system)],
+    ['Rider start height', fmt(num(g.riderStartHeight), 'length', system)],
+    ['Swing bottom height', fmt(num(g.swingBottomHeight), 'length', system)],
+    ['Max swing angle', fmt(num(g.maxSwingAngle), 'deg', system)],
+  ];
+  const b = r && r.ballistic;
+  if (b && r.params && r.params.enableRelease) {
+    const t = num(b.flightTime);
+    rows.push(
+      ['Release speed', fmt(num(b.releaseSpeed), 'speed', system)],
+      ['Flight time', Number.isFinite(t) ? `${show(t, 1)} s` : 'N/A'],
+      ['Apex height', fmt(num(b.apexHeight), 'length', system)],
+      ['Range', fmt(num(b.range), 'length', system)],
+    );
+  }
+  return rows.map(([label, text]) => ({ label, text }));
+}
+
 // --- URL state: metric values, short keys; `u=imp` for imperial. Unknown/garbage keys fall back to defaults.
 export function toQuery(params, system) {
   const q = new URLSearchParams();
