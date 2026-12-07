@@ -1,7 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { createRoot } from 'react-dom/client';
-import './index.css';
-import './shape-then-style.css';
 import SiteFooter from './SiteFooter.jsx';
 import { getCollection, themes, wildnessLevels } from './toys/layers/roll.js';
 import {
@@ -37,7 +34,7 @@ function Prompt({ result, printing = false }) {
   );
 }
 
-function App() {
+export default function App() {
   const [card, setCard] = useState(() => readUrl(window.location.search));
   const [mode, setMode] = useState('party');
   const [players, setPlayers] = useState(3);
@@ -203,5 +200,3 @@ function App() {
     </div>
   );
 }
-
-createRoot(document.getElementById('root')).render(<App />);

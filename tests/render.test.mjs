@@ -8,6 +8,7 @@ import { pages } from '../src/pages.js';
 let server;
 let Lobber;
 let Landing;
+let ShapeThenStyle;
 
 before(async () => {
   server = await createServer({
@@ -17,6 +18,7 @@ before(async () => {
   });
   ({ default: Lobber } = await server.ssrLoadModule('/src/Lobber.jsx'));
   ({ default: Landing } = await server.ssrLoadModule('/src/Landing.jsx'));
+  ({ default: ShapeThenStyle } = await server.ssrLoadModule('/src/layers.jsx'));
 });
 
 after(async () => {
@@ -29,14 +31,14 @@ const ballisticQueries = [
 ];
 const undergroundQuery = '?fulcrumHeight=1&armLength=12&slingLength=6';
 
-function renderLobber(search) {
+function renderAt(Component, pathname, search) {
   const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
   globalThis.window = {
-    location: { search, pathname: '/trebuchet/' },
+    location: { search, pathname },
     history: { replaceState() {} },
   };
   try {
-    return renderToStaticMarkup(createElement(Lobber));
+    return renderToStaticMarkup(createElement(Component));
   } finally {
     if (previousWindow) {
       Object.defineProperty(globalThis, 'window', previousWindow);
@@ -44,6 +46,10 @@ function renderLobber(search) {
       delete globalThis.window;
     }
   }
+}
+
+function renderLobber(search) {
+  return renderAt(Lobber, '/trebuchet/', search);
 }
 
 test('Lobber renders every URL state without NaN or undefined', () => {
@@ -71,3 +77,27 @@ test('Landing links every toy in pages.js', () => {
     assert.equal(hrefs.filter((href) => href === path).length, 1, path);
   }
 });
+
+const passHeading = /<h2\b[^>]*class="pass-heading">Pass \d+ of \d+/;
+const shapeQueries = [
+  [''],
+  ['?seed=56059', /<p class="prompt-word">Teapot<\/p>/],
+  ['?seed=56059&draw=0.0.0', /<button\b[^>]*>New card\b/],
+  ['?exercise=warmup', /<h2\b[^>]*class="pass-heading">Pass 1 of 1\b/],
+  ['?theme=ocean'],
+  ['?theme=space'],
+  ['?theme=blocky'],
+  ['?wildness=wild'],
+  ['?theme=constructor&draw=-1'],
+];
+
+for (const [query, expected] of shapeQueries) {
+  test(`Shape Then Style renders ${query || 'the default URL'}`, () => {
+    const markup = renderAt(ShapeThenStyle, '/shape-then-style/', query);
+    assert.match(markup, /<main\b[^>]*class="drawing-desk"/);
+    assert.match(markup, passHeading);
+    assert.match(markup, /<details class="feature-hints"><summary>Feature hints.*?<\/summary><p>[^<]+<\/p>/);
+    assert.doesNotMatch(markup, /NaN|undefined|Infinity|\[object/);
+    if (expected) assert.match(markup, expected);
+  });
+}
