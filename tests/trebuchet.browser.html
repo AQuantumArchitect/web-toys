@@ -89,7 +89,24 @@
     assert(new URL(prompts[0][1]).search === win.location.search && win.location.search !== '', 'Prompt should receive the current URL with its query');
     clickButton('metric');
     await paint();
-    status.textContent = 'Passed the 390px layout, number inputs, URL and share-link fallback checks.';
+    const cw = doc.querySelector('#f-counterWeight');
+    const setter = Object.getOwnPropertyDescriptor(frame.contentWindow.HTMLInputElement.prototype, 'value').set;
+    cw.focus();
+    for (const typed of ['3', '30', '300']) {
+      setter.call(cw, typed);
+      cw.dispatchEvent(new frame.contentWindow.Event('input', { bubbles: true }));
+      await paint();
+      assert(cw.value === typed, 'Counterweight field rewrote typed "' + typed + '" as "' + cw.value + '"');
+    }
+    cw.blur();
+    await paint();
+    assert(cw.value === '300' && query().get('counterWeight') === '300', 'Blur should leave counterWeight=300');
+    const hint = doc.getElementById(cw.getAttribute('aria-describedby'));
+    assert(hint && /10.2000 kg/.test(hint.textContent), 'Missing range hint');
+    validNumbers('Metric after typing');
+    clickButton('Reset');
+    await paint();
+    status.textContent = 'Passed the 390px layout, number inputs, typing, URL and share-link fallback checks.';
   }
   check().catch((error) => {
     status.textContent = 'Failed · ' + error.message;
