@@ -33,7 +33,7 @@ Add: a **landing-zone multiplier** (default 1.0x height, Luke's original ask: "h
 - Ballistic: release height, vx/vy at release, time of flight to ground/water level, range, apex height, impact speed √(vx² + vy_impact²).
 - Pendulum: impact speed from swing height, v = √(2gh).
 - Landing zone: expected distance ± (multiplier × max height); "clear from X m to Y m from the base".
-- Design warnings: rider starts below ground; swing path or counterweight hits ground; release angle beyond max swing; NaN/N/A guards.
+- Design warnings cover the rider starting below ground, the swing path or counterweight hitting the ground, a pendulum rise exceeding the swing radius (danger of sling slack past horizontal), release angles beyond the maximum swing, and NaN/N/A guards.
 
 ## Safety bands (Luke's last revision; show the number AND the band, highlighted, with how far over/under)
 | Metric | Safe | Caution | Danger |

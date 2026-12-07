@@ -73,10 +73,24 @@ test('warningText formats rider-underground and swing-ground-collision in ft for
   }
 });
 
+test('warningText formats both swing-past-horizontal lengths in the selected units', () => {
+  const { warnings } = computeLobber({ counterWeight: 2000 });
+  const warning = warnings.find((w) => w.code === 'swing-past-horizontal');
+  assert.ok(warning);
+  const imperial = warningText(warning, 'imperial');
+  assert.match(imperial, /ft/);
+  assert.doesNotMatch(imperial, / m\b/);
+  for (const length of [warning.values.heightGain, warning.values.radius]) {
+    assert.ok(imperial.includes(fmt(length, 'length', 'imperial')));
+    assert.ok(warningText(warning, 'metric').includes(fmt(length, 'length', 'metric')));
+  }
+});
+
 test('warningText covers every warning code', () => {
   const warnings = [
     ...computeLobber({ fulcrumHeight: 1, enableRelease: true, releaseAngle: 0 }).warnings,
     ...computeLobber({ counterWeight: 20, enableRelease: true, releaseAngle: 90 }).warnings,
+    ...computeLobber({ counterWeight: 2000 }).warnings,
   ];
   assert.deepEqual(warnings.map(({ code }) => code).sort(), [
     'counterweight-ground-collision',
@@ -84,6 +98,7 @@ test('warningText covers every warning code', () => {
     'release-underground',
     'rider-underground',
     'swing-ground-collision',
+    'swing-past-horizontal',
   ]);
   for (const warning of warnings) {
     const text = warningText(warning, 'imperial');

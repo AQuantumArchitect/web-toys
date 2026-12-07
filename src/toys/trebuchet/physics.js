@@ -59,6 +59,8 @@ export function computeLobber(params) {
     warn('danger', 'rider-underground', { height: riderStartHeight });
   if (swingBottom <= 0)
     warn('danger', 'swing-ground-collision', { height: swingBottom });
+  if (!p.enableRelease && heightGain > radius)
+    warn('danger', 'swing-past-horizontal', { heightGain, radius });
   const counterweightClearance = p.fulcrumHeight - shortArm;
   if (counterweightClearance <= 0)
     warn('caution', 'counterweight-ground-collision', { clearance: counterweightClearance });
