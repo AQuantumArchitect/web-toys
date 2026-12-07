@@ -46,6 +46,26 @@ export function unitFor(kind, system) {
 export const toDisplay = (v, kind, system) => v * unitFor(kind, system)[1];
 export const toMetric = (v, kind, system) => v / unitFor(kind, system)[1];
 export const round = (v, d = 1) => Number(v.toFixed(d));
+
+// Decide what a typed draft means. `value` is metric and clamped to the spec
+// range (null for empty/garbage); `inRange` says whether the text itself was
+// already inside the range, i.e. safe to commit while the user is still typing.
+export function parseDraft(text, spec, system) {
+  const t = String(text ?? '').trim();
+  const n = t === '' ? NaN : Number(t);
+  if (!Number.isFinite(n)) return { value: null, inRange: false };
+  const metric = toMetric(n, spec.kind, system);
+  const value = Math.min(spec.max, Math.max(spec.min, metric));
+  return { value, inRange: value === metric };
+}
+
+// Allowed range in the current units, rounded inward so both ends are typeable.
+export function rangeText(spec, system) {
+  const [u] = unitFor(spec.kind, system);
+  const lo = Math.ceil(toDisplay(spec.min, spec.kind, system) * 10 - 1e-9) / 10;
+  const hi = Math.floor(toDisplay(spec.max, spec.kind, system) * 10 + 1e-9) / 10;
+  return `${lo}\u2013${hi}${u ? ' ' + u : ''}`;
+}
 // Show one decimal, but never let a nonzero margin read as "0".
 const show = (v, d = 1) => (round(v, d) === 0 && v !== 0 ? v.toFixed(d + 2) : v.toFixed(d));
 export function fmt(v, kind, system, d = 1) {

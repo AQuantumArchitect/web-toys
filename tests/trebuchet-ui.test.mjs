@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, marginText, summaryLine, fmt, energyBudget, TEST_IDEAS, warningText } from '../src/toys/trebuchet/ui.js';
+import { NOTICE, fromQuery, toQuery, marginText, summaryLine, fmt, energyBudget, TEST_IDEAS, PARAM_SPECS, parseDraft, rangeText, warningText } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -145,4 +145,41 @@ test('Kid Lobber announces a debounced summary, not the visible panel', () => {
   assert.match(page, /const t = setTimeout\(\(\) => setAnnouncement\(`\$\{summary\}\. Overall \$\{overallText\}\.`\), 500\)/);
   assert.match(page, /return \(\) => clearTimeout\(t\)/);
   assert.match(page, /\{copied \? 'Link copied\.' : ''\}/);
+});
+
+const spec = (key) => PARAM_SPECS.find((s) => s.key === key);
+
+test('parseDraft keeps partial input below min uncommitted', () => {
+  assert.equal(parseDraft('3', spec('counterWeight'), 'metric').inRange, false);
+  assert.equal(parseDraft('30', spec('counterWeight'), 'metric').inRange, true);
+  assert.deepEqual(parseDraft('300', spec('counterWeight'), 'metric'), { value: 300, inRange: true });
+  assert.equal(parseDraft('3', spec('projectileWeight'), 'metric').inRange, false);
+  assert.deepEqual(parseDraft('5000', spec('counterWeight'), 'metric'), { value: 2000, inRange: false });
+});
+
+test('parseDraft converts imperial lengths', () => {
+  const ok = parseDraft('20', spec('armLength'), 'imperial');
+  assert.ok(ok.inRange && Math.abs(ok.value - 6.096) < 1e-3);
+  const low = parseDraft('2', spec('armLength'), 'imperial');
+  assert.equal(low.inRange, false);
+  assert.equal(low.value, 1);
+});
+
+test('parseDraft rejects empty/garbage', () => {
+  for (const t of ['', '  ', 'abc', '-', '1e', undefined])
+    assert.deepEqual(parseDraft(t, spec('counterWeight'), 'metric'), { value: null, inRange: false });
+});
+
+test('rangeText shows the allowed range in current units, typeable at both ends', () => {
+  assert.equal(rangeText(spec('counterWeight'), 'metric'), '10\u20132000 kg');
+  assert.match(rangeText(spec('counterWeight'), 'imperial'), /^22(\.1)?\u20134409(\.\d)? lb$/);
+  for (const s of PARAM_SPECS) for (const sys of ['metric', 'imperial']) {
+    const [lo, hi] = rangeText(s, sys).split(/\u2013|\s/).map(Number);
+    assert.ok(parseDraft(String(lo), s, sys).inRange && parseDraft(String(hi), s, sys).inRange, s.key + sys);
+  }
+});
+
+test('Field never resyncs the draft while focused and describes its range', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  assert.ok(page.includes('editing.current') && page.includes('aria-describedby={hintId}'));
 });

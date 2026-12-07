@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
-import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, energyBudget, energyText, fmt, fromQuery, marginText, round, summaryLine, toDisplay, toMetric, toQuery, unitFor, warningText } from './toys/trebuchet/ui.js';
+import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, energyBudget, energyText, fmt, fromQuery, marginText, parseDraft, rangeText, round, summaryLine, toDisplay, toMetric, toQuery, unitFor, warningText } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
 import SiteFooter from './SiteFooter.jsx';
 
@@ -17,24 +17,35 @@ function Field({ spec, value, system, onChange }) {
   const [unit] = unitFor(spec.kind, system);
   const shown = round(toDisplay(value, spec.kind, system), 2);
   const [draft, setDraft] = useState(String(shown));
-  useEffect(() => setDraft(String(shown)), [shown]);
+  const editing = useRef(false);
+  // Resync from outside changes (slider, Reset, units, URL), never mid-edit.
+  useEffect(() => { if (!editing.current) setDraft(String(shown)); }, [shown]);
   const id = `f-${spec.key}`;
+  const hintId = `${id}-range`;
+  const commit = () => {
+    const { value: v } = parseDraft(draft, spec, system);
+    if (v === null) return setDraft(String(shown));
+    onChange(v);
+    setDraft(String(round(toDisplay(v, spec.kind, system), 2)));
+  };
   return (
     <div>
       <label htmlFor={id} className="text-sm font-medium">{spec.label}</label>
       <div className="flex items-center gap-2">
         <input type="range" aria-label={`${spec.label} slider`} className="flex-1 min-w-0" min={spec.min} max={spec.max} step={spec.step} value={value}
           onChange={(e) => onChange(Number(e.target.value))} />
-        <input id={id} type="number" step="any" inputMode="decimal" className="w-24 border border-stone-400 rounded px-2 py-1 text-right" value={draft}
+        <input id={id} type="number" step="any" inputMode="decimal" aria-describedby={hintId} className="w-24 border border-stone-400 rounded px-2 py-1 text-right" value={draft}
+          onFocus={() => { editing.current = true; }}
           onChange={(e) => {
             setDraft(e.target.value);
-            const n = Number(e.target.value);
-            if (e.target.value.trim() !== '' && Number.isFinite(n))
-              onChange(Math.min(spec.max, Math.max(spec.min, toMetric(n, spec.kind, system))));
+            const { value: v, inRange } = parseDraft(e.target.value, spec, system);
+            if (inRange) onChange(v);
           }}
-          onBlur={() => setDraft(String(shown))} />
+          onKeyDown={(e) => { if (e.key === 'Enter') commit(); }}
+          onBlur={() => { editing.current = false; commit(); }} />
         <span className="w-8 text-sm text-stone-600">{unit}</span>
       </div>
+      <p id={hintId} className="text-xs text-stone-600">{rangeText(spec, system)}</p>
     </div>
   );
 }

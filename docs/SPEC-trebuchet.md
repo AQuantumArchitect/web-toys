@@ -47,6 +47,7 @@ Earlier in the session Luke said the 4 g pendulum threshold "was fine" and "a 10
 1. Every safety number is displayed and highlighted, not just a colour.
 2. Roll-up summary at top: "lands at 8.5 m ± 2.1 m at 9.1 m/s, peak 2.8 g".
 3. Calculations complete before render (no undefined on first paint); checkbox is a boolean.
+4. Number fields never rewrite what is being typed: only in-range values commit while typing, clamping happens on blur/Enter, and each field shows its range in the current units.
 
 ## Nice to have
 - Side-view SVG of the frame, arm, sling and the arc with the landing zone shaded.
