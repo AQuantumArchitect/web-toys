@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { pages } from '../src/pages.js';
+import { PARAM_SPECS } from '../src/toys/trebuchet/ui.js';
 
 let server;
 let Lobber;
@@ -111,3 +112,18 @@ for (const [query, expected] of shapeQueries) {
     if (expected) assert.match(markup, expected);
   });
 }
+
+test('Lobber sliders announce values in the selected units', () => {
+  const texts = (query) => [...renderLobber(query).matchAll(/<input type="range"[^>]*>/g)]
+    .map((m) => m[0].match(/aria-valuetext="([^"]*)"/)?.[1]);
+  const shown = PARAM_SPECS.filter((s) => !s.ballisticOnly).length;
+  for (const [query, length, mass] of [['', ' m', ' kg'], ['?u=imp', ' ft', ' lb']]) {
+    const t = texts(query);
+    assert.equal(t.length, shown, query);
+    assert.ok(t.every((v) => v && !/NaN|undefined/.test(v)), query);
+    assert.ok(t.some((v) => v.endsWith(length)), query);
+    assert.ok(t.some((v) => v.endsWith(mass)), query);
+    assert.ok(t.some((v) => v.endsWith('°')) && t.some((v) => v.endsWith('×')), query);
+  }
+  assert.ok(texts('?u=imp').every((v) => !/ (m|kg)$/.test(v)));
+});
