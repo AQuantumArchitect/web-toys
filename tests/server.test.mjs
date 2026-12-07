@@ -44,6 +44,15 @@ test('serves each built page with HTTP 200', async () => {
   }
 });
 
+test('built CSS includes noscript utilities', async () => {
+  const html = (await readBuilt('shape-then-style/index.html')).toString();
+  const stylesheets = [...html.matchAll(/<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"/g)];
+  assert.ok(stylesheets.length, 'Shape Then Style references built stylesheets');
+
+  const css = await Promise.all(stylesheets.map(([, file]) => readBuilt(file)));
+  assert.ok(css.some((sheet) => /(?:^|})\s*\.mt-4\s*\{/.test(sheet.toString())), 'a linked stylesheet contains the .mt-4 rule');
+});
+
 test('redirects slashless toy directories to the trailing-slash URL and keeps the query', async () => {
   for (const method of ['GET', 'HEAD']) {
     for (const [path, location] of [

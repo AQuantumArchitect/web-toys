@@ -1,10 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { pages, REPO_URL, HOME_URL } from '../src/pages.js';
 import { renderToyLinks, TOY_LINKS_MARKER } from '../src/toyLinks.js';
+import tailwindConfig from '../tailwind.config.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+
+test('tailwind scans every entry page', () => {
+  const entries = ['index.html', '404.html', 'layers/index.html', ...pages.map(({ slug }) => `${slug}/index.html`)];
+  for (const file of entries) {
+    const directory = dirname(file);
+    const glob = directory === '.' ? './*.html' : `./${directory}/*.html`;
+    assert.ok(tailwindConfig.content.includes(glob), `Tailwind must scan ${file}`);
+  }
+});
 
 test('landing lists both toys', () => {
   assert.deepEqual(pages.map((p) => p.slug), ['trebuchet', 'shape-then-style']);
