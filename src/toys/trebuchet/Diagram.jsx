@@ -1,54 +1,18 @@
 import React from 'react';
-import { G } from './constants.js';
 import { fmt } from './ui.js';
-
-const RAD = Math.PI / 180;
+import { diagramLayout, splitAtWater } from './diagram.js';
 
 // Side view in metres (y up, flipped on render). Counterweight on the left, rider and landing to the right.
 export default function Diagram({ r, system }) {
-  const p = r.params;
-  const { longArm, shortArm, radius, maxSwingAngle } = r.geometry;
-  const H = p.fulcrumHeight;
-  const a = p.startAngle * RAD;
-  const ok = [longArm, shortArm, radius, r.landingZone.max, maxSwingAngle].every(Number.isFinite);
-  if (!ok) return <p className="text-sm text-stone-600">No diagram: this geometry does not compute.</p>;
-
-  const ballistic = r.ballistic && p.enableRelease;
-  const rel = p.releaseAngle * RAD;
-  const relPt = [radius * Math.sin(rel), H - radius * Math.cos(rel)];
-
-  // Rider path: pendulum arc from the bottom to the apex, then (ballistic) a parabola.
-  const arcEnd = ballistic ? rel : maxSwingAngle * RAD;
-  const arc = [];
-  for (let i = 0; i <= 24; i++) {
-    const t = (arcEnd * i) / 24;
-    arc.push([radius * Math.sin(t), H - radius * Math.cos(t)]);
-  }
-  let flight = [];
-  if (ballistic) {
-    const v = r.ballistic.releaseSpeed;
-    const vx = v * Math.cos(rel);
-    const vy = v * Math.sin(rel);
-    const T = r.ballistic.flightTime;
-    for (let i = 0; i <= 24; i++) {
-      const t = (T * i) / 24;
-      flight.push([relPt[0] + vx * t, relPt[1] + vy * t - 0.5 * G * t * t]);
-    }
-  }
-  const pts = [...arc, ...flight];
-  const xMax = Math.max(r.landingZone.max, ...pts.map((q) => q[0]), longArm) + 1;
-  const xMin = -Math.max(shortArm, 2) - 1.5;
-  const yMax = Math.max(H + shortArm * Math.sin(a), H) + 1;
-  const yMin = -1.2;
+  const L = diagramLayout(r);
+  if (!L) return <p className="text-sm text-stone-600">No diagram: this geometry does not compute.</p>;
+  const { xMin, xMax, yMin, yMax, arc, flight, longEnd, shortEnd, rider, H } = L;
   const W = xMax - xMin;
   const Ht = yMax - yMin;
   const X = (x) => x - xMin;
   const Y = (y) => yMax - y;
   const path = (list) => list.map(([x, y], i) => `${i ? 'L' : 'M'}${X(x).toFixed(3)},${Y(y).toFixed(3)}`).join(' ');
 
-  const longEnd = [longArm * Math.cos(a), H - longArm * Math.sin(a)];
-  const shortEnd = [-shortArm * Math.cos(a), H + shortArm * Math.sin(a)];
-  const rider = [longEnd[0], longEnd[1] - p.slingLength];
   const leg = Math.max(1.2, H * 0.4);
   const sw = W / 220; // stroke unit so lines stay readable at any scale
   const fs = W / 38;
@@ -66,8 +30,12 @@ export default function Diagram({ r, system }) {
       <line x1={X(0)} x2={X(0)} y1={Y(0)} y2={Y(H)} stroke="#a8a29e" strokeWidth={sw * 1.5} strokeDasharray={`${sw * 4} ${sw * 4}`} />
       <text x={X(0) + 0.5} y={Y(H + 0.6)} fontSize={fs} fill="#57534e">fulcrum {fmt(H, 'length', system)}</text>
       {/* rider path */}
-      <path d={path(arc)} fill="none" stroke="#a16207" strokeWidth={sw * 2} strokeDasharray={`${sw * 5} ${sw * 4}`} />
-      {flight.length > 0 && <path d={path(flight)} fill="none" stroke="#a16207" strokeWidth={sw * 2} />}
+      {splitAtWater(arc).map((run, i) => (
+        <path key={`a${i}`} d={path(run.points)} fill="none" stroke={run.below ? '#dc2626' : '#a16207'} strokeWidth={sw * (run.below ? 3 : 2)} strokeDasharray={`${sw * 5} ${sw * 4}`} data-danger={run.below || undefined} />
+      ))}
+      {splitAtWater(flight).map((run, i) => (
+        <path key={`f${i}`} d={path(run.points)} fill="none" stroke={run.below ? '#dc2626' : '#a16207'} strokeWidth={sw * (run.below ? 3 : 2)} data-danger={run.below || undefined} />
+      ))}
       {/* arm, counterweight, sling, rider */}
       <line x1={X(shortEnd[0])} y1={Y(shortEnd[1])} x2={X(longEnd[0])} y2={Y(longEnd[1])} stroke="#44403c" strokeWidth={sw * 5} strokeLinecap="round" />
       <rect x={X(shortEnd[0]) - 0.4} y={Y(shortEnd[1]) - 0.1} width={0.8} height={0.8} fill="#57534e" />

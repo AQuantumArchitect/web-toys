@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { computeLobber } from '../src/toys/trebuchet/physics.js';
+import { fromQuery } from '../src/toys/trebuchet/ui.js';
+import { diagramLayout, splitAtWater } from '../src/toys/trebuchet/diagram.js';
+
+const cases = {
+  default: '',
+  underground: '?fulcrumHeight=1&armLength=12&slingLength=6',
+  highApex: '?enableRelease=1&counterWeight=2000&startAngle=80',
+};
+const layout = (q) => {
+  const r = computeLobber(fromQuery(q).params);
+  return { r, L: diagramLayout(r) };
+};
+
+test('bounds are finite and contain every drawn point', () => {
+  for (const [name, q] of Object.entries(cases)) {
+    const { L } = layout(q);
+    for (const k of ['xMin', 'xMax', 'yMin', 'yMax']) assert.ok(Number.isFinite(L[k]), `${name} ${k}`);
+    for (const [x, y] of [...L.arc, ...L.flight, L.longEnd, L.shortEnd, L.rider]) {
+      assert.ok(x >= L.xMin && x <= L.xMax, `${name} x ${x}`);
+      assert.ok(y >= L.yMin && y <= L.yMax, `${name} y ${y}`);
+    }
+  }
+});
+
+test('underground swing bottom is inside the view', () => {
+  const { r, L } = layout(cases.underground);
+  assert.ok(L.yMin < -10);
+  assert.ok(L.yMin <= r.params.fulcrumHeight - r.geometry.radius);
+});
+
+test('ballistic apex is inside the view', () => {
+  const { r, L } = layout(cases.highApex);
+  assert.ok(r.maxHeight > 11);
+  assert.ok(L.yMax >= r.maxHeight);
+});
+
+test('default view keeps the old floor', () => {
+  assert.equal(layout(cases.default).L.yMin, -1.2);
+});
+
+test('splitAtWater separates below-water runs', () => {
+  const runs = splitAtWater([[0, 1], [1, -1], [2, -1], [3, 1]]);
+  assert.deepEqual(runs.map((x) => x.below), [false, true, false]);
+  assert.equal(runs[0].points.at(-1)[1], 0);
+});
