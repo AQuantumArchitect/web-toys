@@ -3,6 +3,7 @@
 import { G, EFFICIENCY, ARM_MASS_PER_METRE, DEFAULT_PARAMS, SAFETY_BANDS } from './constants.js';
 
 const RAD = Math.PI / 180;
+const BAND_EDGE_TOLERANCE = 1e-9;
 const finite = (x) => (Number.isFinite(x) ? x : null);
 
 function sanitize(input = {}) {
@@ -15,11 +16,12 @@ function sanitize(input = {}) {
 }
 
 export function classify(metric, value) {
-  const band = SAFETY_BANDS[metric];
-  if (!Number.isFinite(value)) return { value: null, level: 'unknown', caution: band.caution, danger: band.danger, margin: null };
-  const level = value < band.caution ? 'safe' : value < band.danger ? 'caution' : 'danger';
+  const { caution, danger } = SAFETY_BANDS[metric];
+  if (!Number.isFinite(value)) return { value: null, level: 'unknown', caution, danger, margin: null };
+  const belowEdge = (edge) => value < edge - edge * BAND_EDGE_TOLERANCE;
+  const level = belowEdge(caution) ? 'safe' : belowEdge(danger) ? 'caution' : 'danger';
   // margin: distance below the danger limit (negative once you are over it)
-  return { value, level, caution: band.caution, danger: band.danger, margin: band.danger - value };
+  return { value, level, caution, danger, margin: danger - value };
 }
 
 export function computeLobber(params) {

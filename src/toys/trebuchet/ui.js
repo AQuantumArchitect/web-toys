@@ -99,6 +99,8 @@ function fmtMetric(metric, v, system) {
 
 export const LEVEL_TEXT = { safe: 'SAFE', caution: 'CAUTION', danger: 'DANGER', unknown: 'N/A' };
 
+const isZeroMargin = (text) => /^-?0\.0+ /.test(text);
+
 // How far the value sits from the band edges, in words (Luke's bug #1: number + band + distance).
 export function marginText(metric, band, system) {
   if (band.value === null) return 'Not computable for this geometry.';
@@ -109,8 +111,21 @@ export function marginText(metric, band, system) {
     if (caution - value < 0.0005) return `right at the caution edge (${f(caution)})`;
     return `${f(caution - value)} under the caution edge (${f(caution)})`;
   }
-  if (band.level === 'caution') return `${f(value - caution)} over the caution edge (${f(caution)}), ${f(danger - value)} under danger (${f(danger)})`;
-  return `${f(value - danger)} over the danger edge (${f(danger)})`;
+  if (band.level === 'caution') {
+    const overCaution = f(value - caution);
+    const underDanger = f(danger - value);
+    const cautionText = isZeroMargin(overCaution)
+      ? `right at the caution edge (${f(caution)})`
+      : `${overCaution} over the caution edge (${f(caution)})`;
+    const dangerText = isZeroMargin(underDanger)
+      ? `right at the danger edge (${f(danger)})`
+      : `${underDanger} under danger (${f(danger)})`;
+    return `${cautionText}, ${dangerText}`;
+  }
+  const overDanger = f(value - danger);
+  return isZeroMargin(overDanger)
+    ? `right at the danger edge (${f(danger)})`
+    : `${overDanger} over the danger edge (${f(danger)})`;
 }
 
 export function summaryLine(r, system) {
