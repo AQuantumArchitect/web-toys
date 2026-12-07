@@ -74,6 +74,14 @@ export function fmt(v, kind, system, d = 1) {
   return `${show(v * f, d)}${u ? ' ' + u : ''}`.replace(/ ([°×])$/, '$1');
 }
 
+// Which release angles this setup can reach, shown beside the release-angle field. '' if not computable.
+export function releaseHint(r) {
+  const a = r && r.geometry && r.geometry.maxSwingAngle;
+  if (typeof a !== 'number' || !Number.isFinite(a)) return '';
+  if (a >= 90 - 1e-9) return 'Every angle is reachable with this setup';
+  return `Reachable up to ${fmt(a, 'deg', 'metric')} with this setup`;
+}
+
 export function warningText({ code, values }, system) {
   switch (code) {
     case 'rider-underground':
@@ -85,7 +93,7 @@ export function warningText({ code, values }, system) {
     case 'counterweight-ground-collision':
       return 'Counterweight arm may strike the ground. Check clearance.';
     case 'release-beyond-swing':
-      return `Release angle ${values.releaseAngle}° is beyond the maximum swing of ${values.maxSwingAngle.toFixed(1)}°. Not enough energy; showing the pendulum result instead.`;
+      return `Release angle ${fmt(values.releaseAngle, 'deg', system)} is beyond the maximum swing of ${fmt(values.maxSwingAngle, 'deg', system)}. Not enough energy; showing the pendulum result instead.`;
     case 'release-underground':
       return 'Release happens below ground. This trajectory is not possible.';
   }

@@ -139,3 +139,10 @@ test('Lobber diagram markers scale with wide views', () => {
   assert.ok(wide.h / wide.vb[3] >= 0.015, `band ratio ${wide.h / wide.vb[3]}`);
   assert.equal(view('').h, 0.35);
 });
+
+test('Lobber shows the reachable release angle only in ballistic mode', () => {
+  const ballistic = renderLobber('?enableRelease=1');
+  assert.match(ballistic, /Reachable up to 32\.6° with this setup/);
+  assert.match(ballistic, /aria-describedby="f-releaseAngle-range f-releaseAngle-reach"/);
+  assert.doesNotMatch(renderLobber(''), /Reachable up to|Every angle is reachable/);
+});

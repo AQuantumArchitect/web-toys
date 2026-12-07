@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, marginText, summaryLine, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, rangeText, warningText } from '../src/toys/trebuchet/ui.js';
+import { NOTICE, fromQuery, toQuery, marginText, summaryLine, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, rangeText, releaseHint, warningText } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -196,7 +196,7 @@ test('rangeText shows the allowed range in current units, typeable at both ends'
 
 test('Field never resyncs the draft while focused and describes its range', () => {
   const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
-  assert.ok(page.includes('editing.current') && page.includes('aria-describedby={hintId}'));
+  assert.ok(page.includes('editing.current') && page.includes('hintId')&& page.includes('aria-describedby='));
 });
 
 const ballisticParams = { ...DEFAULT_PARAMS, enableRelease: true, counterWeight: 1000, releaseAngle: 30 };
@@ -244,4 +244,20 @@ test('model details panel is a closed details below the energy budget', () => {
   assert.match(page, /<details[^>]*data-testid="model-details"/);
   assert.ok(!/<details[^>]*\sopen\b/.test(page));
   assert.match(page, /release-beyond-swing warning/);
+});
+
+test('releaseHint names the reachable release angle', () => {
+  assert.ok(releaseHint(computeLobber(DEFAULT_PARAMS)).includes('32.6°'));
+  const all = releaseHint(computeLobber({ ...DEFAULT_PARAMS, counterWeight: 2000, startAngle: 80 }));
+  assert.match(all, /Every angle is reachable/);
+  assert.equal(releaseHint(null), '');
+  assert.equal(releaseHint({ geometry: { maxSwingAngle: null } }), '');
+});
+
+test('release-beyond-swing warning formats the release angle', () => {
+  const r = computeLobber({ ...DEFAULT_PARAMS, enableRelease: true, releaseAngle: 45.123456 });
+  const w = r.warnings.find((x) => x.code === 'release-beyond-swing');
+  const text = warningText(w, 'metric');
+  assert.ok(text.includes('45.1°'));
+  assert.ok(!text.includes('45.123456'));
 });
