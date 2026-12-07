@@ -35,6 +35,8 @@ Stack: Vite + React + Tailwind, multi-page build (one HTML entry per toy).
 
 For production hosting, run `npm run build` and then `npm start`. The server listens on `PORT` (default 3000), serves the pages and assets in `dist/`, and returns `dist/404.html` with HTTP 404 for unknown paths.
 
+Successful file responses carry content-based ETags. HTML revalidates on reuse, hashed assets are cached for one year, and other public files can be reused for one hour before revalidation is required.
+
 ## License
 [MIT](LICENSE).
 
