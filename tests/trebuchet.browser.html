@@ -65,6 +65,16 @@
     assert(/\bft\b/.test(summary.textContent), 'Summary should use feet');
     assert(query().get('u') === 'imp', 'Missing u=imp');
     fits('Imperial ballistic');
+    const details = doc.querySelector('[data-testid="model-details"]');
+    assert(details && !details.open, 'Model details should start closed');
+    details.open = true;
+    await paint();
+    assert(/\bft\b/.test(details.textContent) && !/NaN|undefined/.test(details.textContent), 'Model details should show feet');
+    for (const el of details.querySelectorAll('dt, dd, p')) {
+      for (const rect of el.getClientRects()) assert(rect.left >= 0 && rect.right <= doc.documentElement.clientWidth, 'Model details clips ' + el.textContent.trim());
+    }
+    fits('Imperial ballistic with Model details open');
+    details.open = false;
     validNumbers('Imperial');
 
     clickButton('Reset');

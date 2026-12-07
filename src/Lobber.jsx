@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
-import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, energyBudget, energyText, fmt, fromQuery, marginText, parseDraft, rangeText, round, summaryLine, toDisplay, toMetric, toQuery, unitFor, warningText } from './toys/trebuchet/ui.js';
+import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, energyBudget, detailRows, energyText, fmt, fromQuery, marginText, parseDraft, rangeText, round, summaryLine, toDisplay, toMetric, toQuery, unitFor, warningText } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
 import SiteFooter from './SiteFooter.jsx';
 
@@ -153,6 +153,20 @@ export default function Lobber() {
 
             <Diagram r={r} system={system} />
             <EnergyBar r={r} />
+            <details className="border border-stone-300 rounded p-2 text-sm" data-testid="model-details">
+              <summary className="cursor-pointer font-medium rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800">Model details</summary>
+              <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
+                {detailRows(r, system).map((row) => (
+                  <React.Fragment key={row.label}>
+                    <dt className="text-stone-700 break-words min-w-0">{row.label}</dt>
+                    <dd className="text-right font-medium">{row.text}</dd>
+                  </React.Fragment>
+                ))}
+              </dl>
+              {params.enableRelease && !r.ballistic && (
+                <p className="mt-2 text-stone-700">No release numbers: see the release-beyond-swing warning above.</p>
+              )}
+            </details>
             <p className="text-sm text-stone-700">
               Clear zone: {fmt(r.landingZone.min, 'length', system)} to {fmt(r.landingZone.max, 'length', system)} from the base.
             </p>
