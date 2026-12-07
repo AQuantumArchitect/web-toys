@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, marginText, summaryLine, fmt, energyBudget, TEST_IDEAS } from '../src/toys/trebuchet/ui.js';
+import { NOTICE, fromQuery, toQuery, marginText, summaryLine, fmt, energyBudget, TEST_IDEAS, warningText } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -54,6 +54,47 @@ test('summary line has landing, spread, speed and g; imperial converts', () => {
   assert.match(summaryLine(r, 'imperial'), /ft ± .* ft at .* ft\/s/);
   assert.equal(fmt(1, 'length', 'imperial'), '3.3 ft');
   assert.equal(fmt(NaN, 'length', 'metric'), 'N/A');
+});
+
+test('warningText formats rider-underground and swing-ground-collision in ft for imperial', () => {
+  const { warnings, geometry } = computeLobber({ ...DEFAULT_PARAMS, fulcrumHeight: 3 });
+  for (const [code, height] of [
+    ['rider-underground', geometry.riderStartHeight],
+    ['swing-ground-collision', geometry.swingBottomHeight],
+  ]) {
+    const warning = warnings.find((w) => w.code === code);
+    assert.ok(warning, code);
+    assert.equal(warning.values.height, height);
+    const imperial = warningText(warning, 'imperial');
+    assert.match(imperial, /ft/);
+    assert.doesNotMatch(imperial, / m\b/);
+    assert.ok(imperial.includes(fmt(height, 'length', 'imperial')));
+    assert.match(warningText(warning, 'metric'), / m\b/);
+  }
+});
+
+test('warningText covers every warning code', () => {
+  const warnings = [
+    ...computeLobber({ fulcrumHeight: 1, enableRelease: true, releaseAngle: 0 }).warnings,
+    ...computeLobber({ counterWeight: 20, enableRelease: true, releaseAngle: 90 }).warnings,
+  ];
+  assert.deepEqual(warnings.map(({ code }) => code).sort(), [
+    'counterweight-ground-collision',
+    'release-beyond-swing',
+    'release-underground',
+    'rider-underground',
+    'swing-ground-collision',
+  ]);
+  for (const warning of warnings) {
+    const text = warningText(warning, 'imperial');
+    assert.match(text, /\S/, warning.code);
+    assert.doesNotMatch(text, /undefined|NaN|N\/A/, warning.code);
+  }
+});
+
+test('Lobber.jsx renders warnings in the selected unit system', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  assert.match(page, /\{warningText\(w, system\)\}/);
 });
 
 test('marginText says "right at" when the safe margin is float noise', () => {

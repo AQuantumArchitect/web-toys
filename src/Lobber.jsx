@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
-import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, energyBudget, energyText, fmt, fromQuery, marginText, round, summaryLine, toDisplay, toMetric, toQuery, unitFor } from './toys/trebuchet/ui.js';
+import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, energyBudget, energyText, fmt, fromQuery, marginText, round, summaryLine, toDisplay, toMetric, toQuery, unitFor, warningText } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
 import SiteFooter from './SiteFooter.jsx';
 
@@ -127,7 +127,7 @@ export default function Lobber() {
               <section aria-label="Design warnings" className="border-2 border-red-700 bg-red-50 rounded p-3">
                 <h2 className="font-semibold">🔧 Design warnings</h2>
                 <ul className="list-disc pl-5 text-sm space-y-1">
-                  {r.warnings.map((w) => <li key={w.code}>{w.level === 'danger' ? 'DANGER: ' : 'CAUTION: '}{w.message}</li>)}
+                  {r.warnings.map((w) => <li key={w.code}>{w.level === 'danger' ? 'DANGER: ' : 'CAUTION: '}{warningText(w, system)}</li>)}
                 </ul>
               </section>
             )}

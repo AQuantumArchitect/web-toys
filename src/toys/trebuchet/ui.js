@@ -54,6 +54,21 @@ export function fmt(v, kind, system, d = 1) {
   return `${show(v * f, d)}${u ? ' ' + u : ''}`.replace(/ ([°×])$/, '$1');
 }
 
+export function warningText({ code, values }, system) {
+  switch (code) {
+    case 'rider-underground':
+      return `Rider starts below ground (${fmt(values.height, 'length', system)}). Raise the fulcrum or shorten the arm/sling.`;
+    case 'swing-ground-collision':
+      return `Swing path hits the ground (bottom at ${fmt(values.height, 'length', system)}). Fulcrum is too low for this arm and sling.`;
+    case 'counterweight-ground-collision':
+      return 'Counterweight arm may strike the ground. Check clearance.';
+    case 'release-beyond-swing':
+      return `Release angle ${values.releaseAngle}° is beyond the maximum swing of ${values.maxSwingAngle.toFixed(1)}°. Not enough energy; showing the pendulum result instead.`;
+    case 'release-underground':
+      return 'Release happens below ground. This trajectory is not possible.';
+  }
+}
+
 const METRIC_KIND = { peakG: 'g', maxHeight: 'length', impactSpeed: 'speed' };
 function fmtMetric(metric, v, system) {
   const kind = METRIC_KIND[metric];
