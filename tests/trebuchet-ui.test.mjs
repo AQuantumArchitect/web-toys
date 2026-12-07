@@ -96,3 +96,12 @@ test('testing ideas footnote covers the five spec ideas and stays dummy-only', (
   assert.match(page, /<details[^>]*>\s*<summary[^>]*>Testing ideas<\/summary>[\s\S]+TEST_IDEAS\.map[\s\S]+<\/details>/);
   assert.ok(page.indexOf('NOTICE.lead') < page.indexOf('Testing ideas'));
 });
+
+test('Kid Lobber announces a debounced summary, not the visible panel', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  assert.ok(!page.includes('aria-live'), 'no aria-live on the visible summary');
+  assert.match(page, /<p className="sr-only" role="status" aria-atomic="true"[^>]*>\{announcement\}<\/p>/);
+  assert.match(page, /const t = setTimeout\(\(\) => setAnnouncement\(`\$\{summary\}\. Overall \$\{overallText\}\.`\), 500\)/);
+  assert.match(page, /return \(\) => clearTimeout\(t\)/);
+  assert.match(page, /\{copied \? 'Link copied\.' : ''\}/);
+});

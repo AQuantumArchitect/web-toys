@@ -71,6 +71,13 @@ export default function Lobber() {
   const clearTimer = () => { clearTimeout(timer.current); timer.current = null; };
   useEffect(() => clearTimer, []);
   useEffect(() => { clearTimer(); setCopied(false); }, [params, system]);
+  const [announcement, setAnnouncement] = useState('');
+  const summary = summaryLine(r, system);
+  const overallText = LEVEL_TEXT[r.overall];
+  useEffect(() => {
+    const t = setTimeout(() => setAnnouncement(`${summary}. Overall ${overallText}.`), 500);
+    return () => clearTimeout(t);
+  }, [summary, overallText]);
   const share = async () => {
     clearTimer();
     setCopied(false);
@@ -100,10 +107,11 @@ export default function Lobber() {
           <p className="text-stone-700">{NOTICE.origin}</p>
         </section>
 
-        <section aria-live="polite" className={`border-2 rounded p-3 ${LEVEL_STYLE[r.overall]}`}>
-          <p className="text-lg font-semibold" data-testid="summary">{summaryLine(r, system)}</p>
+        <section className={`border-2 rounded p-3 ${LEVEL_STYLE[r.overall]}`}>
+          <p className="text-lg font-semibold" data-testid="summary">{summary}</p>
           <p className="text-sm">Overall: {LEVEL_ICON[r.overall]} {LEVEL_TEXT[r.overall]}. “Peak g” is what a rider feels at the bottom of the swing (centripetal + 1 g of gravity).</p>
         </section>
+        <p className="sr-only" role="status" aria-atomic="true" data-testid="summary-status">{announcement}</p>
 
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-4">
