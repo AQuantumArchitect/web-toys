@@ -25,7 +25,7 @@ export function classify(metric, value) {
 export function computeLobber(params) {
   const p = sanitize(params);
   const warnings = [];
-  const warn = (level, code, message) => warnings.push({ level, code, message });
+  const warn = (level, code, values) => warnings.push({ level, code, values });
 
   // --- Geometry & mass ---
   const longArm = (p.armLength * p.armRatio) / (p.armRatio + 1);
@@ -56,11 +56,12 @@ export function computeLobber(params) {
   const maxSwingAngle = Math.asin(Math.min(1, heightGain / radius)) / RAD;
 
   if (riderStartHeight <= 0)
-    warn('danger', 'rider-underground', `Rider starts below ground (${riderStartHeight.toFixed(1)} m). Raise the fulcrum or shorten the arm/sling.`);
+    warn('danger', 'rider-underground', { height: riderStartHeight });
   if (swingBottom <= 0)
-    warn('danger', 'swing-ground-collision', `Swing path hits the ground (bottom at ${swingBottom.toFixed(1)} m). Fulcrum is too low for this arm and sling.`);
-  if (p.fulcrumHeight - shortArm <= 0)
-    warn('caution', 'counterweight-ground-collision', 'Counterweight arm may strike the ground. Check clearance.');
+    warn('danger', 'swing-ground-collision', { height: swingBottom });
+  const counterweightClearance = p.fulcrumHeight - shortArm;
+  if (counterweightClearance <= 0)
+    warn('caution', 'counterweight-ground-collision', { clearance: counterweightClearance });
 
   let ballistic = null;
   let maxHeight = swingBottom + heightGain;
@@ -70,12 +71,12 @@ export function computeLobber(params) {
   let landingDistance = radius * Math.sin(maxSwingAngle * RAD);
 
   if (p.enableRelease && p.releaseAngle > maxSwingAngle) {
-    warn('danger', 'release-beyond-swing', `Release angle ${p.releaseAngle}° is beyond the maximum swing of ${maxSwingAngle.toFixed(1)}°. Not enough energy; showing the pendulum result instead.`);
+    warn('danger', 'release-beyond-swing', { releaseAngle: p.releaseAngle, maxSwingAngle });
   } else if (p.enableRelease) {
     const a = p.releaseAngle * RAD;
     const gain = radius * (1 - Math.cos(a));
     const releaseHeight = swingBottom + gain;
-    if (releaseHeight < 0) warn('danger', 'release-underground', 'Release happens below ground. This trajectory is not possible.');
+    if (releaseHeight < 0) warn('danger', 'release-underground', { height: releaseHeight });
 
     const ke = 0.5 * inertia * omegaMax ** 2 - p.projectileWeight * G * gain;
     const releaseSpeed = Math.sqrt(Math.max(0, (2 * ke) / inertia)) * radius;
