@@ -31,7 +31,7 @@
       assert(frame.contentWindow.innerWidth === 390, 'Unexpected viewport width');
       assert(doc.documentElement.scrollWidth <= 390, label + ' overflows horizontally');
       const rightEdge = doc.documentElement.clientWidth;
-      const readouts = '[aria-live="polite"] p, [aria-label="Safety readouts"] span, [aria-label="Safety readouts"] p, [data-testid="energy-budget"] + p, [data-testid="energy-budget"] p';
+      const readouts = '[data-testid="summary"], [data-testid="summary"] + p, [aria-label="Safety readouts"] span, [aria-label="Safety readouts"] p, [data-testid="energy-budget"] + p, [data-testid="energy-budget"] p';
       for (const el of doc.querySelectorAll('button, input, ' + readouts)) {
         for (const rect of el.getClientRects()) {
           assert(rect.left >= 0 && rect.right <= rightEdge, label + ' clips ' + (el.id || el.textContent.trim() || el.type));
