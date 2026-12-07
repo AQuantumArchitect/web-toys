@@ -47,6 +47,7 @@ async function readAsset(target) {
 }
 
 export async function createStaticServer() {
+  const validators = new Map();
   const notFound = await readFile(join(dist, '404.html'));
   const layers = await readFile(join(dist, 'layers/index.html'), 'utf8');
   // Match the browser's HTML line-ending normalization and preserve other whitespace.
@@ -61,7 +62,7 @@ export async function createStaticServer() {
     "frame-ancestors 'self'",
   ].join('; ');
 
-  function send(response, status, type, body, file) {
+  function send(response, status, type, body, file, ifNoneMatch) {
     const headers = {
       'Content-Type': type,
       'Content-Length': Buffer.byteLength(body),
@@ -71,6 +72,23 @@ export async function createStaticServer() {
       headers['Content-Security-Policy'] = csp;
     } else if (file?.startsWith(assets)) {
       headers['Cache-Control'] = 'public, max-age=31536000, immutable';
+    } else if (file) {
+      headers['Cache-Control'] = 'public, max-age=3600, must-revalidate';
+    }
+    if (file) {
+      let validator = validators.get(file);
+      if (!validator?.body.equals(body)) {
+        const etag = `"${createHash('sha256').update(body).digest('hex')}"`;
+        validator = { body, etag };
+        validators.set(file, validator);
+      }
+      headers.ETag = validator.etag;
+      const tags = ifNoneMatch?.match(/(?:W\/)?"[^"]*"/g);
+      if (ifNoneMatch?.trim() === '*' || tags?.some((tag) => tag.replace(/^W\//, '') === validator.etag)) {
+        delete headers['Content-Length'];
+        response.writeHead(304, headers).end();
+        return;
+      }
     }
     response.writeHead(status, headers).end(body);
   }
@@ -89,7 +107,7 @@ export async function createStaticServer() {
         response.writeHead(301, { Location: asset.location, 'Content-Length': 0 }).end();
       } else if (asset) {
         const type = contentTypes[extname(asset.file)] ?? 'application/octet-stream';
-        send(response, 200, type, asset.body, asset.file);
+        send(response, 200, type, asset.body, asset.file, request.headers['if-none-match']);
       } else {
         send(response, 404, htmlType, notFound);
       }

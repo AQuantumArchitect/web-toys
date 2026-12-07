@@ -11,7 +11,7 @@ const server = await createStaticServer();
 const readBuilt = (file) => readFile(new URL(`../dist/${file}`, import.meta.url));
 const htmlPaths = ['/', '/trebuchet/', '/shape-then-style/', '/layers/', '/no-such-toy'];
 
-async function exchange(path, method = 'GET') {
+async function exchange(path, method = 'GET', headers = {}) {
   // Use Node's HTTP parser and serializer without binding a network socket.
   const toClient = new PassThrough();
   const toServer = new PassThrough();
@@ -23,7 +23,7 @@ async function exchange(path, method = 'GET') {
     request({
       path,
       method,
-      headers: { Connection: 'close' },
+      headers: { Connection: 'close', ...headers },
       createConnection: () => client,
     }, resolve).on('error', reject).end();
   });
@@ -163,4 +163,63 @@ test('CSP allows the legacy layers redirect by hash', async () => {
   const scriptDirective = headers['content-security-policy'].split(/;\s*/)
     .find((directive) => directive.startsWith('script-src '));
   assert.ok(scriptDirective?.split(/\s+/).includes(`'sha256-${hash}'`));
+});
+
+test('serves an ETag and answers If-None-Match with 304', async () => {
+  const landing = (await readBuilt('index.html')).toString();
+  const script = landing.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
+  assert.ok(script, 'landing page references a built script');
+
+  for (const path of ['/', '/trebuchet/', script, '/og.png']) {
+    const initial = await exchange(path);
+    assert.equal(initial.status, 200, path);
+    const etag = `"${createHash('sha256').update(initial.body).digest('hex')}"`;
+    assert.equal(initial.headers.etag, etag, path);
+
+    const head = await exchange(path, 'HEAD');
+    assert.equal(head.status, 200, path);
+    assert.equal(head.headers.etag, etag, path);
+    assert.equal(head.body.length, 0, path);
+
+    for (const method of ['GET', 'HEAD']) {
+      const response = await exchange(path, method, { 'If-None-Match': etag });
+      assert.equal(response.status, 304, path);
+      assert.equal(response.body.length, 0, path);
+      assert.equal(response.headers['content-length'], undefined, path);
+      for (const header of ['etag', 'cache-control', 'content-security-policy', 'x-content-type-options', 'referrer-policy']) {
+        assert.equal(response.headers[header], initial.headers[header], `${method} ${path}: ${header}`);
+      }
+    }
+  }
+});
+
+test('a stale If-None-Match returns 200 with the full body', async () => {
+  const response = await exchange('/', 'GET', { 'If-None-Match': '"stale"' });
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body, await readBuilt('index.html'));
+});
+
+test('If-None-Match accepts weak tags, lists, and the wildcard', async () => {
+  const { headers } = await exchange('/og.png');
+  for (const value of [`"stale,tag", W/${headers.etag}`, '*']) {
+    const response = await exchange('/og.png', 'GET', { 'If-None-Match': value });
+    assert.equal(response.status, 304);
+    assert.equal(response.body.length, 0);
+  }
+});
+
+test('public images carry a revalidating Cache-Control', async () => {
+  for (const path of ['/og.png', '/screens/trebuchet.png', '/screens/shape-then-style.svg', '/favicon.svg']) {
+    const response = await exchange(path);
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers['cache-control'], 'public, max-age=3600, must-revalidate', path);
+  }
+});
+
+test('redirects and missing files ignore If-None-Match and omit ETags', async () => {
+  for (const [path, status] of [['/trebuchet', 301], ['/no-such-toy', 404]]) {
+    const response = await exchange(path, 'GET', { 'If-None-Match': '*' });
+    assert.equal(response.status, status, path);
+    assert.equal(response.headers.etag, undefined, path);
+  }
 });
