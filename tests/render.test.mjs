@@ -52,6 +52,16 @@ function renderLobber(search) {
   return renderAt(Lobber, '/trebuchet/', search);
 }
 
+test('Lobber diagram viewBox is four finite numbers', () => {
+  for (const query of ['', undergroundQuery, '?enableRelease=1&counterWeight=2000&startAngle=80']) {
+    const m = renderLobber(query).match(/<svg viewBox="([^"]+)"/);
+    assert.ok(m, query);
+    const nums = m[1].split(/\s+/).map(Number);
+    assert.equal(nums.length, 4, query);
+    assert.ok(nums.every(Number.isFinite), query);
+  }
+});
+
 test('Lobber renders every URL state without NaN or undefined', () => {
   for (const query of ['', '?u=imp', ...ballisticQueries, undergroundQuery, '?armLength=abc&counterWeight=']) {
     const markup = renderLobber(query);

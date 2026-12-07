@@ -1,0 +1,73 @@
+import { G } from './constants.js';
+
+const RAD = Math.PI / 180;
+const STEPS = 24;
+
+// Split a polyline into runs above and below the water line (y = 0), interpolating the crossings.
+export function splitAtWater(points) {
+  const runs = [];
+  let cur = null;
+  const push = (pt, below) => {
+    if (!cur || cur.below !== below) {
+      cur = { below, points: [] };
+      runs.push(cur);
+    }
+    cur.points.push(pt);
+  };
+  points.forEach((pt, i) => {
+    const below = pt[1] < 0;
+    if (i > 0) {
+      const prev = points[i - 1];
+      if ((prev[1] < 0) !== below) {
+        const f = prev[1] / (prev[1] - pt[1]);
+        const cross = [prev[0] + (pt[0] - prev[0]) * f, 0];
+        push(cross, !below);
+        push(cross, below);
+      }
+    }
+    push(pt, below);
+  });
+  return runs;
+}
+
+// Pure layout for the side view, in metres (y up). Returns null when the geometry does not compute.
+export function diagramLayout(r) {
+  const p = r.params;
+  const { longArm, shortArm, radius, maxSwingAngle } = r.geometry;
+  if (![longArm, shortArm, radius, r.landingZone.max, maxSwingAngle].every(Number.isFinite)) return null;
+  const H = p.fulcrumHeight;
+  const a = p.startAngle * RAD;
+  const ballistic = r.ballistic && p.enableRelease ? r.ballistic : null;
+  const rel = p.releaseAngle * RAD;
+  const relPt = [radius * Math.sin(rel), H - radius * Math.cos(rel)];
+
+  const arcEnd = ballistic ? rel : maxSwingAngle * RAD;
+  const arc = [];
+  for (let i = 0; i <= STEPS; i++) {
+    const t = (arcEnd * i) / STEPS;
+    arc.push([radius * Math.sin(t), H - radius * Math.cos(t)]);
+  }
+  const flight = [];
+  if (ballistic) {
+    const vx = ballistic.releaseSpeed * Math.cos(rel);
+    const vy = ballistic.releaseSpeed * Math.sin(rel);
+    for (let i = 0; i <= STEPS; i++) {
+      const t = (ballistic.flightTime * i) / STEPS;
+      flight.push([relPt[0] + vx * t, relPt[1] + vy * t - 0.5 * G * t * t]);
+    }
+  }
+
+  const longEnd = [longArm * Math.cos(a), H - longArm * Math.sin(a)];
+  const shortEnd = [-shortArm * Math.cos(a), H + shortArm * Math.sin(a)];
+  const rider = [longEnd[0], longEnd[1] - p.slingLength];
+
+  const all = [...arc, ...flight, longEnd, shortEnd, rider, [0, H]];
+  const xs = all.map((q) => q[0]);
+  const ys = all.map((q) => q[1]);
+  const xMax = Math.max(r.landingZone.max, ...xs, longArm) + 1;
+  const xMin = -Math.max(shortArm, 2) - 1.5;
+  const yMax = Math.max(H + shortArm * Math.sin(a), H, ...ys, r.maxHeight || 0) + 1;
+  const lowest = Math.min(...ys);
+  const yMin = lowest < -0.4 ? lowest - 0.8 : -1.2;
+  return { xMin, xMax, yMin, yMax, arc, flight, longEnd, shortEnd, rider, H, ballistic: !!ballistic };
+}
