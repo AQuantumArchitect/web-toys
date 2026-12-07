@@ -80,6 +80,8 @@ export function warningText({ code, values }, system) {
       return `Rider starts below ground (${fmt(values.height, 'length', system)}). Raise the fulcrum or shorten the arm/sling.`;
     case 'swing-ground-collision':
       return `Swing path hits the ground (bottom at ${fmt(values.height, 'length', system)}). Fulcrum is too low for this arm and sling.`;
+    case 'swing-past-horizontal':
+      return `The calculated rise of ${fmt(values.heightGain, 'length', system)} exceeds the swing radius of ${fmt(values.radius, 'length', system)}, so the sling could go slack past horizontal. Use less counterweight, a heavier sandbag, or a longer sling.`;
     case 'counterweight-ground-collision':
       return 'Counterweight arm may strike the ground. Check clearance.';
     case 'release-beyond-swing':

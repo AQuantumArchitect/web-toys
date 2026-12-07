@@ -62,6 +62,31 @@ test('short fulcrum triggers ground-collision warning', () => {
   assert.equal(r.overall, 'danger');
 });
 
+test('pendulum swing past horizontal warns as danger', () => {
+  const code = 'swing-past-horizontal';
+  const params = { ...DEFAULT_PARAMS, counterWeight: 2000 };
+  const r = computeLobber(params);
+  const warning = r.warnings.find((w) => w.code === code);
+  assert.ok(warning);
+  assert.equal(warning.level, 'danger');
+  assert.equal(warning.values.radius, 6.5);
+  near(warning.values.heightGain, r.energy.usable / (params.projectileWeight * G));
+  assert.ok(warning.values.heightGain > warning.values.radius);
+  assert.ok(!computeLobber(DEFAULT_PARAMS).warnings.some((w) => w.code === code));
+
+  const released = computeLobber({ ...params, enableRelease: true });
+  assert.ok(released.ballistic);
+  assert.ok(!released.warnings.some((w) => w.code === code));
+});
+
+test('swing past horizontal makes the overall rating danger even with caution bands', () => {
+  const r = computeLobber({ fulcrumHeight: 4, armLength: 2, slingLength: 0.5, counterWeight: 1000 });
+  assert.equal(r.bands.impactSpeed.level, 'caution');
+  assert.ok(Object.values(r.bands).every((band) => band.level !== 'danger'));
+  assert.deepEqual(r.warnings.map((w) => w.code), ['swing-past-horizontal']);
+  assert.equal(r.overall, 'danger');
+});
+
 test('ballistic release beyond max swing warns and yields no NaN', () => {
   const r = computeLobber({ ...DEFAULT_PARAMS, enableRelease: true, releaseAngle: 170, counterWeight: 20 });
   assert.ok(r.warnings.some((w) => w.code === 'release-beyond-swing'));
