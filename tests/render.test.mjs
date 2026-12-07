@@ -127,3 +127,15 @@ test('Lobber sliders announce values in the selected units', () => {
   }
   assert.ok(texts('?u=imp').every((v) => !/ (m|kg)$/.test(v)));
 });
+
+test('Lobber diagram markers scale with wide views', () => {
+  const view = (q) => {
+    const markup = renderLobber(q);
+    const vb = markup.match(/<svg viewBox="([^"]+)"/)[1].split(' ').map(Number);
+    const h = Number(markup.match(/height="([^"]+)" fill="#f59e0b"/)[1]);
+    return { vb, h };
+  };
+  const wide = view('?enableRelease=1&counterWeight=2000&startAngle=80&landingZoneMultiplier=2');
+  assert.ok(wide.h / wide.vb[3] >= 0.015, `band ratio ${wide.h / wide.vb[3]}`);
+  assert.equal(view('').h, 0.35);
+});
