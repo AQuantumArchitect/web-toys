@@ -5,6 +5,16 @@ import {
   advanceCard, artistFor, cardQuery, exercises, newCard, newSeed, readUrl, rerollCurrent, summaryText,
 } from './toys/layers/ui.js';
 
+// Absolute card URL; falls back to path + query where location has no href (SSR tests).
+function replayLink(query) {
+  const { href, pathname = '' } = window.location;
+  try {
+    return new URL(query, href).href;
+  } catch {
+    return `${pathname}${query}`;
+  }
+}
+
 const number = new Intl.NumberFormat('en');
 
 function PassIllustration() {
@@ -67,7 +77,7 @@ export default function App() {
   }
 
   async function copy(link) {
-    const text = link ? new URL(query, window.location.href).href : summaryText(results);
+    const text = link ? replayLink(query) : summaryText(results);
     clearTimer();
     setNotice('');
     try {
@@ -194,7 +204,7 @@ export default function App() {
           <h2>Pass {i + 1} of {passes.length}</h2><Prompt result={result} printing />
         </section>)}
         <p>{themes[theme]?.label || 'All entities'} · {exercises[exercise].label} · Seed {seed}</p>
-        <p>Replay {query}</p>
+        <p>Replay {replayLink(query)}</p>
       </section>
       <SiteFooter />
     </div>

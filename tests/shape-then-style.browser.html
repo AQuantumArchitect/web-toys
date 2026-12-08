@@ -69,6 +69,7 @@
     }
 
     assert(words.join(', ') === 'Teapot, Fern, Moth', 'Replay the illustrated card');
+    assert(doc.querySelector('.drawing-print').textContent.includes(frame.contentWindow.location.href), 'Print shows the replay link');
     main.querySelector('.play-modes button:last-child').click();
     main.querySelector('.draw-options summary').click();
     await settled();
