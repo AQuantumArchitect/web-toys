@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
-import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, energyBudget, detailRows, energyText, fmt, fromQuery, marginText, parseDraft, rangeText, round, summaryLine, toDisplay, toMetric, toQuery, unitFor, warningText } from './toys/trebuchet/ui.js';
+import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, energyBudget, detailRows, energyText, fmt, fromQuery, marginText, parseDraft, rangeText, releaseHint, round, summaryLine, toDisplay, toMetric, toQuery, unitFor, warningText } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
 import SiteFooter from './SiteFooter.jsx';
 
@@ -13,7 +13,7 @@ const LEVEL_STYLE = {
 };
 const LEVEL_ICON = { safe: '✓', caution: '!', danger: '✕', unknown: '?' };
 
-function Field({ spec, value, system, onChange }) {
+function Field({ spec, value, system, onChange, extraHint }) {
   const [unit] = unitFor(spec.kind, system);
   const shown = round(toDisplay(value, spec.kind, system), 2);
   const [draft, setDraft] = useState(String(shown));
@@ -22,6 +22,7 @@ function Field({ spec, value, system, onChange }) {
   useEffect(() => { if (!editing.current) setDraft(String(shown)); }, [shown]);
   const id = `f-${spec.key}`;
   const hintId = `${id}-range`;
+  const extraId = `${id}-reach`;
   const commit = () => {
     const { value: v } = parseDraft(draft, spec, system);
     if (v === null) return setDraft(String(shown));
@@ -34,7 +35,7 @@ function Field({ spec, value, system, onChange }) {
       <div className="flex items-center gap-2">
         <input type="range" aria-label={`${spec.label} slider`} aria-valuetext={fmt(value, spec.kind, system)} className="flex-1 min-w-0" min={spec.min} max={spec.max} step={spec.step} value={value}
           onChange={(e) => onChange(Number(e.target.value))} />
-        <input id={id} type="number" step="any" inputMode="decimal" aria-describedby={hintId} className="w-24 border border-stone-400 rounded px-2 py-1 text-right" value={draft}
+        <input id={id} type="number" step="any" inputMode="decimal" aria-describedby={extraHint ? `${hintId} ${extraId}` : hintId} className="w-24 border border-stone-400 rounded px-2 py-1 text-right" value={draft}
           onFocus={() => { editing.current = true; }}
           onChange={(e) => {
             setDraft(e.target.value);
@@ -46,6 +47,7 @@ function Field({ spec, value, system, onChange }) {
         <span className="w-8 text-sm text-stone-600">{unit}</span>
       </div>
       <p id={hintId} className="text-xs text-stone-600">{rangeText(spec, system)}</p>
+      {extraHint && <p id={extraId} className="text-xs text-stone-600">{extraHint}</p>}
     </div>
   );
 }
@@ -195,7 +197,7 @@ export default function Lobber() {
             </fieldset>
 
             {PARAM_SPECS.filter((s) => !s.ballisticOnly || params.enableRelease).map((spec) => (
-              <Field key={spec.key} spec={spec} value={params[spec.key]} system={system} onChange={(v) => set(spec.key, v)} />
+              <Field key={spec.key} spec={spec} value={params[spec.key]} system={system} onChange={(v) => set(spec.key, v)} extraHint={spec.key === 'releaseAngle' ? releaseHint(r) : ''} />
             ))}
             <p className="text-xs text-stone-600">Efficiency (70%) and arm mass (15 kg/m) are rough heuristics, not measurements.</p>
             <details className="border border-stone-300 rounded p-2 text-sm">
