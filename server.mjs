@@ -3,6 +3,8 @@ import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { gzip } from 'node:zlib';
 
 const dist = resolve(import.meta.dirname, 'dist');
 const assets = join(dist, 'assets') + sep;
@@ -14,6 +16,25 @@ const contentTypes = {
   '.svg': 'image/svg+xml',
 };
 const htmlType = contentTypes['.html'];
+const compressibleTypes = new Set([htmlType, contentTypes['.css'], contentTypes['.js'], contentTypes['.svg']]);
+const compress = promisify(gzip);
+
+function acceptsGzip(header = '') {
+  let wildcard = false;
+  for (const entry of header.split(',')) {
+    const match = /^\s*(gzip|\*)(?:\s*;\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?\s*$/i.exec(entry);
+    if (!match) continue;
+    const allowed = Number(match[2] ?? 1) > 0;
+    if (match[1] !== '*') return allowed;
+    wildcard = allowed;
+  }
+  return wildcard;
+}
+
+function representation(body) {
+  const etag = `"${createHash('sha256').update(body).digest('hex')}"`;
+  return { body, etag };
+}
 
 async function readAsset(target) {
   const queryStart = target.indexOf('?');
@@ -62,11 +83,10 @@ export async function createStaticServer() {
     "frame-ancestors 'self'",
   ].join('; ');
 
-  function send(response, status, type, body, file, ifNoneMatch) {
-    const headers = {
-      'Content-Type': type,
-      'Content-Length': Buffer.byteLength(body),
-    };
+  async function send(response, status, type, body, file, requestHeaders) {
+    const headers = { 'Content-Type': type };
+    const canCompress = compressibleTypes.has(type);
+    if (canCompress) headers.Vary = 'Accept-Encoding';
     if (type === htmlType) {
       headers['Cache-Control'] = 'no-cache';
       headers['Content-Security-Policy'] = csp;
@@ -78,18 +98,28 @@ export async function createStaticServer() {
     if (file) {
       let validator = validators.get(file);
       if (!validator?.body.equals(body)) {
-        const etag = `"${createHash('sha256').update(body).digest('hex')}"`;
-        validator = { body, etag };
+        validator = representation(body);
         validators.set(file, validator);
       }
-      headers.ETag = validator.etag;
+      let selected = validator;
+      if (canCompress && acceptsGzip(requestHeaders['accept-encoding'])) {
+        validator.gzip ??= compress(body).then(representation).catch((error) => {
+          delete validator.gzip;
+          throw error;
+        });
+        selected = await validator.gzip;
+        headers['Content-Encoding'] = 'gzip';
+      }
+      body = selected.body;
+      headers.ETag = selected.etag;
+      const ifNoneMatch = requestHeaders['if-none-match'];
       const tags = ifNoneMatch?.match(/(?:W\/)?"[^"]*"/g);
-      if (ifNoneMatch?.trim() === '*' || tags?.some((tag) => tag.replace(/^W\//, '') === validator.etag)) {
-        delete headers['Content-Length'];
+      if (ifNoneMatch?.trim() === '*' || tags?.some((tag) => tag.replace(/^W\//, '') === selected.etag)) {
         response.writeHead(304, headers).end();
         return;
       }
     }
+    headers['Content-Length'] = Buffer.byteLength(body);
     response.writeHead(status, headers).end(body);
   }
 
@@ -107,12 +137,12 @@ export async function createStaticServer() {
         response.writeHead(301, { Location: asset.location, 'Content-Length': 0 }).end();
       } else if (asset) {
         const type = contentTypes[extname(asset.file)] ?? 'application/octet-stream';
-        send(response, 200, type, asset.body, asset.file, request.headers['if-none-match']);
+        await send(response, 200, type, asset.body, asset.file, request.headers);
       } else {
-        send(response, 404, htmlType, notFound);
+        await send(response, 404, htmlType, notFound);
       }
     } catch {
-      send(response, 500, 'text/plain; charset=utf-8', 'Internal Server Error');
+      await send(response, 500, 'text/plain; charset=utf-8', 'Internal Server Error');
     }
   });
 }

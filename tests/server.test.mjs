@@ -5,6 +5,7 @@ import { request } from 'node:http';
 import { Duplex, PassThrough } from 'node:stream';
 import { buffer } from 'node:stream/consumers';
 import test from 'node:test';
+import { gunzipSync } from 'node:zlib';
 import { createStaticServer } from '../server.mjs';
 
 const server = await createStaticServer();
@@ -231,4 +232,81 @@ test('redirects and missing files ignore If-None-Match and omit ETags', async ()
     assert.equal(response.status, status, path);
     assert.equal(response.headers.etag, undefined, path);
   }
+});
+
+const gzipHeaders = { 'Accept-Encoding': 'gzip' };
+
+test('gzips HTML, JS, CSS and SVG when accepted', async () => {
+  const landing = (await readBuilt('index.html')).toString();
+  const notFound = (await readBuilt('404.html')).toString();
+  const script = landing.match(/src="\/(assets\/[^"]+\.js)"/)?.[1];
+  const stylesheet = notFound.match(/href="\/(assets\/[^"]+\.css)"/)?.[1];
+  assert.ok(script, 'landing page references a built script');
+  assert.ok(stylesheet, '404 page references a built stylesheet');
+
+  for (const file of ['index.html', script, stylesheet, 'favicon.svg']) {
+    const response = await exchange(`/${file}`, 'GET', { 'Accept-Encoding': 'br, GZip;q=0.5' });
+    assert.equal(response.status, 200, file);
+    assert.equal(response.headers['content-encoding'], 'gzip', file);
+    assert.equal(response.headers.vary, 'Accept-Encoding', file);
+    assert.equal(response.headers['content-length'], String(response.body.length), file);
+    assert.deepEqual(gunzipSync(response.body), await readBuilt(file), file);
+  }
+});
+
+test('never gzips PNG', async () => {
+  const response = await exchange('/og.png', 'GET', gzipHeaders);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers['content-encoding'], undefined);
+  assert.equal(response.headers.vary, undefined);
+  assert.deepEqual(response.body, await readBuilt('og.png'));
+});
+
+test('gzip;q=0 and no header return identity bytes with Vary', async () => {
+  const original = await readBuilt('index.html');
+  for (const encoding of [undefined, 'identity', 'gzip;q=0', '*;q=1, gzip;q=0', '']) {
+    const headers = encoding === undefined ? {} : { 'Accept-Encoding': encoding };
+    const response = await exchange('/', 'GET', headers);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers['content-encoding'], undefined);
+    assert.equal(response.headers.vary, 'Accept-Encoding');
+    assert.deepEqual(response.body, original);
+  }
+  const wildcard = await exchange('/', 'GET', { 'Accept-Encoding': 'br, *;q=0.5' });
+  assert.equal(wildcard.headers['content-encoding'], 'gzip');
+  assert.deepEqual(gunzipSync(wildcard.body), original);
+});
+
+test('gzip ETag differs and revalidates with 304', async () => {
+  const identity = await exchange('/');
+  const compressed = await exchange('/', 'GET', gzipHeaders);
+  const gzipHash = createHash('sha256').update(compressed.body).digest('hex');
+  assert.equal(compressed.headers.etag, `"${gzipHash}"`);
+  assert.notEqual(compressed.headers.etag, identity.headers.etag);
+
+  for (const [headers, selected, other] of [[gzipHeaders, compressed, identity], [{}, identity, compressed]]) {
+    const matching = await exchange('/', 'GET', { ...headers, 'If-None-Match': selected.headers.etag });
+    assert.equal(matching.status, 304);
+    assert.equal(matching.body.length, 0);
+    assert.equal(matching.headers['content-length'], undefined);
+    for (const header of ['etag', 'cache-control', 'content-security-policy', 'x-content-type-options',
+      'referrer-policy', 'vary']) {
+      assert.equal(matching.headers[header], selected.headers[header], header);
+    }
+
+    const mismatched = await exchange('/', 'GET', { ...headers, 'If-None-Match': other.headers.etag });
+    assert.equal(mismatched.status, 200);
+    assert.equal(mismatched.headers.etag, selected.headers.etag);
+    assert.deepEqual(mismatched.body, selected.body);
+  }
+});
+
+test('HEAD mirrors GET headers for gzip', async () => {
+  const get = await exchange('/', 'GET', gzipHeaders);
+  const head = await exchange('/', 'HEAD', gzipHeaders);
+  assert.equal(head.status, 200);
+  assert.equal(head.body.length, 0);
+  const { date: getDate, ...getHeaders } = get.headers;
+  const { date: headDate, ...headHeaders } = head.headers;
+  assert.deepEqual(headHeaders, getHeaders);
 });
