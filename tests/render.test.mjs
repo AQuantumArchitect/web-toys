@@ -162,3 +162,12 @@ test('Lobber shows the reachable release angle only in ballistic mode', () => {
   assert.match(ballistic, /aria-describedby="f-releaseAngle-range f-releaseAngle-reach"/);
   assert.doesNotMatch(renderLobber(''), /Reachable up to|Every angle is reachable/);
 });
+
+test('Lobber draws a drop path in pendulum mode only', () => {
+  const pendulum = renderLobber('');
+  assert.equal(pendulum.match(/data-drop/g)?.length >= 1, true);
+  assert.match(pendulum, /dropping [^"]* from the swing apex/);
+  const ballistic = renderLobber('?enableRelease=1&counterWeight=1000&releaseAngle=30');
+  assert.doesNotMatch(ballistic, /data-drop|dropping/);
+  for (const markup of [pendulum, ballistic]) assert.doesNotMatch(markup, /NaN|undefined/);
+});
