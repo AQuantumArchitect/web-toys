@@ -58,6 +58,20 @@ test('every toy has a screenshot, an OG image and meta descriptions', async () =
   }
 });
 
+test('preview images have the expected pixel sizes', async () => {
+  const { readFileSync } = await import('node:fs');
+  const size = (p) => {
+    const b = readFileSync(new URL(`../${p}`, import.meta.url));
+    assert.equal(b.subarray(1, 4).toString(), 'PNG', `${p} is a PNG`);
+    assert.equal(b.subarray(12, 16).toString(), 'IHDR', `${p} has an IHDR header`);
+    return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  };
+  for (const p of ['public/og.png', 'public/og-trebuchet.png', 'public/og-shape-then-style.png']) {
+    assert.deepEqual(size(p), [1200, 630], p);
+  }
+  assert.deepEqual(size('public/screens/trebuchet.png'), [1000, 625]);
+});
+
 test('404 page exists and is a build input', () => {
   assert.ok(existsSync(new URL('../404.html', import.meta.url)));
   assert.match(read('vite.config.js'), /resolve\(import\.meta\.dirname, '404\.html'\)/);
