@@ -86,6 +86,24 @@ test('warningText formats both swing-past-horizontal lengths in the selected uni
   }
 });
 
+test('warningText formats release-underground height and counterweight clearance in the selected units', () => {
+  const { warnings } = computeLobber({ fulcrumHeight: 1, enableRelease: true, releaseAngle: 0 });
+  for (const [code, length] of [
+    ['release-underground', ({ height }) => height],
+    ['counterweight-ground-collision', ({ clearance }) => -clearance],
+  ]) {
+    const warning = warnings.find((w) => w.code === code);
+    assert.ok(warning, code);
+    const value = length(warning.values);
+    const imperial = warningText(warning, 'imperial');
+    assert.ok(imperial.includes(fmt(value, 'length', 'imperial')), code);
+    assert.doesNotMatch(imperial, / m\b/, code);
+    const metric = warningText(warning, 'metric');
+    assert.ok(metric.includes(fmt(value, 'length', 'metric')), code);
+    assert.doesNotMatch(`${imperial}\n${metric}`, /undefined|NaN|N\/A/, code);
+  }
+});
+
 test('warningText covers every warning code', () => {
   const warnings = [
     ...computeLobber({ fulcrumHeight: 1, enableRelease: true, releaseAngle: 0 }).warnings,
