@@ -56,6 +56,14 @@ test('band edges: just under is lower band, edge is higher band', () => {
   assert.equal(classify('peakG', 6).margin, -1);
 });
 
+test('a value at a band edge within float noise takes the higher band', () => {
+  assert.equal(classify('maxHeight', 5 - 1e-12).level, 'caution');
+  assert.equal(classify('impactSpeed', 13 - 1e-12).level, 'danger');
+  assert.equal(computeLobber(DEFAULT_PARAMS).bands.maxHeight.level, 'caution');
+  assert.equal(classify('maxHeight', 4.99).level, 'safe');
+  assert.equal(classify('impactSpeed', 12.99).level, 'caution');
+});
+
 test('short fulcrum triggers ground-collision warning', () => {
   const r = computeLobber({ ...DEFAULT_PARAMS, fulcrumHeight: 3 });
   assert.ok(r.warnings.some((w) => w.code === 'swing-ground-collision' && w.level === 'danger'));

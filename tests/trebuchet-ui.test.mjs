@@ -118,6 +118,25 @@ test('marginText says "right at" when the safe margin is float noise', () => {
   assert.doesNotMatch(t, /0\.000/);
 });
 
+test('marginText says right at the edge for caution/danger values on the edge', () => {
+  const edges = { caution: 5, danger: 10 };
+  for (const system of ['metric', 'imperial']) {
+    const caution = fmt(edges.caution, 'length', system);
+    const danger = fmt(edges.danger, 'length', system);
+    for (const noise of [-1e-12, 0, 1e-12]) {
+      const cautionText = marginText('maxHeight', { ...edges, value: edges.caution + noise, level: 'caution' }, system);
+      const dangerText = marginText('maxHeight', { ...edges, value: edges.danger + noise, level: 'danger' }, system);
+      assert.equal(cautionText, `right at the caution edge (${caution}), ${caution} under danger (${danger})`);
+      assert.equal(dangerText, `right at the danger edge (${danger})`);
+      assert.doesNotMatch(`${cautionText} ${dangerText}`, /-?0\.000/);
+    }
+
+    const belowDanger = marginText('maxHeight', { ...edges, value: edges.danger - 0.0001, level: 'caution' }, system);
+    assert.match(belowDanger, /, right at the danger edge /);
+    assert.doesNotMatch(belowDanger, /-?0\.000/);
+  }
+});
+
 test('energyBudget splits counterweight PE into rider and losses by EFFICIENCY', () => {
   const r = computeLobber(DEFAULT_PARAMS);
   const b = energyBudget(r);

@@ -73,6 +73,11 @@ test('Lobber renders every URL state without NaN or undefined', () => {
   assert.match(renderLobber('?u=imp'), / ft/);
 });
 
+test('Lobber default max-height readout shows CAUTION', () => {
+  const markup = renderLobber('');
+  assert.match(markup, /Max height above water<\/span><span\b[^>]*>5\.0 m[^<]*\bCAUTION<\/span>/);
+});
+
 test('Lobber shows warnings and ballistic fields when expected', () => {
   assert.match(renderLobber(undergroundQuery), /Design warnings/);
   for (const query of ballisticQueries) {
