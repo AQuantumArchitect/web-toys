@@ -1,5 +1,5 @@
 // Kid Lobber UI helpers: units, URL state, readout text. Pure and testable; physics stays metric.
-import { DEFAULT_PARAMS, SAFETY_BANDS } from './constants.js';
+import { ARM_MASS_PER_METRE, DEFAULT_PARAMS, EFFICIENCY, SAFETY_BANDS } from './constants.js';
 
 export const NOTICE = {
   lead: 'This is a simplified physics toy with rough estimates.',
@@ -20,8 +20,8 @@ const FT = 3.28084;
 const LB = 2.20462;
 
 export const UNITS = {
-  metric: { length: ['m', 1], mass: ['kg', 1], speed: ['m/s', 1] },
-  imperial: { length: ['ft', FT], mass: ['lb', LB], speed: ['ft/s', FT] },
+  metric: { length: ['m', 1], mass: ['kg', 1], speed: ['m/s', 1], massPerLength: ['kg/m', 1] },
+  imperial: { length: ['ft', FT], mass: ['lb', LB], speed: ['ft/s', FT], massPerLength: ['lb/ft', LB / FT] },
 };
 
 // kind: unit family (or 'deg' / 'ratio' / 'x', which never convert). Ranges are metric.
@@ -72,6 +72,12 @@ export function fmt(v, kind, system, d = 1) {
   if (!Number.isFinite(v)) return 'N/A';
   const [u, f] = unitFor(kind, system);
   return `${show(v * f, d)}${u ? ' ' + u : ''}`.replace(/ ([°×])$/, '$1');
+}
+
+export function heuristicsNote(system) {
+  const efficiency = Math.round(EFFICIENCY * 100);
+  const armMass = fmt(ARM_MASS_PER_METRE, 'massPerLength', system).replace(/\.0 /, ' ');
+  return `Efficiency (${efficiency}%) and arm mass (${armMass}) are rough heuristics, not measurements.`;
 }
 
 // Which release angles this setup can reach, shown beside the release-angle field. '' if not computable.

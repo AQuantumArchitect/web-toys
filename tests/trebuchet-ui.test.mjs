@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, marginText, summaryLine, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, rangeText, releaseHint, warningText } from '../src/toys/trebuchet/ui.js';
+import { NOTICE, fromQuery, toQuery, marginText, summaryLine, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, rangeText, releaseHint, warningText, heuristicsNote } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -12,6 +12,11 @@ test('notice says the important things in plain words, and the page renders it',
   const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
   assert.ok(page.includes('{NOTICE.rules}') && page.includes('{NOTICE.origin}'));
   assert.ok(page.indexOf('Safety notice') < page.indexOf('data-testid="summary"'), 'notice comes before the summary');
+});
+
+test('heuristicsNote formats efficiency and arm mass per unit system', () => {
+  assert.equal(heuristicsNote('metric'), 'Efficiency (70%) and arm mass (15 kg/m) are rough heuristics, not measurements.');
+  assert.equal(heuristicsNote('imperial'), 'Efficiency (70%) and arm mass (10.1 lb/ft) are rough heuristics, not measurements.');
 });
 
 test('number inputs accept decimals (step any)', () => {
