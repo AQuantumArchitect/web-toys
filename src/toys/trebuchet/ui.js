@@ -91,11 +91,11 @@ export function warningText({ code, values }, system) {
     case 'swing-past-horizontal':
       return `The calculated rise of ${fmt(values.heightGain, 'length', system)} exceeds the swing radius of ${fmt(values.radius, 'length', system)}, so the sling could go slack past horizontal. Use less counterweight, a heavier sandbag, or a longer sling.`;
     case 'counterweight-ground-collision':
-      return 'Counterweight arm may strike the ground. Check clearance.';
+      return `Counterweight arm may strike the ground (reaches up to ${fmt(-values.clearance, 'length', system)} below ground level). Raise the fulcrum or shorten the short arm by increasing the arm ratio.`;
     case 'release-beyond-swing':
       return `Release angle ${fmt(values.releaseAngle, 'deg', system)} is beyond the maximum swing of ${fmt(values.maxSwingAngle, 'deg', system)}. Not enough energy; showing the pendulum result instead.`;
     case 'release-underground':
-      return 'Release happens below ground. This trajectory is not possible.';
+      return `Release happens below ground (${fmt(values.height, 'length', system)}). This trajectory is not possible.`;
   }
 }
 
