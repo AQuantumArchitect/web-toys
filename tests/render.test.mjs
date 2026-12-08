@@ -70,7 +70,11 @@ test('Lobber renders every URL state without NaN or undefined', () => {
     assert.match(markup, /data-testid="summary"/, label);
     assert.doesNotMatch(markup, /NaN|undefined|Infinity|\[object/, label);
   }
-  assert.match(renderLobber('?u=imp'), / ft/);
+  const imperial = renderLobber('?u=imp');
+  assert.match(imperial, / ft/);
+  assert.match(imperial, /10\.1 lb\/ft/);
+  assert.doesNotMatch(imperial, /kg\/m/);
+  assert.match(renderLobber(''), /15 kg\/m/);
 });
 
 test('Lobber default max-height readout shows CAUTION', () => {
