@@ -122,6 +122,13 @@ for (const [query, expected] of shapeQueries) {
   });
 }
 
+test('Shape Then Style print sheet carries the replay path and seed', () => {
+  const markup = renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=56059');
+  const sheet = markup.split('class="drawing-print"')[1];
+  assert.ok(sheet.includes('/shape-then-style/?seed=56059'));
+  assert.doesNotMatch(sheet, /undefined/);
+});
+
 test('Lobber sliders announce values in the selected units', () => {
   const texts = (query) => [...renderLobber(query).matchAll(/<input type="range"[^>]*>/g)]
     .map((m) => m[0].match(/aria-valuetext="([^"]*)"/)?.[1]);
