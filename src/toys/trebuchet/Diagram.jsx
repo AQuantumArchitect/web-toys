@@ -6,14 +6,13 @@ import { diagramLayout, splitAtWater } from './diagram.js';
 export default function Diagram({ r, system }) {
   const L = diagramLayout(r);
   if (!L) return <p className="text-sm text-stone-600">No diagram: this geometry does not compute.</p>;
-  const { xMin, xMax, yMin, yMax, arc, flight, drop, longEnd, shortEnd, rider, H } = L;
+  const { xMin, xMax, yMin, yMax, arc, flight, drop, longEnd, shortEnd, rider, frameLeft, frameRight, H } = L;
   const W = xMax - xMin;
   const Ht = yMax - yMin;
   const X = (x) => x - xMin;
   const Y = (y) => yMax - y;
   const path = (list) => list.map(([x, y], i) => `${i ? 'L' : 'M'}${X(x).toFixed(3)},${Y(y).toFixed(3)}`).join(' ');
 
-  const leg = Math.max(1.2, H * 0.4);
   const sw = W / 220; // stroke unit so lines stay readable at any scale
   const fs = W / 38;
   // Markers keep their metre size in normal views and grow with wide ones.
@@ -32,7 +31,7 @@ export default function Diagram({ r, system }) {
       <rect x={X(r.landingZone.min)} y={Y(band)} width={r.landingZone.max - r.landingZone.min} height={band} fill="#f59e0b" fillOpacity="0.55" />
       <text x={X(r.landingZone.min)} y={Y(band + 0.25)} fontSize={fs} fill="#92400e">landing zone {fmt(r.landingZone.min, 'length', system, 0)}–{fmt(r.landingZone.max, 'length', system, 0)}</text>
       {/* frame */}
-      <path d={`M${X(-leg)},${Y(0)} L${X(0)},${Y(H)} L${X(leg)},${Y(0)}`} fill="none" stroke="#78716c" strokeWidth={sw * 4} strokeLinejoin="round" />
+      <path d={`M${X(frameLeft[0])},${Y(frameLeft[1])} L${X(0)},${Y(H)} L${X(frameRight[0])},${Y(frameRight[1])}`} fill="none" stroke="#78716c" strokeWidth={sw * 4} strokeLinejoin="round" />
       <line x1={X(0)} x2={X(0)} y1={Y(0)} y2={Y(H)} stroke="#a8a29e" strokeWidth={sw * 1.5} strokeDasharray={`${sw * 4} ${sw * 4}`} />
       <text x={X(0) + 0.5} y={Y(H + 0.6)} fontSize={fs} fill="#57534e">fulcrum {fmt(H, 'length', system)}</text>
       {/* rider path */}

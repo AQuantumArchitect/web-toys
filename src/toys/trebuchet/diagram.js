@@ -67,10 +67,15 @@ export function diagramLayout(r) {
   const all = [...arc, ...flight, ...drop, longEnd, shortEnd, rider, [0, H]];
   const xs = all.map((q) => q[0]);
   const ys = all.map((q) => q[1]);
-  const xMax = Math.max(r.landingZone.max, ...xs, longArm) + 1;
-  const xMin = -Math.max(shortArm, 2) - 1.5;
+  // A-frame legs stand on the water line, spread by 0.4 x height; the margin covers the thick stroke.
+  const leg = Math.max(1.2, H * 0.4);
+  const frameLeft = [-leg, 0];
+  const frameRight = [leg, 0];
+  const frameMargin = 0.5;
+  const xMax = Math.max(Math.max(r.landingZone.max, ...xs, longArm) + 1, frameRight[0] + frameMargin);
+  const xMin = Math.min(-Math.max(shortArm, 2) - 1.5, frameLeft[0] - frameMargin);
   const yMax = Math.max(H + shortArm * Math.sin(a), H, ...ys, r.maxHeight || 0) + 1;
   const lowest = Math.min(...ys);
   const yMin = lowest < -0.4 ? lowest - 0.8 : -1.2;
-  return { xMin, xMax, yMin, yMax, arc, flight, drop, longEnd, shortEnd, rider, H, ballistic: !!ballistic };
+  return { xMin, xMax, yMin, yMax, arc, flight, drop, longEnd, shortEnd, rider, frameLeft, frameRight, H, ballistic: !!ballistic };
 }
