@@ -113,6 +113,27 @@ function fmtMetric(metric, v, system) {
 
 export const LEVEL_TEXT = { safe: 'SAFE', caution: 'CAUTION', danger: 'DANGER', unknown: 'N/A' };
 
+export function bandValueText(metric, band, system) {
+  if (!Number.isFinite(band.value)) return 'N/A';
+  const kind = METRIC_KIND[metric];
+  const [unit, factor] = kind === 'g' ? ['g', 1] : unitFor(kind, system);
+  const value = band.value * factor;
+  const nextEdge = band.level === 'safe' ? band.caution : band.level === 'caution' ? band.danger : Infinity;
+  const edge = nextEdge * factor;
+  // The margin also shows the edge rounded to one decimal.
+  const limit = Math.min(edge, round(edge));
+
+  let text = show(value);
+  for (let decimals = 2; decimals <= 3 && Number(text) >= limit; decimals++) {
+    text = value.toFixed(decimals);
+  }
+  if (Number(text) >= limit) {
+    // Use the highest three-decimal value strictly below the edge.
+    text = ((Math.ceil(limit * 1000) - 1) / 1000).toFixed(3);
+  }
+  return `${text} ${unit}`;
+}
+
 const isZeroMargin = (text) => /^-?0\.0+ /.test(text);
 
 // How far the value sits from the band edges, in words (Luke's bug #1: number + band + distance).
@@ -145,7 +166,9 @@ export function marginText(metric, band, system) {
 export function summaryLine(r, system) {
   if (r.landingDistance === null || r.impactSpeed === null || r.peakGFelt === null) return 'Lands at N/A: this geometry does not work. See the warnings below.';
   const half = r.landingZone.halfWidth;
-  return `Lands at ${fmt(r.landingDistance, 'length', system)} ± ${fmt(half, 'length', system)} at ${fmt(r.impactSpeed, 'speed', system)}, peak ${show(r.peakGFelt, 1)} g`;
+  const speed = bandValueText('impactSpeed', r.bands.impactSpeed, system);
+  const peakG = bandValueText('peakG', r.bands.peakG, system);
+  return `Lands at ${fmt(r.landingDistance, 'length', system)} ± ${fmt(half, 'length', system)} at ${speed}, peak ${peakG}`;
 }
 
 // Where the counterweight's drop energy goes: rider vs. losses (heuristic efficiency). Null if not computable.

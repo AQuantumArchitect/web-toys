@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
-import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, parseDraft, rangeText, releaseHint, round, summaryLine, toDisplay, toMetric, toQuery, unitFor, warningText } from './toys/trebuchet/ui.js';
+import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, bandValueText, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, parseDraft, rangeText, releaseHint, round, summaryLine, toDisplay, toMetric, toQuery, unitFor, warningText } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
 import SiteFooter from './SiteFooter.jsx';
 
@@ -131,7 +131,7 @@ export default function Lobber() {
             <section aria-label="Safety readouts" className="grid gap-2">
               {Object.entries(r.bands).map(([metric, band]) => {
                 const b = SAFETY_BANDS[metric];
-                const val = band.value === null ? 'N/A' : metric === 'peakG' ? `${band.value.toFixed(1)} g` : fmt(band.value, metric === 'maxHeight' ? 'length' : 'speed', system);
+                const val = bandValueText(metric, band, system);
                 return (
                   <div key={metric} className={`border-2 rounded p-2 ${LEVEL_STYLE[band.level]}`}>
                     <div className="flex justify-between items-baseline gap-2">
