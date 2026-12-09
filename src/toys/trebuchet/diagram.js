@@ -74,3 +74,12 @@ export function diagramLayout(r) {
   const yMin = lowest < -0.4 ? lowest - 0.8 : -1.2;
   return { xMin, xMax, yMin, yMax, arc, flight, drop, longEnd, shortEnd, rider, H, ballistic: !!ballistic };
 }
+
+// Place the landing-zone label (view coordinates). Start-anchored at the zone's left end when it fits;
+// otherwise end-anchored at the zone's right end, and never left of the view. Width is estimated at 0.6 em per character.
+export function landingLabelPlacement({ left, right, width, fontSize, text }) {
+  const textWidth = text.length * fontSize * 0.6;
+  if (left + textWidth <= width) return { x: left, anchor: 'start' };
+  if (right - textWidth >= 0) return { x: Math.min(right, width), anchor: 'end' };
+  return { x: 0, anchor: 'start' };
+}

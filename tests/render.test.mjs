@@ -169,6 +169,7 @@ test('Lobber shows the reachable release angle only in ballistic mode', () => {
   assert.doesNotMatch(renderLobber(''), /Reachable up to|Every angle is reachable/);
 });
 
+
 test('Lobber draws a drop path in pendulum mode only', () => {
   const pendulum = renderLobber('');
   assert.equal(pendulum.match(/data-drop/g)?.length >= 1, true);
@@ -176,4 +177,10 @@ test('Lobber draws a drop path in pendulum mode only', () => {
   const ballistic = renderLobber('?enableRelease=1&counterWeight=1000&releaseAngle=30');
   assert.doesNotMatch(ballistic, /data-drop|dropping/);
   for (const markup of [pendulum, ballistic]) assert.doesNotMatch(markup, /NaN|undefined/);
+});
+
+test('Lobber default landing-zone label stays start-anchored at the zone', () => {
+  const markup = renderLobber('');
+  assert.match(markup, /<text x="[\d.]+"[^>]*text-anchor="start"[^>]*>landing zone /);
+  assert.doesNotMatch(markup, /text-anchor="end"/);
 });

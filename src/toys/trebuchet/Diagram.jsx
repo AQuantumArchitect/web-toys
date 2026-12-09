@@ -1,6 +1,6 @@
 import React from 'react';
 import { fmt } from './ui.js';
-import { diagramLayout, splitAtWater } from './diagram.js';
+import { diagramLayout, landingLabelPlacement, splitAtWater } from './diagram.js';
 
 // Side view in metres (y up, flipped on render). Counterweight on the left, rider and landing to the right.
 export default function Diagram({ r, system }) {
@@ -23,6 +23,9 @@ export default function Diagram({ r, system }) {
   const fulcrumR = Math.max(0.18, sw);
   const band = Math.max(0.35, sw * 2);
 
+  const zoneText = `landing zone ${fmt(r.landingZone.min, 'length', system, 0)}–${fmt(r.landingZone.max, 'length', system, 0)}`;
+  const zoneLabel = landingLabelPlacement({ left: X(r.landingZone.min), right: X(r.landingZone.max), width: W, fontSize: fs, text: zoneText });
+
   return (
     <svg viewBox={`0 0 ${W} ${Ht}`} role="img" className="w-full h-auto bg-sky-50 rounded border border-stone-300"
       aria-label={`Side view: fulcrum ${fmt(H, 'length', system)} high, lands about ${fmt(r.landingDistance, 'length', system)} out${drop.length ? `, dropping ${fmt(drop[0][1], 'length', system)} from the swing apex` : ''}`}>
@@ -30,7 +33,7 @@ export default function Diagram({ r, system }) {
       <line x1={0} x2={W} y1={Y(0)} y2={Y(0)} stroke="#0369a1" strokeWidth={sw * 2} />
       <text x={0.2} y={Y(-0.5)} fontSize={fs} fill="#075985">water line</text>
       <rect x={X(r.landingZone.min)} y={Y(band)} width={r.landingZone.max - r.landingZone.min} height={band} fill="#f59e0b" fillOpacity="0.55" />
-      <text x={X(r.landingZone.min)} y={Y(band + 0.25)} fontSize={fs} fill="#92400e">landing zone {fmt(r.landingZone.min, 'length', system, 0)}–{fmt(r.landingZone.max, 'length', system, 0)}</text>
+      <text x={zoneLabel.x} y={Y(band + 0.25)} fontSize={fs} fill="#92400e" textAnchor={zoneLabel.anchor}>{zoneText}</text>
       {/* frame */}
       <path d={`M${X(-leg)},${Y(0)} L${X(0)},${Y(H)} L${X(leg)},${Y(0)}`} fill="none" stroke="#78716c" strokeWidth={sw * 4} strokeLinejoin="round" />
       <line x1={X(0)} x2={X(0)} y1={Y(0)} y2={Y(H)} stroke="#a8a29e" strokeWidth={sw * 1.5} strokeDasharray={`${sw * 4} ${sw * 4}`} />

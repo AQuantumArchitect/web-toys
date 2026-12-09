@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
-import { fromQuery } from '../src/toys/trebuchet/ui.js';
-import { diagramLayout, splitAtWater } from '../src/toys/trebuchet/diagram.js';
+import { fmt, fromQuery } from '../src/toys/trebuchet/ui.js';
+import { diagramLayout, landingLabelPlacement, splitAtWater } from '../src/toys/trebuchet/diagram.js';
 
 const cases = {
   default: '',
@@ -47,6 +47,7 @@ test('splitAtWater separates below-water runs', () => {
   assert.equal(runs[0].points.at(-1)[1], 0);
 });
 
+
 test('pendulum layout ends in a vertical drop to the water', () => {
   const { r, L } = layout(cases.default);
   assert.equal(L.drop.length, 2);
@@ -60,4 +61,24 @@ test('drop is present exactly when no ballistic flight is drawn', () => {
     const { L } = layout(q);
     assert.equal(L.drop.length > 0, L.flight.length === 0, q);
   }
+});
+
+test('landing-zone label stays inside the view', () => {
+  const example = '?enableRelease=1&counterWeight=2000&releaseAngle=10&landingZoneMultiplier=0.5';
+  const queries = { default: '', highApex: cases.highApex, example, 'example imperial': `${example}&u=imp` };
+  for (const [name, q] of Object.entries(queries)) {
+    const parsed = fromQuery(q);
+    const r = computeLobber(parsed.params);
+    const L = diagramLayout(r);
+    const W = L.xMax - L.xMin;
+    const fontSize = W / 38;
+    const text = `landing zone ${fmt(r.landingZone.min, 'length', parsed.system, 0)}–${fmt(r.landingZone.max, 'length', parsed.system, 0)}`;
+    const p = landingLabelPlacement({ left: r.landingZone.min - L.xMin, right: r.landingZone.max - L.xMin, width: W, fontSize, text });
+    const w = text.length * fontSize * 0.6;
+    const [a, b] = p.anchor === 'end' ? [p.x - w, p.x] : [p.x, p.x + w];
+    assert.ok(a >= -1e-9 && b <= W + 1e-9, `${name} label ${a}..${b} in 0..${W}`);
+  }
+  const d = layout(cases.default).r;
+  const p = landingLabelPlacement({ left: d.landingZone.min + 4, right: d.landingZone.max + 4, width: 100, fontSize: 1, text: 'x' });
+  assert.deepEqual(p, { x: d.landingZone.min + 4, anchor: 'start' });
 });
