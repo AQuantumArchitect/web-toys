@@ -7,6 +7,8 @@ import { diagramLayout, splitAtWater } from '../src/toys/trebuchet/diagram.js';
 const cases = {
   default: '',
   underground: '?fulcrumHeight=1&armLength=12&slingLength=6',
+  tallFulcrum: '?fulcrumHeight=15',
+  tallShortArm: '?fulcrumHeight=15&armLength=1',
   highApex: '?enableRelease=1&counterWeight=2000&startAngle=80',
   pastHorizontal: '?counterWeight=2000',
 };
@@ -19,7 +21,7 @@ test('bounds are finite and contain every drawn point', () => {
   for (const [name, q] of Object.entries(cases)) {
     const { L } = layout(q);
     for (const k of ['xMin', 'xMax', 'yMin', 'yMax']) assert.ok(Number.isFinite(L[k]), `${name} ${k}`);
-    for (const [x, y] of [...L.arc, ...L.flight, ...L.drop, L.longEnd, L.shortEnd, L.rider]) {
+    for (const [x, y] of [...L.arc, ...L.flight, ...L.drop, L.longEnd, L.shortEnd, L.rider, L.frameLeft, L.frameRight]) {
       assert.ok(x >= L.xMin && x <= L.xMax, `${name} x ${x}`);
       assert.ok(y >= L.yMin && y <= L.yMax, `${name} y ${y}`);
     }
