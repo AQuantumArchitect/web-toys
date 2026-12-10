@@ -57,11 +57,14 @@ export function diagramLayout(r) {
     }
   }
 
+  // The pendulum lands at the apex and falls straight down from the arc end to the water.
+  const drop = ballistic ? [] : [arc[arc.length - 1], [r.landingDistance, 0]];
+
   const longEnd = [longArm * Math.cos(a), H - longArm * Math.sin(a)];
   const shortEnd = [-shortArm * Math.cos(a), H + shortArm * Math.sin(a)];
   const rider = [longEnd[0], longEnd[1] - p.slingLength];
 
-  const all = [...arc, ...flight, longEnd, shortEnd, rider, [0, H]];
+  const all = [...arc, ...flight, ...drop, longEnd, shortEnd, rider, [0, H]];
   const xs = all.map((q) => q[0]);
   const ys = all.map((q) => q[1]);
   const xMax = Math.max(r.landingZone.max, ...xs, longArm) + 1;
@@ -69,5 +72,5 @@ export function diagramLayout(r) {
   const yMax = Math.max(H + shortArm * Math.sin(a), H, ...ys, r.maxHeight || 0) + 1;
   const lowest = Math.min(...ys);
   const yMin = lowest < -0.4 ? lowest - 0.8 : -1.2;
-  return { xMin, xMax, yMin, yMax, arc, flight, longEnd, shortEnd, rider, H, ballistic: !!ballistic };
+  return { xMin, xMax, yMin, yMax, arc, flight, drop, longEnd, shortEnd, rider, H, ballistic: !!ballistic };
 }

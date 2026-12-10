@@ -18,7 +18,7 @@ test('bounds are finite and contain every drawn point', () => {
   for (const [name, q] of Object.entries(cases)) {
     const { L } = layout(q);
     for (const k of ['xMin', 'xMax', 'yMin', 'yMax']) assert.ok(Number.isFinite(L[k]), `${name} ${k}`);
-    for (const [x, y] of [...L.arc, ...L.flight, L.longEnd, L.shortEnd, L.rider]) {
+    for (const [x, y] of [...L.arc, ...L.flight, ...L.drop, L.longEnd, L.shortEnd, L.rider]) {
       assert.ok(x >= L.xMin && x <= L.xMax, `${name} x ${x}`);
       assert.ok(y >= L.yMin && y <= L.yMax, `${name} y ${y}`);
     }
@@ -45,4 +45,19 @@ test('splitAtWater separates below-water runs', () => {
   const runs = splitAtWater([[0, 1], [1, -1], [2, -1], [3, 1]]);
   assert.deepEqual(runs.map((x) => x.below), [false, true, false]);
   assert.equal(runs[0].points.at(-1)[1], 0);
+});
+
+test('pendulum layout ends in a vertical drop to the water', () => {
+  const { r, L } = layout(cases.default);
+  assert.equal(L.drop.length, 2);
+  assert.deepEqual(L.drop[0], L.arc.at(-1));
+  assert.deepEqual(L.drop[1], [r.landingDistance, 0]);
+  assert.ok(Math.abs(L.drop[0][0] - r.landingDistance) < 1e-9);
+});
+
+test('drop is present exactly when no ballistic flight is drawn', () => {
+  for (const q of ['', '?enableRelease=1', '?enableRelease=1&counterWeight=1000&releaseAngle=30', '?enableRelease=1&releaseAngle=90&counterWeight=10']) {
+    const { L } = layout(q);
+    assert.equal(L.drop.length > 0, L.flight.length === 0, q);
+  }
 });

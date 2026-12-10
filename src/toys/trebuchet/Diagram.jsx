@@ -6,7 +6,7 @@ import { diagramLayout, splitAtWater } from './diagram.js';
 export default function Diagram({ r, system }) {
   const L = diagramLayout(r);
   if (!L) return <p className="text-sm text-stone-600">No diagram: this geometry does not compute.</p>;
-  const { xMin, xMax, yMin, yMax, arc, flight, longEnd, shortEnd, rider, H } = L;
+  const { xMin, xMax, yMin, yMax, arc, flight, drop, longEnd, shortEnd, rider, H } = L;
   const W = xMax - xMin;
   const Ht = yMax - yMin;
   const X = (x) => x - xMin;
@@ -25,7 +25,7 @@ export default function Diagram({ r, system }) {
 
   return (
     <svg viewBox={`0 0 ${W} ${Ht}`} role="img" className="w-full h-auto bg-sky-50 rounded border border-stone-300"
-      aria-label={`Side view: fulcrum ${fmt(H, 'length', system)} high, lands about ${fmt(r.landingDistance, 'length', system)} out`}>
+      aria-label={`Side view: fulcrum ${fmt(H, 'length', system)} high, lands about ${fmt(r.landingDistance, 'length', system)} out${drop.length ? `, dropping ${fmt(drop[0][1], 'length', system)} from the swing apex` : ''}`}>
       <rect x={0} y={Y(0)} width={W} height={yMin * -1} fill="#7dd3fc" />
       <line x1={0} x2={W} y1={Y(0)} y2={Y(0)} stroke="#0369a1" strokeWidth={sw * 2} />
       <text x={0.2} y={Y(-0.5)} fontSize={fs} fill="#075985">water line</text>
@@ -41,6 +41,9 @@ export default function Diagram({ r, system }) {
       ))}
       {splitAtWater(flight).map((run, i) => (
         <path key={`f${i}`} d={path(run.points)} fill="none" stroke={run.below ? '#dc2626' : '#a16207'} strokeWidth={sw * (run.below ? 3 : 2)} data-danger={run.below || undefined} />
+      ))}
+      {splitAtWater(drop).map((run, i) => (
+        <path key={`d${i}`} d={path(run.points)} fill="none" stroke={run.below ? '#dc2626' : '#a16207'} strokeWidth={sw * (run.below ? 3 : 2)} strokeDasharray={`${sw * 2} ${sw * 2}`} data-drop="" data-danger={run.below || undefined} />
       ))}
       {/* arm, counterweight, sling, rider */}
       <line x1={X(shortEnd[0])} y1={Y(shortEnd[1])} x2={X(longEnd[0])} y2={Y(longEnd[1])} stroke="#44403c" strokeWidth={sw * 5} strokeLinecap="round" />
