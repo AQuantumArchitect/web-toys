@@ -8,6 +8,7 @@ const cases = {
   default: '',
   underground: '?fulcrumHeight=1&armLength=12&slingLength=6',
   highApex: '?enableRelease=1&counterWeight=2000&startAngle=80',
+  pastHorizontal: '?counterWeight=2000',
 };
 const layout = (q) => {
   const r = computeLobber(fromQuery(q).params);
@@ -60,4 +61,19 @@ test('drop is present exactly when no ballistic flight is drawn', () => {
     const { L } = layout(q);
     assert.equal(L.drop.length > 0, L.flight.length === 0, q);
   }
+  // Exception: a swing apex under water has nothing to drop from.
+  const { L } = layout(cases.underground);
+  assert.equal(L.flight.length, 0);
+  assert.equal(L.drop.length, 0);
+});
+
+test('past-horizontal pendulum drops from the computed max height', () => {
+  const { r, L } = layout(cases.pastHorizontal);
+  assert.ok(r.maxHeight > r.params.fulcrumHeight + 1);
+  assert.ok(Math.abs(L.drop[0][1] - r.maxHeight) < 1e-6);
+  assert.ok(Math.abs(L.drop[0][0] - r.landingDistance) < 1e-6);
+});
+
+test('no drop when the swing apex is under water', () => {
+  assert.equal(layout(cases.underground).L.drop.length, 0);
 });
