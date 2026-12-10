@@ -122,6 +122,45 @@ test('serves the built 404 page with HTTP 404 for missing pages and assets', asy
   assert.equal(head.body.length, 0);
 });
 
+test('rejects path traversal and encoded traversal with 404', async () => {
+  const notFound = await readBuilt('404.html');
+  for (const path of [
+    '/../package.json',
+    '/%2e%2e/server.mjs',
+    '/trebuchet/..%2f..%2fpackage.json',
+    '/..%5cpackage.json',
+    '/index.html%00.png',
+  ]) {
+    const response = await exchange(path);
+    assert.equal(response.status, 404, path);
+    assert.deepEqual(response.body, notFound, path);
+  }
+});
+
+test('malformed and overlong paths return 404, not 500', async () => {
+  const notFound = await readBuilt('404.html');
+  for (const path of ['/%E0%A4%A', `/${'a'.repeat(300)}`]) {
+    for (const method of ['GET', 'HEAD']) {
+      const response = await exchange(path, method);
+      const label = `${method} ${path}`;
+      assert.equal(response.status, 404, label);
+      assert.equal(response.headers['cache-control'], 'no-cache', label);
+      assert.equal(response.headers['content-length'], String(notFound.length), label);
+      if (method === 'GET') {
+        assert.deepEqual(response.body, notFound, label);
+      } else {
+        assert.equal(response.body.length, 0, label);
+      }
+    }
+  }
+});
+
+test('dot segments that stay inside dist still resolve', async () => {
+  const response = await exchange('/trebuchet/../index.html');
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body, await readBuilt('index.html'));
+});
+
 test('returns HTTP 405 for methods other than GET and HEAD', async () => {
   const response = await exchange('/trebuchet', 'POST');
   assert.equal(response.status, 405);
