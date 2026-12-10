@@ -24,6 +24,17 @@ test('pendulum impact speed is sqrt(2g*maxHeight)', () => {
   near(r.impactSpeed, Math.sqrt(2 * G * r.maxHeight));
 });
 
+test('pendulum apex height matches the swing angle', () => {
+  for (const params of [DEFAULT_PARAMS, { ...DEFAULT_PARAMS, counterWeight: 250 }]) {
+    const { geometry, maxHeight } = computeLobber(params);
+    const { radius, swingBottomHeight, maxSwingAngle } = geometry;
+    assert.ok(maxSwingAngle < 90);
+    const angle = maxSwingAngle * Math.PI / 180;
+    const apexHeight = swingBottomHeight + radius * (1 - Math.cos(angle));
+    assert.ok(Math.abs(apexHeight - maxHeight) <= 1e-9, `${apexHeight} vs ${maxHeight}`);
+  }
+});
+
 test('peakG is banded on the felt G', () => {
   const r = computeLobber(DEFAULT_PARAMS);
   assert.equal(r.bands.peakG.value, r.peakGFelt);
@@ -80,6 +91,7 @@ test('pendulum swing past horizontal warns as danger', () => {
   assert.equal(warning.values.radius, 6.5);
   near(warning.values.heightGain, r.energy.usable / (params.projectileWeight * G));
   assert.ok(warning.values.heightGain > warning.values.radius);
+  assert.equal(r.geometry.maxSwingAngle, 90);
   assert.ok(!computeLobber(DEFAULT_PARAMS).warnings.some((w) => w.code === code));
 
   const released = computeLobber({ ...params, enableRelease: true });

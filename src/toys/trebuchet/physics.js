@@ -55,7 +55,8 @@ export function computeLobber(params) {
   // --- Swing ---
   const heightGain = usableEnergy / (p.projectileWeight * G);
   const swingBottom = p.fulcrumHeight - radius;
-  const maxSwingAngle = Math.asin(Math.min(1, heightGain / radius)) / RAD;
+  // Intentional departure from the 2025 reference, which used asin: pendulum rise is r * (1 - cos(angle)).
+  const maxSwingAngle = Math.acos(Math.max(0, 1 - heightGain / radius)) / RAD;
 
   if (riderStartHeight <= 0)
     warn('danger', 'rider-underground', { height: riderStartHeight });

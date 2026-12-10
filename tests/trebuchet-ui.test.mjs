@@ -289,7 +289,7 @@ test('model details panel is a closed details below the energy budget', () => {
 });
 
 test('releaseHint names the reachable release angle', () => {
-  assert.ok(releaseHint(computeLobber(DEFAULT_PARAMS)).includes('32.6°'));
+  assert.ok(releaseHint(computeLobber(DEFAULT_PARAMS)).includes('62.5°'));
   const all = releaseHint(computeLobber({ ...DEFAULT_PARAMS, counterWeight: 2000, startAngle: 80 }));
   assert.match(all, /Every angle is reachable/);
   assert.equal(releaseHint(null), '');
@@ -297,7 +297,7 @@ test('releaseHint names the reachable release angle', () => {
 });
 
 test('release-beyond-swing warning formats the release angle', () => {
-  const r = computeLobber({ ...DEFAULT_PARAMS, enableRelease: true, releaseAngle: 45.123456 });
+  const r = computeLobber({ ...DEFAULT_PARAMS, counterWeight: 250, enableRelease: true, releaseAngle: 45.123456 });
   const w = r.warnings.find((x) => x.code === 'release-beyond-swing');
   const text = warningText(w, 'metric');
   assert.ok(text.includes('45.1°'));

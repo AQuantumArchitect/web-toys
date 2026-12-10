@@ -158,7 +158,7 @@ test('Lobber diagram markers scale with wide views', () => {
 
 test('Lobber shows the reachable release angle only in ballistic mode', () => {
   const ballistic = renderLobber('?enableRelease=1');
-  assert.match(ballistic, /Reachable up to 32\.6° with this setup/);
+  assert.match(ballistic, /Reachable up to 62\.5° with this setup/);
   assert.match(ballistic, /aria-describedby="f-releaseAngle-range f-releaseAngle-reach"/);
   assert.doesNotMatch(renderLobber(''), /Reachable up to|Every angle is reachable/);
 });
