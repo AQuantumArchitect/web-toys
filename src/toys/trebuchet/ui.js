@@ -215,13 +215,14 @@ export function detailRows(r, system) {
   if (b && r.params && r.params.enableRelease) {
     const t = num(b.flightTime);
     rows.push(
+      ['Release point (from base)', fmt(num(b.releaseX), 'length', system)],
       ['Release height', fmt(num(b.releaseHeight), 'length', system)],
       ['Release speed', fmt(num(b.releaseSpeed), 'speed', system)],
       ['Horizontal release speed', fmt(num(b.vx), 'speed', system)],
       ['Vertical release speed', fmt(num(b.vy), 'speed', system)],
       ['Flight time', Number.isFinite(t) ? `${show(t, 1)} s` : 'N/A'],
       ['Apex height', fmt(num(b.apexHeight), 'length', system)],
-      ['Range', fmt(num(b.range), 'length', system)],
+      ['Flight distance (from release)', fmt(num(b.range), 'length', system)],
     );
   }
   return rows.map(([label, text]) => ({ label, text }));

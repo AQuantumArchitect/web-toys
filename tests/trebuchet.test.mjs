@@ -139,7 +139,18 @@ test('ballistic release beyond max swing warns and yields no NaN', () => {
 test('valid ballistic release returns a trajectory', () => {
   const r = computeLobber({ ...DEFAULT_PARAMS, enableRelease: true, releaseAngle: 30 });
   assert.ok(r.ballistic.range > 0 && r.ballistic.flightTime > 0);
-  near(r.landingDistance, r.ballistic.range);
+  near(r.landingDistance, r.geometry.radius * Math.sin(Math.PI / 6) + r.ballistic.range);
+});
+
+test('ballistic landing distance includes the release point offset', () => {
+  for (const releaseAngle of [0, 30]) {
+    const r = computeLobber({ ...DEFAULT_PARAMS, enableRelease: true, releaseAngle });
+    const { releaseX, range, vx, flightTime } = r.ballistic;
+    const expectedOffset = r.geometry.radius * Math.sin(releaseAngle * Math.PI / 180);
+    near(releaseX, expectedOffset);
+    near(range, vx * flightTime);
+    near(r.landingDistance, expectedOffset + range);
+  }
 });
 
 test('ballistic release reports the swing rise, release height and velocity components', () => {

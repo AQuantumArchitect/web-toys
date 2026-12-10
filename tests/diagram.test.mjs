@@ -40,6 +40,15 @@ test('ballistic apex is inside the view', () => {
   assert.ok(L.yMax >= r.maxHeight);
 });
 
+test('ballistic flight ends at landingDistance inside the shaded zone', () => {
+  const { r, L } = layout('?enableRelease=1&releaseAngle=30&landingZoneMultiplier=0.5');
+  const [endX] = L.flight.at(-1);
+  const { min, max } = r.landingZone;
+  assert.ok(Math.abs(endX - r.landingDistance) < 1e-6);
+  assert.ok(endX >= min && endX <= max);
+  assert.ok(Math.abs((min + max) / 2 - r.landingDistance) < 1e-6);
+});
+
 test('default view keeps the old floor', () => {
   assert.equal(layout(cases.default).L.yMin, -1.2);
 });
