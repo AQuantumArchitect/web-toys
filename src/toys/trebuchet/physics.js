@@ -94,7 +94,7 @@ export function computeLobber(params) {
     maxHeight = releaseHeight + vy ** 2 / (2 * G);
     impactSpeed = Math.sqrt(vx ** 2 + vyImpact ** 2);
     landingDistance = vx * flightTime;
-    ballistic = { releaseSpeed, range: landingDistance, apexHeight: maxHeight, flightTime };
+    ballistic = { releaseHeight, releaseSpeed, vx, vy, range: landingDistance, apexHeight: maxHeight, flightTime };
   }
 
   const halfWidth = Math.max(0, maxHeight) * p.landingZoneMultiplier;
@@ -109,7 +109,7 @@ export function computeLobber(params) {
 
   return {
     params: p,
-    geometry: { longArm: finite(longArm), shortArm: finite(shortArm), radius: finite(radius), armMass, riderStartHeight: finite(riderStartHeight), swingBottomHeight: finite(swingBottom), maxSwingAngle: finite(maxSwingAngle) },
+    geometry: { longArm: finite(longArm), shortArm: finite(shortArm), radius: finite(radius), armMass, riderStartHeight: finite(riderStartHeight), swingBottomHeight: finite(swingBottom), swingRise: finite(heightGain), maxSwingAngle: finite(maxSwingAngle) },
     energy: { potential: finite(potentialEnergy), usable: finite(usableEnergy), efficiency: EFFICIENCY, inertia: finite(inertia), omegaMax: finite(omegaMax), maxSpeed: finite(maxSpeed) },
     peakG: finite(centripetalG),
     peakGFelt: finite(feltG), // centripetal + 1 g of gravity at the bottom
