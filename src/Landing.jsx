@@ -18,8 +18,8 @@ export default function Landing() {
                 <img
                   src={p.shot}
                   alt={p.shotAlt ?? `Screenshot of ${p.name}`}
-                  width="1000"
-                  height="625"
+                  width={p.shotWidth}
+                  height={p.shotHeight}
                   className="mb-3 w-full h-auto rounded-lg border border-stone-200"
                 />
                 <h2 className="text-xl font-semibold">{p.name}</h2>

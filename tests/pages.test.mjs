@@ -58,18 +58,33 @@ test('every toy has a screenshot, an OG image and meta descriptions', async () =
   }
 });
 
-test('preview images have the expected pixel sizes', async () => {
-  const { readFileSync } = await import('node:fs');
-  const size = (p) => {
-    const b = readFileSync(new URL(`../${p}`, import.meta.url));
-    assert.equal(b.subarray(1, 4).toString(), 'PNG', `${p} is a PNG`);
-    assert.equal(b.subarray(12, 16).toString(), 'IHDR', `${p} has an IHDR header`);
-    return [b.readUInt32BE(16), b.readUInt32BE(20)];
-  };
+function pngSize(p) {
+  const b = readFileSync(new URL(`../${p}`, import.meta.url));
+  assert.equal(b.subarray(1, 4).toString(), 'PNG', `${p} is a PNG`);
+  assert.equal(b.subarray(12, 16).toString(), 'IHDR', `${p} has an IHDR header`);
+  return [b.readUInt32BE(16), b.readUInt32BE(20)];
+}
+
+test('preview images have the expected pixel sizes', () => {
   for (const p of ['public/og.png', 'public/og-trebuchet.png', 'public/og-shape-then-style.png']) {
-    assert.deepEqual(size(p), [1200, 630], p);
+    assert.deepEqual(pngSize(p), [1200, 630], p);
   }
-  assert.deepEqual(size('public/screens/trebuchet.png'), [1000, 625]);
+});
+
+test('toy screenshots match the sizes in pages.js', () => {
+  for (const { shot, shotWidth, shotHeight } of pages) {
+    const file = `public${shot}`;
+    if (shot.endsWith('.png')) {
+      assert.deepEqual(pngSize(file), [shotWidth, shotHeight], shot);
+    } else {
+      assert.ok(shot.endsWith('.svg'), `Unsupported screenshot format: ${shot}`);
+      const root = read(file).match(/<svg(?=\s)[^>]*>/)?.[0];
+      assert.ok(root, `${shot} has an SVG root element`);
+      const width = root.match(/\swidth=["'](\d+)["']/)?.[1];
+      const height = root.match(/\sheight=["'](\d+)["']/)?.[1];
+      assert.deepEqual([Number(width), Number(height)], [shotWidth, shotHeight], shot);
+    }
+  }
 });
 
 test('404 page exists and is a build input', () => {

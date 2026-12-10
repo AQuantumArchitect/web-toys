@@ -7,6 +7,8 @@ export const pages = [
     path: '/trebuchet/',
     name: 'Kid Lobber',
     shot: '/screens/trebuchet.png',
+    shotWidth: 1000,
+    shotHeight: 625,
     pitch: 'Hammock-trebuchet physics: a calculator for a very speculative backyard lobber.',
   },
   {
@@ -14,6 +16,8 @@ export const pages = [
     path: '/shape-then-style/',
     name: 'Shape Then Style',
     shot: '/screens/shape-then-style.svg',
+    shotWidth: 1200,
+    shotHeight: 630,
     shotAlt: 'A teapot gains fern branches and moth eyespots over three passes.',
     pitch: 'Roll three entities for one drawing. Borrow a silhouette, a structure and a handful of little details.',
   },

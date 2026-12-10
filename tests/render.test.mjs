@@ -105,6 +105,17 @@ test('Landing links every toy in pages.js', () => {
   }
 });
 
+test('Landing screenshots use the sizes in pages.js', () => {
+  const markup = renderToStaticMarkup(createElement(Landing));
+  const images = markup.match(/<img\b[^>]*>/g) ?? [];
+  for (const { shot, shotWidth, shotHeight } of pages) {
+    const image = images.find((tag) => tag.includes(` src="${shot}"`));
+    assert.ok(image, shot);
+    assert.equal(image.match(/\swidth="([^"]*)"/)?.[1], String(shotWidth), shot);
+    assert.equal(image.match(/\sheight="([^"]*)"/)?.[1], String(shotHeight), shot);
+  }
+});
+
 const passHeading = /<h2\b[^>]*class="pass-heading">Pass \d+ of \d+/;
 const shapeQueries = [
   [''],
