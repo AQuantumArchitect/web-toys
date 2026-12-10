@@ -71,7 +71,9 @@ const show = (v, d = 1) => (round(v, d) === 0 && v !== 0 ? v.toFixed(d + 2) : v.
 export function fmt(v, kind, system, d = 1) {
   if (!Number.isFinite(v)) return 'N/A';
   const [u, f] = unitFor(kind, system);
-  return `${show(v * f, d)}${u ? ' ' + u : ''}`.replace(/ ([°×])$/, '$1');
+  const value = v * f;
+  if (!Number.isFinite(value)) return 'N/A';
+  return `${show(value, d)}${u ? ' ' + u : ''}`.replace(/ ([°×])$/, '$1');
 }
 
 export function heuristicsNote(system) {
@@ -206,13 +208,17 @@ export function detailRows(r, system) {
     ['Counterweight drop', fmt(drop, 'length', system)],
     ['Rider start height', fmt(num(g.riderStartHeight), 'length', system)],
     ['Swing bottom height', fmt(num(g.swingBottomHeight), 'length', system)],
+    ['Swing rise', fmt(num(g.swingRise), 'length', system)],
     ['Max swing angle', fmt(num(g.maxSwingAngle), 'deg', system)],
   ];
   const b = r && r.ballistic;
   if (b && r.params && r.params.enableRelease) {
     const t = num(b.flightTime);
     rows.push(
+      ['Release height', fmt(num(b.releaseHeight), 'length', system)],
       ['Release speed', fmt(num(b.releaseSpeed), 'speed', system)],
+      ['Horizontal release speed', fmt(num(b.vx), 'speed', system)],
+      ['Vertical release speed', fmt(num(b.vy), 'speed', system)],
       ['Flight time', Number.isFinite(t) ? `${show(t, 1)} s` : 'N/A'],
       ['Apex height', fmt(num(b.apexHeight), 'length', system)],
       ['Range', fmt(num(b.range), 'length', system)],

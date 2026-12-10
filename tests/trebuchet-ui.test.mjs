@@ -272,10 +272,12 @@ test('detailRows lists geometry in metric and imperial', () => {
   const r = computeLobber(DEFAULT_PARAMS);
   const metric = detailRows(r, 'metric');
   const labels = metric.map((x) => x.label);
-  for (const l of ['Long arm', 'Short arm', 'Swing radius', 'Counterweight drop', 'Rider start height', 'Swing bottom height', 'Max swing angle'])
+  for (const l of ['Long arm', 'Short arm', 'Swing radius', 'Counterweight drop', 'Rider start height', 'Swing bottom height', 'Swing rise', 'Max swing angle'])
     assert.ok(labels.some((x) => x.startsWith(l)), l);
+  assert.equal(metric.find((x) => x.label === 'Swing rise').text, fmt(r.geometry.swingRise, 'length', 'metric'));
   assert.ok(metric.every((x) => !/\bft\b/.test(x.text)));
   const imperial = detailRows(r, 'imperial');
+  assert.equal(imperial.find((x) => x.label === 'Swing rise').text, fmt(r.geometry.swingRise, 'length', 'imperial'));
   assert.ok(imperial.find((x) => x.label === 'Long arm').text.endsWith(' ft'));
   assert.ok(imperial.find((x) => x.label === 'Max swing angle').text.endsWith('°'));
 });
@@ -283,14 +285,24 @@ test('detailRows lists geometry in metric and imperial', () => {
 test('detailRows adds ballistic rows only when a trajectory exists', () => {
   const ok = computeLobber(ballisticParams);
   assert.ok(ok.ballistic);
-  const labels = detailRows(ok, 'imperial').map((x) => x.label);
-  for (const l of ['Release speed', 'Flight time', 'Apex height', 'Range']) assert.ok(labels.includes(l), l);
-  assert.match(detailRows(ok, 'imperial').find((x) => x.label === 'Release speed').text, /ft\/s$/);
-  assert.match(detailRows(ok, 'metric').find((x) => x.label === 'Flight time').text, / s$/);
+  for (const system of ['metric', 'imperial']) {
+    const rows = detailRows(ok, system);
+    assert.equal(rows.length, 15);
+    const values = new Map(rows.map(({ label, text }) => [label, text]));
+    assert.equal(values.get('Swing rise'), fmt(ok.geometry.swingRise, 'length', system));
+    assert.equal(values.get('Release height'), fmt(ok.ballistic.releaseHeight, 'length', system));
+    assert.equal(values.get('Horizontal release speed'), fmt(ok.ballistic.vx, 'speed', system));
+    assert.equal(values.get('Vertical release speed'), fmt(ok.ballistic.vy, 'speed', system));
+    assert.equal(values.get('Release speed'), fmt(ok.ballistic.releaseSpeed, 'speed', system));
+    assert.match(values.get('Flight time'), / s$/);
+    assert.ok(values.has('Apex height'));
+    assert.ok(values.has('Range'));
+  }
   const unreachable = computeLobber({ ...DEFAULT_PARAMS, enableRelease: true, counterWeight: 10, releaseAngle: 90 });
   assert.equal(unreachable.ballistic, null);
-  assert.equal(detailRows(unreachable, 'metric').length, 7);
-  assert.equal(detailRows(computeLobber(DEFAULT_PARAMS), 'metric').length, 7);
+  const unreachableRows = detailRows(unreachable, 'metric');
+  assert.equal(unreachableRows.length, 8);
+  assert.deepEqual(unreachableRows.map((row) => row.label), detailRows(computeLobber(DEFAULT_PARAMS), 'metric').map((row) => row.label));
 });
 
 test('detailRows never prints NaN/undefined', () => {
@@ -303,6 +315,19 @@ test('detailRows never prints NaN/undefined', () => {
   ];
   for (const r of garbage) for (const sys of ['metric', 'imperial'])
     for (const row of detailRows(r, sys)) assert.ok(!/NaN|undefined|Infinity/.test(row.text), `${row.label}: ${row.text}`);
+
+  const invalid = computeLobber({ ...ballisticParams, armLength: Number.MAX_VALUE });
+  assert.equal(invalid.geometry.swingRise, null);
+  const { releaseHeight, vx, vy } = invalid.ballistic;
+  assert.deepEqual([releaseHeight, vx, vy], [null, null, null]);
+  for (const system of ['metric', 'imperial']) {
+    const values = new Map(detailRows(invalid, system).map(({ label, text }) => [label, text]));
+    for (const label of ['Swing rise', 'Release height', 'Horizontal release speed', 'Vertical release speed']) {
+      assert.equal(values.get(label), 'N/A', label);
+    }
+  }
+  const overflowRows = detailRows({ geometry: { swingRise: Number.MAX_VALUE } }, 'imperial');
+  assert.equal(overflowRows.find((row) => row.label === 'Swing rise').text, 'N/A');
 });
 
 test('model details panel is a closed details below the energy budget', () => {

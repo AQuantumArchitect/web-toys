@@ -15,6 +15,7 @@ test('defaults match the spec', () => {
 test('rider energy is the counterweight PE times the efficiency factor', () => {
   const r = computeLobber(DEFAULT_PARAMS);
   near(r.energy.usable, r.energy.potential * EFFICIENCY);
+  near(r.geometry.swingRise, r.energy.usable / (DEFAULT_PARAMS.projectileWeight * G));
   near(0.5 * DEFAULT_PARAMS.projectileWeight * r.impactSpeed ** 2, DEFAULT_PARAMS.projectileWeight * G * r.maxHeight);
   assert.ok(r.energy.usable <= r.energy.potential);
 });
@@ -120,6 +121,20 @@ test('valid ballistic release returns a trajectory', () => {
   const r = computeLobber({ ...DEFAULT_PARAMS, enableRelease: true, releaseAngle: 30 });
   assert.ok(r.ballistic.range > 0 && r.ballistic.flightTime > 0);
   near(r.landingDistance, r.ballistic.range);
+});
+
+test('ballistic release reports the swing rise, release height and velocity components', () => {
+  const params = { ...DEFAULT_PARAMS, enableRelease: true, releaseAngle: 30 };
+  const { ballistic, geometry, energy } = computeLobber(params);
+  assert.ok(ballistic);
+  const { releaseHeight, releaseSpeed, vx, vy } = ballistic;
+  const { swingRise, swingBottomHeight, radius } = geometry;
+  const angle = params.releaseAngle * Math.PI / 180;
+  near(swingRise, energy.usable / (params.projectileWeight * G));
+  near(releaseHeight, swingBottomHeight + radius * (1 - Math.cos(angle)));
+  near(vx, releaseSpeed * Math.cos(angle));
+  near(vy, releaseSpeed * Math.sin(angle));
+  near(vx ** 2 + vy ** 2, releaseSpeed ** 2);
 });
 
 test('landing zone scales with the multiplier', () => {
