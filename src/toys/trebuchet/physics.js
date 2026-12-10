@@ -98,6 +98,11 @@ export function computeLobber(params) {
   }
 
   const halfWidth = Math.max(0, maxHeight) * p.landingZoneMultiplier;
+  // Keep the landing geometry for the diagram when the apex does not clear the water.
+  if (maxHeight <= 0) {
+    maxHeight = null;
+    impactSpeed = null;
+  }
   const bands = {
     // Intentional departure from the reference: band the felt G (centripetal + 1 g), what a rider feels.
     peakG: classify('peakG', feltG),

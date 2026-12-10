@@ -82,6 +82,25 @@ test('short fulcrum triggers ground-collision warning', () => {
   assert.equal(r.overall, 'danger');
 });
 
+test('apex under water yields unknown height and impact bands', () => {
+  const underground = { fulcrumHeight: 1, armLength: 12, slingLength: 6 };
+  const cases = {
+    pendulum: underground,
+    ballistic: { ...underground, enableRelease: true, releaseAngle: 0 },
+    waterline: { fulcrumHeight: 6.5, startAngle: 0 },
+  };
+  for (const [name, params] of Object.entries(cases)) {
+    const r = computeLobber(params);
+    assert.equal(r.maxHeight, null, name);
+    assert.equal(r.impactSpeed, null, name);
+    assert.equal(r.bands.maxHeight.level, 'unknown', name);
+    assert.equal(r.bands.impactSpeed.level, 'unknown', name);
+    assert.equal(r.overall, 'danger', name);
+    assert.ok(Number.isFinite(r.landingDistance), name);
+    assert.deepEqual(r.landingZone, { min: r.landingDistance, max: r.landingDistance, halfWidth: 0 }, name);
+  }
+});
+
 test('pendulum swing past horizontal warns as danger', () => {
   const code = 'swing-past-horizontal';
   const params = { ...DEFAULT_PARAMS, counterWeight: 2000 };

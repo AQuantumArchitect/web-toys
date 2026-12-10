@@ -83,6 +83,20 @@ test('Lobber default max-height readout shows CAUTION', () => {
   assert.match(markup, /Max height above water<\/span><span\b[^>]*>5\.0 m[^<]*\bCAUTION<\/span>/);
 });
 
+test('Lobber shows N/A for height and impact when the apex is under water', () => {
+  const markup = renderLobber(undergroundQuery);
+  assert.match(markup, /data-testid="summary">Lands at N\/A: this geometry does not work\. See the warnings below\.<\/p>/);
+  assert.match(markup, /Overall: [^<]*DANGER/);
+  for (const label of ['Max height above water', 'Impact speed']) {
+    const readout = markup.match(new RegExp(
+      `${label}</span><span[^>]*>([^<]*)</span></div><p[^>]*>Not computable for this geometry\\.</p>`,
+    ));
+    assert.ok(readout, label);
+    assert.match(readout[1], /^N\/A\b/, label);
+    assert.doesNotMatch(readout[1], /SAFE/, label);
+  }
+});
+
 test('Lobber readout below the caution edge does not print the edge', () => {
   const markup = renderLobber('?counterWeight=496');
   assert.match(markup, /Max height above water<\/span><span\b[^>]*>4\.97 m[^<]*\bSAFE<\/span>/);
