@@ -38,10 +38,8 @@ export function diagramLayout(r) {
   const H = p.fulcrumHeight;
   const a = p.startAngle * RAD;
   const ballistic = r.ballistic && p.enableRelease ? r.ballistic : null;
-  const rel = p.releaseAngle * RAD;
-  const relPt = [radius * Math.sin(rel), H - radius * Math.cos(rel)];
 
-  const arcEnd = ballistic ? rel : maxSwingAngle * RAD;
+  const arcEnd = (ballistic ? p.releaseAngle : maxSwingAngle) * RAD;
   const arc = [];
   for (let i = 0; i <= STEPS; i++) {
     const t = (arcEnd * i) / STEPS;
@@ -49,11 +47,10 @@ export function diagramLayout(r) {
   }
   const flight = [];
   if (ballistic) {
-    const vx = ballistic.releaseSpeed * Math.cos(rel);
-    const vy = ballistic.releaseSpeed * Math.sin(rel);
+    const { releaseX, releaseHeight, vx, vy, flightTime } = ballistic;
     for (let i = 0; i <= STEPS; i++) {
-      const t = (ballistic.flightTime * i) / STEPS;
-      flight.push([relPt[0] + vx * t, relPt[1] + vy * t - 0.5 * G * t * t]);
+      const t = (flightTime * i) / STEPS;
+      flight.push([releaseX + vx * t, releaseHeight + vy * t - 0.5 * G * t * t]);
     }
   }
 

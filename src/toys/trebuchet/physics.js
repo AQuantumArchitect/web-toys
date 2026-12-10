@@ -79,6 +79,7 @@ export function computeLobber(params) {
     warn('danger', 'release-beyond-swing', { releaseAngle: p.releaseAngle, maxSwingAngle });
   } else if (p.enableRelease) {
     const a = p.releaseAngle * RAD;
+    const releaseX = radius * Math.sin(a);
     const gain = radius * (1 - Math.cos(a));
     const releaseHeight = swingBottom + gain;
     if (releaseHeight < 0) warn('danger', 'release-underground', { height: releaseHeight });
@@ -93,8 +94,9 @@ export function computeLobber(params) {
     const flightTime = (vy + vyImpact) / G;
     maxHeight = releaseHeight + vy ** 2 / (2 * G);
     impactSpeed = Math.sqrt(vx ** 2 + vyImpact ** 2);
-    landingDistance = vx * flightTime;
-    ballistic = { releaseHeight, releaseSpeed, vx, vy, range: landingDistance, apexHeight: maxHeight, flightTime };
+    const range = vx * flightTime;
+    landingDistance = releaseX + range;
+    ballistic = { releaseX, releaseHeight, releaseSpeed, vx, vy, range, apexHeight: maxHeight, flightTime };
   }
 
   const halfWidth = Math.max(0, maxHeight) * p.landingZoneMultiplier;

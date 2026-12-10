@@ -1,0 +1,21 @@
+
+> web-toys@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ tests/accessibility.test.mjs (45.363051ms)
+✔ tests/diagram.test.mjs (52.740364ms)
+✔ tests/layers-ui.test.mjs (58.140658ms)
+✔ tests/layers.test.mjs (211.480047ms)
+✔ tests/pages.test.mjs (60.755479ms)
+✔ tests/render.test.mjs (540.977462ms)
+✔ tests/server.test.mjs (151.290042ms)
+✔ tests/trebuchet-ui.test.mjs (68.65775ms)
+✔ tests/trebuchet.test.mjs (54.479839ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 562.808502

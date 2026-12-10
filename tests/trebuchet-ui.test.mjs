@@ -287,16 +287,17 @@ test('detailRows adds ballistic rows only when a trajectory exists', () => {
   assert.ok(ok.ballistic);
   for (const system of ['metric', 'imperial']) {
     const rows = detailRows(ok, system);
-    assert.equal(rows.length, 15);
+    assert.equal(rows.length, 16);
     const values = new Map(rows.map(({ label, text }) => [label, text]));
     assert.equal(values.get('Swing rise'), fmt(ok.geometry.swingRise, 'length', system));
+    assert.equal(values.get('Release point (from base)'), fmt(ok.ballistic.releaseX, 'length', system));
     assert.equal(values.get('Release height'), fmt(ok.ballistic.releaseHeight, 'length', system));
     assert.equal(values.get('Horizontal release speed'), fmt(ok.ballistic.vx, 'speed', system));
     assert.equal(values.get('Vertical release speed'), fmt(ok.ballistic.vy, 'speed', system));
     assert.equal(values.get('Release speed'), fmt(ok.ballistic.releaseSpeed, 'speed', system));
     assert.match(values.get('Flight time'), / s$/);
     assert.ok(values.has('Apex height'));
-    assert.ok(values.has('Range'));
+    assert.equal(values.get('Flight distance (from release)'), fmt(ok.ballistic.range, 'length', system));
   }
   const unreachable = computeLobber({ ...DEFAULT_PARAMS, enableRelease: true, counterWeight: 10, releaseAngle: 90 });
   assert.equal(unreachable.ballistic, null);
