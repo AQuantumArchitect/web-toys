@@ -4,7 +4,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { pages } from '../src/pages.js';
-import { PARAM_SPECS } from '../src/toys/trebuchet/ui.js';
+import { PARAM_SPECS, fmt, fromQuery } from '../src/toys/trebuchet/ui.js';
+import { computeLobber } from '../src/toys/trebuchet/physics.js';
 
 let server;
 let Lobber;
@@ -175,5 +176,10 @@ test('Lobber draws a drop path in pendulum mode only', () => {
   assert.match(pendulum, /dropping [^"]* from the swing apex/);
   const ballistic = renderLobber('?enableRelease=1&counterWeight=1000&releaseAngle=30');
   assert.doesNotMatch(ballistic, /data-drop|dropping/);
+  const underground = renderLobber('?fulcrumHeight=1&armLength=12&slingLength=6');
+  assert.doesNotMatch(underground, /dropping -|data-drop/);
+  const r = computeLobber(fromQuery('?counterWeight=2000').params);
+  const label = renderLobber('?counterWeight=2000').match(/aria-label="(Side view[^"]*)"/)[1];
+  assert.ok(label.includes(`dropping ${fmt(r.maxHeight, 'length', 'metric')} from`), label);
   for (const markup of [pendulum, ballistic]) assert.doesNotMatch(markup, /NaN|undefined/);
 });

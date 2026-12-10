@@ -57,8 +57,11 @@ export function diagramLayout(r) {
     }
   }
 
-  // The pendulum lands at the apex and falls straight down from the arc end to the water.
-  const drop = ballistic ? [] : [arc[arc.length - 1], [r.landingDistance, 0]];
+  // The pendulum falls straight down from its apex to the water. Past horizontal the rider keeps rising
+  // above the arc end, so the apex is the computed max height; with the apex under water there is no drop.
+  const end = arc[arc.length - 1];
+  const apexY = Number.isFinite(r.maxHeight) ? Math.max(end[1], r.maxHeight) : end[1];
+  const drop = ballistic || apexY <= 0 ? [] : [[end[0], apexY], [r.landingDistance, 0]];
 
   const longEnd = [longArm * Math.cos(a), H - longArm * Math.sin(a)];
   const shortEnd = [-shortArm * Math.cos(a), H + shortArm * Math.sin(a)];
