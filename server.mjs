@@ -63,7 +63,7 @@ async function readAsset(target) {
     }
     return { file, body: await readFile(file), location };
   } catch (error) {
-    if (!['ENOENT', 'ENOTDIR', 'EISDIR'].includes(error.code)) throw error;
+    if (!['ENOENT', 'ENOTDIR', 'EISDIR', 'ENAMETOOLONG'].includes(error.code)) throw error;
   }
 }
 
