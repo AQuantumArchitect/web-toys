@@ -82,6 +82,12 @@ test('Lobber default max-height readout shows CAUTION', () => {
   assert.match(markup, /Max height above water<\/span><span\b[^>]*>5\.0 m[^<]*\bCAUTION<\/span>/);
 });
 
+test('Lobber readout below the caution edge does not print the edge', () => {
+  const markup = renderLobber('?counterWeight=496');
+  assert.match(markup, /Max height above water<\/span><span\b[^>]*>4\.97 m[^<]*\bSAFE<\/span>/);
+  assert.doesNotMatch(markup, /5\.0 m[^<]*SAFE/);
+});
+
 test('Lobber shows warnings and ballistic fields when expected', () => {
   assert.match(renderLobber(undergroundQuery), /Design warnings/);
   for (const query of ballisticQueries) {

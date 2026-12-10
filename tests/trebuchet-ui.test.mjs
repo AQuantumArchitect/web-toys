@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { computeLobber } from '../src/toys/trebuchet/physics.js';
+import { classify, computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, marginText, summaryLine, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, rangeText, releaseHint, warningText, heuristicsNote } from '../src/toys/trebuchet/ui.js';
+import { NOTICE, fromQuery, toQuery, bandValueText, marginText, summaryLine, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, rangeText, releaseHint, warningText, heuristicsNote } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -53,12 +53,37 @@ test('margins say how far over/under the band edge', () => {
   assert.match(marginText('maxHeight', r.bands.maxHeight, 'imperial'), /ft/);
 });
 
+test('band value text never reads at an edge the band has not reached', () => {
+  for (const [metric, value, system, expected] of [
+    ['maxHeight', 4.972, 'metric', '4.97 m'],
+    ['maxHeight', 4.998, 'imperial', '16.398 ft'],
+    ['peakG', 2.96, 'metric', '2.96 g'],
+    ['impactSpeed', 8.96, 'metric', '8.96 m/s'],
+    ['maxHeight', 4.24, 'metric', '4.2 m'],
+    ['maxHeight', 4.9999, 'metric', '4.999 m'],
+    ['maxHeight', 9.9999, 'imperial', '32.799 ft'],
+    ['maxHeight', 5, 'metric', '5.0 m'],
+    ['peakG', null, 'metric', 'N/A'],
+  ]) {
+    assert.equal(bandValueText(metric, classify(metric, value), system), expected);
+  }
+});
+
 test('summary line has landing, spread, speed and g; imperial converts', () => {
   const r = computeLobber(DEFAULT_PARAMS);
   assert.match(summaryLine(r, 'metric'), /^Lands at [\d.]+ m ± [\d.]+ m at [\d.]+ m\/s, peak [\d.]+ g$/);
   assert.match(summaryLine(r, 'imperial'), /ft ± .* ft at .* ft\/s/);
   assert.equal(fmt(1, 'length', 'imperial'), '3.3 ft');
   assert.equal(fmt(NaN, 'length', 'metric'), 'N/A');
+});
+
+test('summary line uses the band precision for speed and peak g', () => {
+  const r = computeLobber(DEFAULT_PARAMS);
+  r.impactSpeed = 8.96;
+  r.peakGFelt = 2.96;
+  r.bands.impactSpeed = classify('impactSpeed', r.impactSpeed);
+  r.bands.peakG = classify('peakG', r.peakGFelt);
+  assert.match(summaryLine(r, 'metric'), / at 8\.96 m\/s, peak 2\.96 g$/);
 });
 
 test('warningText formats rider-underground and swing-ground-collision in ft for imperial', () => {
