@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
+import { diagramLayout } from '../src/toys/trebuchet/diagram.js';
+import { computeLobber } from '../src/toys/trebuchet/physics.js';
+import {
+  PARAM_SPECS, bandValueText, detailRows, energyBudget, energyText, marginText,
+  releaseHint, summaryLine, toDisplay, warningText,
+} from '../src/toys/trebuchet/ui.js';
+
+function forEachGridPoint(check) {
+  for (const enableRelease of [false, true]) {
+    let grid = [{ ...DEFAULT_PARAMS, enableRelease }];
+    for (const { key, min, max, ballisticOnly } of PARAM_SPECS) {
+      if (ballisticOnly && !enableRelease) continue;
+      grid = grid.flatMap((params) =>
+        [min, DEFAULT_PARAMS[key], max].map((value) => ({ ...params, [key]: value })));
+    }
+
+    for (const params of grid) {
+      try {
+        check(computeLobber(params));
+      } catch (error) {
+        error.message = `${error.message}\nGrid inputs: ${JSON.stringify(params)}`;
+        throw error;
+      }
+    }
+  }
+}
+
+function assertFiniteOrNullFields(record, name) {
+  for (const [key, value] of Object.entries(record)) {
+    if (value !== null && !Number.isFinite(value)) {
+      assert.fail(`${name}.${key} should be finite or null, got ${value}`);
+    }
+  }
+}
+
+test('grid: physics outputs are finite or null and consistent', () => {
+  forEachGridPoint((r) => {
+    const { geometry, energy, ballistic, landingZone, maxHeight, impactSpeed, peakG, peakGFelt, landingDistance } = r;
+    assertFiniteOrNullFields({ maxHeight, impactSpeed, peakG, peakGFelt, landingDistance }, 'result');
+    assertFiniteOrNullFields(geometry, 'geometry');
+    assertFiniteOrNullFields(energy, 'energy');
+    assertFiniteOrNullFields(landingZone, 'landingZone');
+    if (ballistic !== null) assertFiniteOrNullFields(ballistic, 'ballistic');
+
+    const { min, max } = landingZone;
+    const insideZone = Number.isFinite(min) && Number.isFinite(max) && Number.isFinite(landingDistance)
+      && min <= landingDistance && landingDistance <= max;
+    assert.ok(insideZone, `landingDistance ${landingDistance} should be inside [${min}, ${max}]`);
+
+    for (const [metric, { value, caution, danger, margin }] of Object.entries(r.bands)) {
+      assertFiniteOrNullFields({ value, caution, danger, margin }, `bands.${metric}`);
+    }
+    for (const { code, values } of r.warnings) assertFiniteOrNullFields(values, code);
+    const hasDanger = [...Object.values(r.bands), ...r.warnings].some(({ level }) => level === 'danger');
+    assert.equal(r.overall === 'danger', hasDanger, 'overall danger should agree with bands and warnings');
+  });
+});
+
+test('grid: diagram bounds contain every drawn point', () => {
+  forEachGridPoint((r) => {
+    const layout = diagramLayout(r);
+    assert.ok(layout, 'diagramLayout should return a layout');
+    const { xMin, xMax, yMin, yMax, arc, flight, drop, longEnd, shortEnd, rider, frameLeft, frameRight } = layout;
+    assert.ok([xMin, xMax, yMin, yMax].every(Number.isFinite), 'diagram bounds should be finite');
+
+    for (const [x, y] of [...arc, ...flight, ...drop, longEnd, shortEnd, rider, frameLeft, frameRight]) {
+      if (!(Number.isFinite(x) && Number.isFinite(y) && xMin <= x && x <= xMax && yMin <= y && y <= yMax)) {
+        assert.fail(`point (${x}, ${y}) should be inside x=[${xMin}, ${xMax}] and y=[${yMin}, ${yMax}]`);
+      }
+    }
+  });
+});
+
+const invalidText = /NaN|undefined|Infinity/;
+const bandUnits = { maxHeight: 'length', impactSpeed: 'speed' };
+
+test('grid: readout text never prints NaN/undefined and never reaches an unreached band edge', () => {
+  forEachGridPoint((r) => {
+    const budget = energyBudget(r);
+    for (const system of ['metric', 'imperial']) {
+      assert.doesNotMatch(summaryLine(r, system), invalidText, `${system} summaryLine`);
+      assert.doesNotMatch(releaseHint(r), invalidText, `${system} releaseHint`);
+      assert.doesNotMatch(energyText(budget, r.energy.efficiency), invalidText, `${system} energyText`);
+      for (const warning of r.warnings) {
+        assert.doesNotMatch(warningText(warning, system), invalidText, `${system} warningText for ${warning.code}`);
+      }
+      for (const { label, text } of detailRows(r, system)) {
+        assert.doesNotMatch(label, invalidText, `${system} detailRows label`);
+        assert.doesNotMatch(text, invalidText, `${system} detailRows for ${label}`);
+      }
+      for (const [metric, band] of Object.entries(r.bands)) {
+        const valueText = bandValueText(metric, band, system);
+        assert.doesNotMatch(valueText, invalidText, `${system} bandValueText for ${metric}`);
+        assert.doesNotMatch(marginText(metric, band, system), invalidText, `${system} marginText for ${metric}`);
+        if (band.level === 'safe' || band.level === 'caution') {
+          const nextEdge = band.level === 'safe' ? band.caution : band.danger;
+          const edge = metric === 'peakG' ? nextEdge : toDisplay(nextEdge, bandUnits[metric], system);
+          assert.ok(Number.parseFloat(valueText) < edge,
+            `${system} ${metric} (${band.level}): ${valueText} should be below ${edge}`);
+        }
+      }
+    }
+  });
+});
