@@ -76,6 +76,29 @@ export function fmt(v, kind, system, d = 1) {
   return `${show(value, d)}${u ? ' ' + u : ''}`.replace(/ ([°×])$/, '$1');
 }
 
+// A limit shown rounded down, so it is never printed above its true value.
+export function fmtFloor(v, kind, system) {
+  if (!Number.isFinite(v)) return 'N/A';
+  const [u, f] = unitFor(kind, system);
+  const value = v * f;
+  if (!Number.isFinite(value)) return 'N/A';
+  const down = Math.floor(value * 10 + 1e-9) / 10;
+  return `${down.toFixed(1)}${u ? ' ' + u : ''}`.replace(/ ([°×])$/, '$1');
+}
+
+// A value that strictly exceeds a limit, shown beside the limit (rounded down)
+// with extra decimals until the two strings differ.
+function fmtOver(v, limit, kind, system) {
+  const [u, f] = unitFor(kind, system);
+  const value = v * f;
+  const lim = Number(fmtFloor(limit, kind, system).replace(/[^\d.\-]/g, ''));
+  if (!Number.isFinite(value) || !Number.isFinite(lim)) return fmt(v, kind, system);
+  let text = show(value);
+  for (let d = 2; d <= 3 && Number(text) <= lim; d++) text = value.toFixed(d);
+  if (Number(text) <= lim) text = ((Math.floor(lim * 1000) + 1) / 1000).toFixed(3);
+  return `${text}${u ? ' ' + u : ''}`.replace(/ ([°×])$/, '$1');
+}
+
 export function heuristicsNote(system) {
   const efficiency = Math.round(EFFICIENCY * 100);
   const armMass = fmt(ARM_MASS_PER_METRE, 'massPerLength', system).replace(/\.0 /, ' ');
@@ -87,7 +110,7 @@ export function releaseHint(r) {
   const a = r && r.geometry && r.geometry.maxSwingAngle;
   if (typeof a !== 'number' || !Number.isFinite(a)) return '';
   if (a >= 90 - 1e-9) return 'Every angle is reachable with this setup';
-  return `Reachable up to ${fmt(a, 'deg', 'metric')} with this setup`;
+  return `Reachable up to ${fmtFloor(a, 'deg', 'metric')} with this setup`;
 }
 
 export function warningText({ code, values }, system) {
@@ -97,11 +120,11 @@ export function warningText({ code, values }, system) {
     case 'swing-ground-collision':
       return `Swing path hits the ground (bottom at ${fmt(values.height, 'length', system)}). Fulcrum is too low for this arm and sling.`;
     case 'swing-past-horizontal':
-      return `The calculated rise of ${fmt(values.heightGain, 'length', system)} exceeds the swing radius of ${fmt(values.radius, 'length', system)}, so the sling could go slack past horizontal. Use less counterweight, a heavier sandbag, or a longer sling.`;
+      return `The calculated rise of ${fmtOver(values.heightGain, values.radius, 'length', system)} exceeds the swing radius of ${fmtFloor(values.radius, 'length', system)}, so the sling could go slack past horizontal. Use less counterweight, a heavier sandbag, or a longer sling.`;
     case 'counterweight-ground-collision':
       return `Counterweight arm may strike the ground (reaches up to ${fmt(-values.clearance, 'length', system)} below ground level). Raise the fulcrum or shorten the short arm by increasing the arm ratio.`;
     case 'release-beyond-swing':
-      return `Release angle ${fmt(values.releaseAngle, 'deg', system)} is beyond the maximum swing of ${fmt(values.maxSwingAngle, 'deg', system)}. Not enough energy; showing the pendulum result instead.`;
+      return `Release angle ${fmtOver(values.releaseAngle, values.maxSwingAngle, 'deg', system)} is beyond the maximum swing of ${fmtFloor(values.maxSwingAngle, 'deg', system)}. Not enough energy; showing the pendulum result instead.`;
     case 'release-underground':
       return `Release happens below ground (${fmt(values.height, 'length', system)}). This trajectory is not possible.`;
   }
@@ -220,7 +243,7 @@ export function detailRows(r, system) {
     ['Rider start height', fmt(num(g.riderStartHeight), 'length', system)],
     ['Swing bottom height', fmt(num(g.swingBottomHeight), 'length', system)],
     ['Swing rise', fmt(num(g.swingRise), 'length', system)],
-    ['Max swing angle', fmt(num(g.maxSwingAngle), 'deg', system)],
+    ['Max swing angle', fmtFloor(num(g.maxSwingAngle), 'deg', system)],
     ['Peak swing speed (bottom)', fmt(num(r && r.energy && r.energy.maxSpeed), 'speed', system)],
     ['Centripetal g at bottom', Number.isFinite(num(r && r.peakG)) ? fmtMetric('peakG', r.peakG, system) : 'N/A'],
     ['Felt g at bottom (centripetal + 1 g)', feltBand ? bandValueText('peakG', feltBand, system) : 'N/A'],
