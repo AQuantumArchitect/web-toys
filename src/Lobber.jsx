@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
-import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, bandValueText, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, parseDraft, rangeText, releaseHint, round, summaryLine, toDisplay, toMetric, toQuery, unitFor, warningText } from './toys/trebuchet/ui.js';
+import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, bandValueText, clearZoneText, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, parseDraft, rangeText, releaseHint, round, summaryLine, toDisplay, toMetric, toQuery, unitFor, warningText } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
 import SiteFooter from './SiteFooter.jsx';
 
@@ -170,7 +170,7 @@ export default function Lobber() {
               )}
             </details>
             <p className="text-sm text-stone-700">
-              Clear zone: {fmt(r.landingZone.min, 'length', system)} to {fmt(r.landingZone.max, 'length', system)} from the base.
+              {clearZoneText(r, system)}
             </p>
           </div>
 

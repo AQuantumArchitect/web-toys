@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { classify, computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, bandValueText, marginText, summaryLine, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, rangeText, releaseHint, warningText, heuristicsNote } from '../src/toys/trebuchet/ui.js';
+import { NOTICE, fromQuery, toQuery, bandValueText, marginText, summaryLine, clearZoneText, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, rangeText, releaseHint, warningText, heuristicsNote } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -353,4 +353,18 @@ test('release-beyond-swing warning formats the release angle', () => {
   const text = warningText(w, 'metric');
   assert.ok(text.includes('45.1°'));
   assert.ok(!text.includes('45.123456'));
+});
+
+test('clearZoneText gives a range for default params and N/A when the apex is under water', () => {
+  const r = computeLobber(DEFAULT_PARAMS);
+  for (const system of ['metric', 'imperial']) {
+    const text = clearZoneText(r, system);
+    assert.equal(text, `Clear zone: ${fmt(r.landingZone.min, 'length', system)} to ${fmt(r.landingZone.max, 'length', system)} from the base.`);
+    assert.ok(r.landingZone.min < r.landingZone.max);
+  }
+  assert.match(clearZoneText(r, 'imperial'), / ft to .* ft from the base/);
+  const underground = { fulcrumHeight: 1, armLength: 12, slingLength: 6 };
+  for (const params of [underground, { ...underground, enableRelease: true, releaseAngle: 0 }, { fulcrumHeight: 6.5, startAngle: 0 }])
+    for (const system of ['metric', 'imperial'])
+      assert.equal(clearZoneText(computeLobber(params), system), 'Clear zone: N/A for this geometry.');
 });
