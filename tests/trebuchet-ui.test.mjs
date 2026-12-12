@@ -280,6 +280,14 @@ test('detailRows lists geometry in metric and imperial', () => {
   assert.equal(imperial.find((x) => x.label === 'Swing rise').text, fmt(r.geometry.swingRise, 'length', 'imperial'));
   assert.ok(imperial.find((x) => x.label === 'Long arm').text.endsWith(' ft'));
   assert.ok(imperial.find((x) => x.label === 'Max swing angle').text.endsWith('°'));
+  for (const [system, rows, unit] of [['metric', metric, ' kg'], ['imperial', imperial, ' lb']]) {
+    const v = new Map(rows.map((x) => [x.label, x.text]));
+    assert.equal(v.get('Peak swing speed (bottom)'), fmt(r.energy.maxSpeed, 'speed', system));
+    assert.equal(v.get('Centripetal g at bottom'), `${r.peakG.toFixed(1)} g`);
+    assert.equal(v.get('Felt g at bottom (centripetal + 1 g)'), bandValueText('peakG', r.bands.peakG, system));
+    assert.ok(v.get('Arm mass (heuristic)').endsWith(unit));
+    assert.equal(v.get('Arm mass (heuristic)'), fmt(r.geometry.armMass, 'mass', system));
+  }
 });
 
 test('detailRows adds ballistic rows only when a trajectory exists', () => {
@@ -287,7 +295,7 @@ test('detailRows adds ballistic rows only when a trajectory exists', () => {
   assert.ok(ok.ballistic);
   for (const system of ['metric', 'imperial']) {
     const rows = detailRows(ok, system);
-    assert.equal(rows.length, 16);
+    assert.equal(rows.length, 20);
     const values = new Map(rows.map(({ label, text }) => [label, text]));
     assert.equal(values.get('Swing rise'), fmt(ok.geometry.swingRise, 'length', system));
     assert.equal(values.get('Release point (from base)'), fmt(ok.ballistic.releaseX, 'length', system));
@@ -297,12 +305,13 @@ test('detailRows adds ballistic rows only when a trajectory exists', () => {
     assert.equal(values.get('Release speed'), fmt(ok.ballistic.releaseSpeed, 'speed', system));
     assert.match(values.get('Flight time'), / s$/);
     assert.ok(values.has('Apex height'));
+    assert.ok([...values.keys()].indexOf('Arm mass (heuristic)') < [...values.keys()].indexOf('Release point (from base)'));
     assert.equal(values.get('Flight distance (from release)'), fmt(ok.ballistic.range, 'length', system));
   }
   const unreachable = computeLobber({ ...DEFAULT_PARAMS, enableRelease: true, counterWeight: 10, releaseAngle: 90 });
   assert.equal(unreachable.ballistic, null);
   const unreachableRows = detailRows(unreachable, 'metric');
-  assert.equal(unreachableRows.length, 8);
+  assert.equal(unreachableRows.length, 12);
   assert.deepEqual(unreachableRows.map((row) => row.label), detailRows(computeLobber(DEFAULT_PARAMS), 'metric').map((row) => row.label));
 });
 

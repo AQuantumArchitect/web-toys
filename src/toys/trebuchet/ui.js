@@ -211,6 +211,7 @@ export function detailRows(r, system) {
   const num = (v) => (typeof v === 'number' ? v : NaN);
   const startRad = ((r && r.params && num(r.params.startAngle)) * Math.PI) / 180;
   const drop = num(g.shortArm) * Math.sin(startRad);
+  const feltBand = r && r.bands && r.bands.peakG;
   const rows = [
     ['Long arm', fmt(num(g.longArm), 'length', system)],
     ['Short arm', fmt(num(g.shortArm), 'length', system)],
@@ -220,6 +221,10 @@ export function detailRows(r, system) {
     ['Swing bottom height', fmt(num(g.swingBottomHeight), 'length', system)],
     ['Swing rise', fmt(num(g.swingRise), 'length', system)],
     ['Max swing angle', fmt(num(g.maxSwingAngle), 'deg', system)],
+    ['Peak swing speed (bottom)', fmt(num(r && r.energy && r.energy.maxSpeed), 'speed', system)],
+    ['Centripetal g at bottom', Number.isFinite(num(r && r.peakG)) ? fmtMetric('peakG', r.peakG, system) : 'N/A'],
+    ['Felt g at bottom (centripetal + 1 g)', feltBand ? bandValueText('peakG', feltBand, system) : 'N/A'],
+    ['Arm mass (heuristic)', fmt(num(g.armMass), 'mass', system)],
   ];
   const b = r && r.ballistic;
   if (b && r.params && r.params.enableRelease) {
