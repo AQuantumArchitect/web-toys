@@ -6,7 +6,7 @@ import { diagramLayout, landingLabelPlacement, splitAtWater } from './diagram.js
 export default function Diagram({ r, system }) {
   const L = diagramLayout(r);
   if (!L) return <p className="text-sm text-stone-600">No diagram: this geometry does not compute.</p>;
-  const { xMin, xMax, yMin, yMax, arc, flight, drop, longEnd, shortEnd, rider, frameLeft, frameRight, H } = L;
+  const { xMin, xMax, yMin, yMax, arc, flight, drop, counterweightArc, longEnd, shortEnd, rider, frameLeft, frameRight, H } = L;
   const W = xMax - xMin;
   const Ht = yMax - yMin;
   const X = (x) => x - xMin;
@@ -47,6 +47,10 @@ export default function Diagram({ r, system }) {
       ))}
       {splitAtWater(drop).map((run, i) => (
         <path key={`d${i}`} d={path(run.points)} fill="none" stroke={run.below ? '#dc2626' : '#a16207'} strokeWidth={sw * (run.below ? 3 : 2)} strokeDasharray={`${sw * 2} ${sw * 2}`} data-drop="" data-danger={run.below || undefined} />
+      ))}
+      {/* counterweight swing */}
+      {splitAtWater(counterweightArc).map((run, i) => (
+        <path key={`c${i}`} d={path(run.points)} fill="none" stroke={run.below ? '#dc2626' : '#78716c'} strokeWidth={sw * (run.below ? 2 : 1)} strokeDasharray={`${sw * 3} ${sw * 3}`} data-counterweight="" data-danger={run.below || undefined} />
       ))}
       {/* arm, counterweight, sling, rider */}
       <line x1={X(shortEnd[0])} y1={Y(shortEnd[1])} x2={X(longEnd[0])} y2={Y(longEnd[1])} stroke="#44403c" strokeWidth={sw * 5} strokeLinecap="round" />

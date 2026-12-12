@@ -62,9 +62,15 @@ export function diagramLayout(r) {
 
   const longEnd = [longArm * Math.cos(a), H - longArm * Math.sin(a)];
   const shortEnd = [-shortArm * Math.cos(a), H + shortArm * Math.sin(a)];
+  // The short arm swings from its start angle down to vertical, straight below the fulcrum.
+  const counterweightArc = [];
+  for (let i = 0; i <= STEPS; i++) {
+    const phi = a + ((-Math.PI / 2 - a) * i) / STEPS;
+    counterweightArc.push(i === STEPS ? [0, H - shortArm] : [-shortArm * Math.cos(phi), H + shortArm * Math.sin(phi)]);
+  }
   const rider = [longEnd[0], longEnd[1] - p.slingLength];
 
-  const all = [...arc, ...flight, ...drop, longEnd, shortEnd, rider, [0, H]];
+  const all = [...arc, ...flight, ...drop, ...counterweightArc, longEnd, shortEnd, rider, [0, H]];
   const xs = all.map((q) => q[0]);
   const ys = all.map((q) => q[1]);
   // A-frame legs stand on the water line, spread by 0.4 x height; the margin covers the thick stroke.
@@ -77,7 +83,7 @@ export function diagramLayout(r) {
   const yMax = Math.max(H + shortArm * Math.sin(a), H, ...ys, r.maxHeight || 0) + 1;
   const lowest = Math.min(...ys);
   const yMin = lowest < -0.4 ? lowest - 0.8 : -1.2;
-  return { xMin, xMax, yMin, yMax, arc, flight, drop, longEnd, shortEnd, rider, frameLeft, frameRight, H, ballistic: !!ballistic };
+  return { xMin, xMax, yMin, yMax, arc, flight, drop, counterweightArc, longEnd, shortEnd, rider, frameLeft, frameRight, H, ballistic: !!ballistic };
 }
 
 // Place the landing-zone label (view coordinates). Start-anchored at the zone's left end when it fits;

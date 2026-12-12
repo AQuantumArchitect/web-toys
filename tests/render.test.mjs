@@ -226,3 +226,9 @@ test('Lobber default landing-zone label stays start-anchored at the zone', () =>
   assert.match(markup, /<text x="[\d.]+"[^>]*text-anchor="start"[^>]*>landing zone /);
   assert.doesNotMatch(markup, /text-anchor="end"/);
 });
+
+test('Lobber marks the counterweight below water only when it collides', () => {
+  const danger = (q) => [...renderLobber(q).matchAll(/<path[^>]*data-counterweight[^>]*>/g)].filter((m) => m[0].includes('data-danger'));
+  assert.equal(danger('').length, 0);
+  assert.ok(danger('?fulcrumHeight=3&armLength=12&armRatio=1.5').length > 0);
+});

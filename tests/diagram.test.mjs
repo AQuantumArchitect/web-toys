@@ -21,9 +21,22 @@ test('bounds are finite and contain every drawn point', () => {
   for (const [name, q] of Object.entries(cases)) {
     const { L } = layout(q);
     for (const k of ['xMin', 'xMax', 'yMin', 'yMax']) assert.ok(Number.isFinite(L[k]), `${name} ${k}`);
-    for (const [x, y] of [...L.arc, ...L.flight, ...L.drop, L.longEnd, L.shortEnd, L.rider, L.frameLeft, L.frameRight]) {
+    for (const [x, y] of [...L.arc, ...L.flight, ...L.drop, ...L.counterweightArc, L.longEnd, L.shortEnd, L.rider, L.frameLeft, L.frameRight]) {
       assert.ok(x >= L.xMin && x <= L.xMax, `${name} x ${x}`);
       assert.ok(y >= L.yMin && y <= L.yMax, `${name} y ${y}`);
+    }
+  }
+});
+
+test('counterweight arc ends straight below the fulcrum at fulcrumHeight - shortArm', () => {
+  for (const q of Object.values(cases)) {
+    const { r, L } = layout(q);
+    assert.deepEqual(L.counterweightArc[0], L.shortEnd);
+    const [x, y] = L.counterweightArc.at(-1);
+    assert.equal(x, 0);
+    assert.ok(Math.abs(y - (r.params.fulcrumHeight - r.geometry.shortArm)) < 1e-9);
+    for (const [px, py] of L.counterweightArc) {
+      assert.ok(Math.abs(Math.hypot(px, py - r.params.fulcrumHeight) - r.geometry.shortArm) < 1e-9);
     }
   }
 });
