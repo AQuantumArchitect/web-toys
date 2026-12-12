@@ -165,8 +165,18 @@ export function marginText(metric, band, system) {
     : `${overDanger} over the danger edge (${f(danger)})`;
 }
 
+// False when the summary reads N/A, so the clear zone and diagram must not claim a landing either.
+export function landingKnown(r) {
+  return r.landingDistance !== null && r.impactSpeed !== null && r.peakGFelt !== null;
+}
+
+export function clearZoneText(r, system) {
+  if (!landingKnown(r)) return 'Clear zone: N/A for this geometry.';
+  return `Clear zone: ${fmt(r.landingZone.min, 'length', system)} to ${fmt(r.landingZone.max, 'length', system)} from the base.`;
+}
+
 export function summaryLine(r, system) {
-  if (r.landingDistance === null || r.impactSpeed === null || r.peakGFelt === null) return 'Lands at N/A: this geometry does not work. See the warnings below.';
+  if (!landingKnown(r)) return 'Lands at N/A: this geometry does not work. See the warnings below.';
   const half = r.landingZone.halfWidth;
   const speed = bandValueText('impactSpeed', r.bands.impactSpeed, system);
   const peakG = bandValueText('peakG', r.bands.peakG, system);

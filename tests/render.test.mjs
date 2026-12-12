@@ -95,6 +95,17 @@ test('Lobber shows N/A for height and impact when the apex is under water', () =
     assert.match(readout[1], /^N\/A\b/, label);
     assert.doesNotMatch(readout[1], /SAFE/, label);
   }
+  assert.match(markup, /Clear zone: N\/A for this geometry\./);
+  assert.doesNotMatch(markup, /Clear zone: [\d.]+ \w+ to /);
+  assert.doesNotMatch(markup, /landing zone /);
+  assert.doesNotMatch(markup, /lands about/);
+});
+
+test('Lobber apex under water in ballistic mode also drops the landing claims', () => {
+  const markup = renderLobber(`${undergroundQuery}&enableRelease=1&releaseAngle=0`);
+  assert.match(markup, /Lands at N\/A/);
+  assert.match(markup, /Clear zone: N\/A for this geometry\./);
+  assert.doesNotMatch(markup, /landing zone |lands about/);
 });
 
 test('Lobber readout below the caution edge does not print the edge', () => {
