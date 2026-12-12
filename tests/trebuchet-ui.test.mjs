@@ -364,6 +364,34 @@ test('release-beyond-swing warning formats the release angle', () => {
   assert.ok(!text.includes('45.123456'));
 });
 
+test('releaseHint never rounds the reachable angle up', () => {
+  const params = { ...DEFAULT_PARAMS, counterWeight: 495, enableRelease: true };
+  const hint = releaseHint(computeLobber(params));
+  assert.ok(hint.includes('62.1°'), hint);
+  const r = computeLobber({ ...params, releaseAngle: 62.1 });
+  assert.ok(!r.warnings.some((x) => x.code === 'release-beyond-swing'));
+  const row = detailRows(computeLobber(params), 'metric').find((x) => (x.label || x[0]) === 'Max swing angle');
+  assert.equal(row.text, '62.1°');
+});
+
+test('release-beyond-swing warning never prints equal angles', () => {
+  const r = computeLobber({ ...DEFAULT_PARAMS, counterWeight: 495, enableRelease: true, releaseAngle: 62.2 });
+  const w = r.warnings.find((x) => x.code === 'release-beyond-swing');
+  assert.ok(w);
+  const [, a, b] = warningText(w, 'metric').match(/angle ([\d.]+)° is beyond the maximum swing of ([\d.]+)°/);
+  assert.ok(Number(a) > Number(b), `${a} vs ${b}`);
+});
+
+test('swing-past-horizontal warning never prints equal lengths', () => {
+  const r = computeLobber({ ...DEFAULT_PARAMS, counterWeight: 930 });
+  const w = r.warnings.find((x) => x.code === 'swing-past-horizontal');
+  assert.ok(w);
+  for (const system of ['metric', 'imperial']) {
+    const [, a, b] = warningText(w, system).match(/rise of ([\d.]+) \w+ exceeds the swing radius of ([\d.]+)/);
+    assert.ok(Number(a) > Number(b), `${system}: ${a} vs ${b}`);
+  }
+});
+
 test('clearZoneText gives a range for default params and N/A when the apex is under water', () => {
   const r = computeLobber(DEFAULT_PARAMS);
   for (const system of ['metric', 'imperial']) {
