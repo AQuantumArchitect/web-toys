@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { computeLobber, classify } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS, EFFICIENCY, G } from '../src/toys/trebuchet/constants.js';
+import { diagramLayout } from '../src/toys/trebuchet/diagram.js';
 
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps * Math.max(1, Math.abs(b)), `${a} vs ${b}`);
 
@@ -99,6 +100,20 @@ test('apex under water yields unknown height and impact bands', () => {
     assert.ok(Number.isFinite(r.landingDistance), name);
     assert.deepEqual(r.landingZone, { min: r.landingDistance, max: r.landingDistance, halfWidth: 0 }, name);
   }
+});
+
+test('ballistic release below the water line yields unknown height and impact bands', () => {
+  const r = computeLobber({ fulcrumHeight: 3, counterWeight: 2000, enableRelease: true, releaseAngle: 45 });
+  assert.ok(r.warnings.some((w) => w.code === 'release-underground'));
+  assert.ok(r.ballistic.apexHeight > 0);
+  assert.equal(r.maxHeight, null);
+  assert.equal(r.impactSpeed, null);
+  assert.equal(r.bands.maxHeight.level, 'unknown');
+  assert.equal(r.bands.impactSpeed.level, 'unknown');
+  assert.equal(r.overall, 'danger');
+  assert.ok(Number.isFinite(r.landingDistance));
+  assert.ok(Object.values(r.landingZone).every(Number.isFinite));
+  assert.ok(diagramLayout(r));
 });
 
 test('pendulum swing past horizontal warns as danger', () => {

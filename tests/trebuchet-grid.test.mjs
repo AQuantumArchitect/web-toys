@@ -79,9 +79,13 @@ const bandUnits = { maxHeight: 'length', impactSpeed: 'speed' };
 
 test('grid: readout text never prints NaN/undefined and never reaches an unreached band edge', () => {
   forEachGridPoint((r) => {
+    if (r.warnings.some(({ code }) => code === 'release-underground')) {
+      assert.equal(landingKnown(r), false, 'a below-water release should have no landing readout');
+    }
     const budget = energyBudget(r);
     for (const system of ['metric', 'imperial']) {
       assert.doesNotMatch(summaryLine(r, system), invalidText, `${system} summaryLine`);
+      assert.doesNotMatch(clearZoneText(r, system), invalidText, `${system} clearZoneText`);
       assert.doesNotMatch(releaseHint(r), invalidText, `${system} releaseHint`);
       assert.doesNotMatch(energyText(budget, r.energy.efficiency), invalidText, `${system} energyText`);
       for (const warning of r.warnings) {
