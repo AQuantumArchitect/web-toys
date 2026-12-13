@@ -1,19 +1,48 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { pages, REPO_URL, HOME_URL } from '../src/pages.js';
 import { renderToyLinks, TOY_LINKS_MARKER } from '../src/toyLinks.js';
 import tailwindConfig from '../tailwind.config.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const entries = ['index.html', '404.html', 'layers/index.html', ...pages.map(({ slug }) => `${slug}/index.html`)];
 
 test('tailwind scans every entry page', () => {
-  const entries = ['index.html', '404.html', 'layers/index.html', ...pages.map(({ slug }) => `${slug}/index.html`)];
   for (const file of entries) {
     const directory = dirname(file);
     const glob = directory === '.' ? './*.html' : `./${directory}/*.html`;
     assert.ok(tailwindConfig.content.includes(glob), `Tailwind must scan ${file}`);
+  }
+});
+
+test('header illustration fragments exist in the referenced SVG', () => {
+  const references = [...read('src/layers.jsx').matchAll(/<use(?=\s)[^>]*?\shref\s*=\s*(["'])(\/(?!\/)[^"'#\s]+)#([^"'\s]+)\1/g)];
+  assert.ok(references.length, 'src/layers.jsx must reference SVG fragments in public/');
+
+  for (const [, , path, fragment] of references) {
+    const file = `public${path}`;
+    assert.ok(statSync(new URL(`../${file}`, import.meta.url), { throwIfNoEntry: false })?.isFile(), `${file} is missing`);
+    const ids = [...read(file).matchAll(/\sid\s*=\s*(["'])([^"']+)\1/g)].map(([, , id]) => id);
+    assert.ok(ids.includes(fragment), `${file} is missing the fragment #${fragment} referenced by src/layers.jsx`);
+  }
+});
+
+test('root-relative asset links in entry pages exist in public/', () => {
+  const routes = new Set(['/', ...pages.map(({ path }) => path)]);
+  for (const file of entries) {
+    const links = read(file).matchAll(/\s(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi);
+    for (const [, doubleQuoted, singleQuoted, unquoted] of links) {
+      const link = (doubleQuoted ?? singleQuoted ?? unquoted).trim();
+      if (!link.startsWith('/') || link.startsWith('//')) continue;
+
+      const { pathname } = new URL(link, 'https://example.test');
+      if (routes.has(pathname) || pathname.startsWith('/src/')) continue;
+
+      const asset = new URL(`../public${pathname}`, import.meta.url);
+      assert.ok(statSync(asset, { throwIfNoEntry: false })?.isFile(), `${file} references missing asset ${link}`);
+    }
   }
 });
 
