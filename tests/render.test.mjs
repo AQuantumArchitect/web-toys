@@ -108,6 +108,13 @@ test('Lobber apex under water in ballistic mode also drops the landing claims', 
   assert.doesNotMatch(markup, /landing zone |lands about/);
 });
 
+test('Lobber release below the water line drops the landing claims', () => {
+  const markup = renderLobber('?fulcrumHeight=3&counterWeight=2000&enableRelease=1&releaseAngle=45');
+  assert.match(markup, /Lands at N\/A/);
+  assert.match(markup, /Clear zone: N\/A for this geometry\./);
+  assert.doesNotMatch(markup, /landing zone |lands about/);
+});
+
 test('Lobber readout below the caution edge does not print the edge', () => {
   const markup = renderLobber('?counterWeight=496');
   assert.match(markup, /Max height above water<\/span><span\b[^>]*>4\.97 m[^<]*\bSAFE<\/span>/);

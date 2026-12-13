@@ -100,8 +100,8 @@ export function computeLobber(params) {
   }
 
   const halfWidth = Math.max(0, maxHeight) * p.landingZoneMultiplier;
-  // Keep the landing geometry for the diagram when the apex does not clear the water.
-  if (maxHeight <= 0) {
+  // Keep the diagram geometry when the apex does not clear the water or the release is below it.
+  if (maxHeight <= 0 || ballistic?.releaseHeight < 0) {
     maxHeight = null;
     impactSpeed = null;
   }
