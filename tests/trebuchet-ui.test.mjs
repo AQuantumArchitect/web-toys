@@ -396,7 +396,7 @@ test('clearZoneText gives a range for default params and N/A when the apex is un
   const r = computeLobber(DEFAULT_PARAMS);
   for (const system of ['metric', 'imperial']) {
     const text = clearZoneText(r, system);
-    assert.equal(text, `Clear zone: ${fmt(r.landingZone.min, 'length', system)} to ${fmt(r.landingZone.max, 'length', system)} from the base.`);
+    assert.equal(text, system === 'metric' ? 'Clear zone: 0.7 m to 10.8 m from the base.' : 'Clear zone: 2.5 ft to 35.4 ft from the base.');
     assert.ok(r.landingZone.min < r.landingZone.max);
   }
   assert.match(clearZoneText(r, 'imperial'), / ft to .* ft from the base/);

@@ -1,5 +1,5 @@
 import React from 'react';
-import { fmt, landingKnown } from './ui.js';
+import { fmt, landingKnown, landingZoneLabel } from './ui.js';
 import { diagramLayout, landingLabelPlacement, splitAtWater } from './diagram.js';
 
 // Side view in metres (y up, flipped on render). Counterweight on the left, rider and landing to the right.
@@ -23,7 +23,7 @@ export default function Diagram({ r, system }) {
   const band = Math.max(0.35, sw * 2);
 
   const known = landingKnown(r);
-  const zoneText = `landing zone ${fmt(r.landingZone.min, 'length', system, 0)}–${fmt(r.landingZone.max, 'length', system, 0)}`;
+  const zoneText = known && landingZoneLabel(r, system);
   const zoneLabel = known && landingLabelPlacement({ left: X(r.landingZone.min), right: X(r.landingZone.max), width: W, fontSize: fs, text: zoneText });
 
   return (
