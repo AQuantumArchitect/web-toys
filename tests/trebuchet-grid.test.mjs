@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { diagramLayout } from '../src/toys/trebuchet/diagram.js';
+import { diagramLayout, landingLabelPlacement } from '../src/toys/trebuchet/diagram.js';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 import {
   PARAM_SPECS, bandValueText, clearZoneText, detailRows, energyBudget, energyText, landingKnown, landingZoneLabel, marginText,
@@ -63,13 +63,48 @@ test('grid: diagram bounds contain every drawn point', () => {
   forEachGridPoint((r) => {
     const layout = diagramLayout(r);
     assert.ok(layout, 'diagramLayout should return a layout');
-    const { xMin, xMax, yMin, yMax, arc, flight, drop, longEnd, shortEnd, rider, frameLeft, frameRight } = layout;
+    const { xMin, xMax, yMin, yMax, arc, flight, drop, counterweightArc, longEnd, shortEnd, rider, frameLeft, frameRight } = layout;
     assert.ok([xMin, xMax, yMin, yMax].every(Number.isFinite), 'diagram bounds should be finite');
 
-    for (const [x, y] of [...arc, ...flight, ...drop, longEnd, shortEnd, rider, frameLeft, frameRight]) {
+    for (const [x, y] of [...arc, ...flight, ...drop, ...counterweightArc, longEnd, shortEnd, rider, frameLeft, frameRight]) {
       if (!(Number.isFinite(x) && Number.isFinite(y) && xMin <= x && x <= xMax && yMin <= y && y <= yMax)) {
         assert.fail(`point (${x}, ${y}) should be inside x=[${xMin}, ${xMax}] and y=[${yMin}, ${yMax}]`);
       }
+    }
+  });
+});
+
+test('grid: landing-zone label fits the view in both unit systems', () => {
+  forEachGridPoint((r) => {
+    if (!landingKnown(r)) return;
+    const { xMin, xMax } = diagramLayout(r);
+    const width = xMax - xMin;
+    const fontSize = width / 38;
+    const left = r.landingZone.min - xMin;
+    const right = r.landingZone.max - xMin;
+
+    for (const system of ['metric', 'imperial']) {
+      const text = landingZoneLabel(r, system);
+      const { x, anchor } = landingLabelPlacement({ left, right, width, fontSize, text });
+      const textWidth = text.length * fontSize * 0.6;
+      const [start, end] = anchor === 'end' ? [x - textWidth, x] : [x, x + textWidth];
+      assert.ok(start >= 0 && end <= width, `${system} label spans [${start}, ${end}] outside [0, ${width}]`);
+    }
+  });
+});
+
+test('grid: drop and flight end at landingDistance', () => {
+  forEachGridPoint((r) => {
+    const { drop, flight } = diagramLayout(r);
+    if (drop.length > 0) {
+      assert.deepEqual(drop[1], [r.landingDistance, 0]);
+      assert.ok(Math.abs(drop[0][0] - r.landingDistance) <= 1e-9,
+        `drop starts at x=${drop[0][0]}, expected ${r.landingDistance}`);
+    }
+    if (flight.length > 0) {
+      const [endX] = flight.at(-1);
+      assert.ok(Math.abs(endX - r.landingDistance) <= 1e-6,
+        `flight ends at x=${endX}, expected ${r.landingDistance}`);
     }
   });
 });
