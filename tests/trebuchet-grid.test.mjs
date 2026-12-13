@@ -4,7 +4,7 @@ import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
 import { diagramLayout } from '../src/toys/trebuchet/diagram.js';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 import {
-  PARAM_SPECS, bandValueText, detailRows, energyBudget, energyText, marginText,
+  PARAM_SPECS, bandValueText, clearZoneText, detailRows, energyBudget, energyText, landingKnown, landingZoneLabel, marginText,
   releaseHint, summaryLine, toDisplay, warningText,
 } from '../src/toys/trebuchet/ui.js';
 
@@ -102,6 +102,22 @@ test('grid: readout text never prints NaN/undefined and never reaches an unreach
             `${system} ${metric} (${band.level}): ${valueText} should be below ${edge}`);
         }
       }
+    }
+  });
+});
+
+test('grid: printed clear zone never sits inside the computed zone', () => {
+  forEachGridPoint((r) => {
+    if (!landingKnown(r)) return;
+    for (const system of ['metric', 'imperial']) {
+      const min = toDisplay(r.landingZone.min, 'length', system);
+      const max = toDisplay(r.landingZone.max, 'length', system);
+      const [lo, hi] = clearZoneText(r, system).match(/-?\d+(?:\.\d+)?/g).map(Number);
+      assert.ok(Number(lo) <= min + 1e-9, `${system} text min ${lo} > ${min}`);
+      assert.ok(Number(hi) >= max - 1e-9, `${system} text max ${hi} < ${max}`);
+      const [a, b] = landingZoneLabel(r, system).match(/-?\d+(?:\.\d+)?/g).map(Number);
+      assert.ok(a <= min + 1e-9, `${system} label min ${a} > ${min}`);
+      assert.ok(b >= max - 1e-9, `${system} label max ${b} < ${max}`);
     }
   });
 });

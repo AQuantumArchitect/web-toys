@@ -76,15 +76,22 @@ export function fmt(v, kind, system, d = 1) {
   return `${show(value, d)}${u ? ' ' + u : ''}`.replace(/ ([°×])$/, '$1');
 }
 
-// A limit shown rounded down, so it is never printed above its true value.
-export function fmtFloor(v, kind, system) {
+// Rounded in one direction only, with the same 1e-9 float tolerance, so an exact value is kept.
+function fmtDir(v, kind, system, d, dir) {
   if (!Number.isFinite(v)) return 'N/A';
   const [u, f] = unitFor(kind, system);
   const value = v * f;
   if (!Number.isFinite(value)) return 'N/A';
-  const down = Math.floor(value * 10 + 1e-9) / 10;
-  return `${down.toFixed(1)}${u ? ' ' + u : ''}`.replace(/ ([°×])$/, '$1');
+  const k = 10 ** d;
+  const out = (dir < 0 ? Math.floor(value * k + 1e-9) : Math.ceil(value * k - 1e-9)) / k;
+  return `${out.toFixed(d)}${u ? ' ' + u : ''}`.replace(/ ([°×])$/, '$1');
 }
+
+// A limit shown rounded down, so it is never printed above its true value.
+export const fmtFloor = (v, kind, system, d = 1) => fmtDir(v, kind, system, d, -1);
+
+// An extent shown rounded up, so it is never printed below its true value.
+export const fmtCeil = (v, kind, system, d = 1) => fmtDir(v, kind, system, d, 1);
 
 // A value that strictly exceeds a limit, shown beside the limit (rounded down)
 // with extra decimals until the two strings differ.
@@ -195,7 +202,12 @@ export function landingKnown(r) {
 
 export function clearZoneText(r, system) {
   if (!landingKnown(r)) return 'Clear zone: N/A for this geometry.';
-  return `Clear zone: ${fmt(r.landingZone.min, 'length', system)} to ${fmt(r.landingZone.max, 'length', system)} from the base.`;
+  return `Clear zone: ${fmtFloor(r.landingZone.min, 'length', system)} to ${fmtCeil(r.landingZone.max, 'length', system)} from the base.`;
+}
+
+// Diagram label: the zone's near edge rounds down and its far edge up, so it never shrinks the zone.
+export function landingZoneLabel(r, system) {
+  return `landing zone ${fmtFloor(r.landingZone.min, 'length', system, 0)}\u2013${fmtCeil(r.landingZone.max, 'length', system, 0)}`;
 }
 
 export function summaryLine(r, system) {
@@ -203,7 +215,7 @@ export function summaryLine(r, system) {
   const half = r.landingZone.halfWidth;
   const speed = bandValueText('impactSpeed', r.bands.impactSpeed, system);
   const peakG = bandValueText('peakG', r.bands.peakG, system);
-  return `Lands at ${fmt(r.landingDistance, 'length', system)} ± ${fmt(half, 'length', system)} at ${speed}, peak ${peakG}`;
+  return `Lands at ${fmt(r.landingDistance, 'length', system)} ± ${fmtCeil(half, 'length', system)} at ${speed}, peak ${peakG}`;
 }
 
 // Where the counterweight's drop energy goes: rider vs. losses (heuristic efficiency). Null if not computable.

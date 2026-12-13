@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
-import { fmt, fromQuery } from '../src/toys/trebuchet/ui.js';
+import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
+import { fmt, fromQuery, landingZoneLabel } from '../src/toys/trebuchet/ui.js';
 import { diagramLayout, landingLabelPlacement, splitAtWater } from '../src/toys/trebuchet/diagram.js';
 
 const cases = {
@@ -112,7 +113,7 @@ test('landing-zone label stays inside the view', () => {
     const L = diagramLayout(r);
     const W = L.xMax - L.xMin;
     const fontSize = W / 38;
-    const text = `landing zone ${fmt(r.landingZone.min, 'length', parsed.system, 0)}–${fmt(r.landingZone.max, 'length', parsed.system, 0)}`;
+    const text = landingZoneLabel(r, parsed.system);
     const p = landingLabelPlacement({ left: r.landingZone.min - L.xMin, right: r.landingZone.max - L.xMin, width: W, fontSize, text });
     const w = text.length * fontSize * 0.6;
     const [a, b] = p.anchor === 'end' ? [p.x - w, p.x] : [p.x, p.x + w];
@@ -121,4 +122,12 @@ test('landing-zone label stays inside the view', () => {
   const d = layout(cases.default).r;
   const p = landingLabelPlacement({ left: d.landingZone.min + 4, right: d.landingZone.max + 4, width: 100, fontSize: 1, text: 'x' });
   assert.deepEqual(p, { x: d.landingZone.min + 4, anchor: 'start' });
+});
+
+test('landing-zone label rounds outward', () => {
+  const r = computeLobber(DEFAULT_PARAMS);
+  assert.equal(landingZoneLabel(r, 'metric'), 'landing zone 0 m\u201311 m');
+  assert.equal(landingZoneLabel(r, 'imperial'), 'landing zone 2 ft\u201336 ft');
+  const small = { landingZone: { min: 0.3, max: 4.2 } };
+  assert.equal(landingZoneLabel(small, 'metric'), 'landing zone 0 m\u20135 m');
 });
