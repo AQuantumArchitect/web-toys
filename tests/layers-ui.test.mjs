@@ -125,3 +125,7 @@ test('party mode reads players outside the select and announces the artist', () 
   assert.match(jsx, /artistFor\(round, step \+ 1, players\)/);
   assert.match(jsx, /Artist \$\{artistFor\(round, step, players\)\}/);
 });
+
+test('party recap is gated on party mode, completion and several passes', () => {
+  assert.match(jsx, /mode === 'party' && complete && passes\.length > 1 &&\s*<ol className="card-recap"/);
+});

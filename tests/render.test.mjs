@@ -172,6 +172,18 @@ for (const [query, expected] of shapeQueries) {
   });
 }
 
+test('Shape Then Style party recap', () => {
+  const recap = (query) => renderAt(ShapeThenStyle, '/shape-then-style/', query)
+    .match(/<ol\b[^>]*class="card-recap"[^>]*>.*?<\/ol>/)?.[0];
+  const done = recap('?seed=56059&draw=0.0.0');
+  assert.ok(done);
+  assert.match(done, /aria-label="Card recap"/);
+  assert.match(done, /Teapot.*Fern.*Moth/);
+  assert.equal(done.match(/<li\b/g).length, 3);
+  assert.equal(recap('?seed=56059'), undefined);
+  assert.equal(recap('?exercise=warmup'), undefined);
+});
+
 test('Shape Then Style print sheet carries the replay path and seed', () => {
   const markup = renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=56059');
   const sheet = markup.split('class="drawing-print"')[1];

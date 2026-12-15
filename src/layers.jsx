@@ -179,6 +179,11 @@ export default function App() {
           Round {round}. Pass {step + 1}.{mode === 'party' ? ` Artist ${artistFor(round, step, players)}.` : ''} {summaryText([results[step]])}
         </p>
 
+        {mode === 'party' && complete && passes.length > 1 &&
+          <ol className="card-recap" aria-label="Card recap">
+            {results.map((result, i) => <li key={result.role}>Pass {i + 1} · {result.role} — <strong>{result.word}</strong></li>)}
+          </ol>}
+
         <button type="button" className="advance motion-safe:active:translate-y-px"
           onClick={complete ? startRound : () => setCard(advanceCard)}>
           {complete ? 'New card' : mode === 'party' ? `Pass the paper to Artist ${artistFor(round, step + 1, players)} · reveal ${passes[step + 1].role.toLowerCase()}` : `Reveal ${passes[step + 1].role.toLowerCase()}`}

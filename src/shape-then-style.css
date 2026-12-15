@@ -69,6 +69,8 @@
 .prompt-actions button[aria-pressed="true"] { color: white; background: var(--ink); }
 .prompt-actions button:disabled { opacity: .55; }
 .keep-shape { margin-top: .8rem; }
+.card-recap { margin: 1rem 0 0; padding: 0; list-style: none; font-size: .9rem; overflow-wrap: anywhere; }
+.card-recap li + li { margin-top: .25rem; }
 .advance {
   display: flex; align-items: center; justify-content: space-between; width: 100%;
   margin-top: 1rem; padding: .95rem 1.2rem; border-radius: .3rem; background: var(--ink);
