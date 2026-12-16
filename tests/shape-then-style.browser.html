@@ -10,7 +10,11 @@
   const paint = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   const assert = (value, message) => { if (!value) throw new Error(message); };
 
+  const TABLE_KEY = 'shape-then-style:table';
+  const TABLE_KEY = 'shape-then-style:table';
   async function check() {
+    sessionStorage.removeItem(TABLE_KEY);
+    sessionStorage.removeItem(TABLE_KEY);
     const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
     frame.src = '/layers/?seed=56059';
     await loaded;
@@ -107,6 +111,21 @@
     assert(live.textContent === '', 'No copied text when the clipboard rejects');
     const seed = new URLSearchParams(win.location.search).get('seed');
     assert(prompts.length === 1 && prompts[0].includes('seed=' + seed), 'Prompt receives a link with the current seed');
+
+    // Party mode was switched to solo above; a reload in the same tab keeps it.
+    const reloaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+    win.location.reload();
+    await reloaded;
+    const reloadDeadline = performance.now() + 10000;
+    while (!frame.contentDocument.querySelector('.drawing-desk')) {
+      assert(performance.now() < reloadDeadline, 'Drawing page did not remount');
+      await paint();
+    }
+    const after = frame.contentDocument;
+    assert(after.querySelector('.play-modes button[aria-pressed="true"]').textContent === 'solo', 'Solo survives a reload');
+    assert(!after.querySelector('.pass-heading').textContent.includes('Artist'), 'No artist heading in solo');
+    assert(!frame.contentWindow.location.search.match(/mode|players|round/), 'Table stays out of the link');
+    sessionStorage.removeItem(TABLE_KEY);
     status.textContent = 'Passed the 390px layout, roll-flow and copy-status checks.';
   }
   check().catch((error) => {
