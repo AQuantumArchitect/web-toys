@@ -11,9 +11,7 @@
   const assert = (value, message) => { if (!value) throw new Error(message); };
 
   const TABLE_KEY = 'shape-then-style:table';
-  const TABLE_KEY = 'shape-then-style:table';
   async function check() {
-    sessionStorage.removeItem(TABLE_KEY);
     sessionStorage.removeItem(TABLE_KEY);
     const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
     frame.src = '/layers/?seed=56059';
