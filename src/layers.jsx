@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import SiteFooter from './SiteFooter.jsx';
 import { getCollection, themes, wildnessLevels } from './toys/layers/roll.js';
 import {
-  advanceCard, artistFor, cardQuery, exercises, newCard, newSeed, readUrl, rerollCurrent, summaryText,
+  advanceCard, artistFor, cardQuery, exercises, newCard, newSeed, parseTable, readUrl, rerollCurrent, stringifyTable, summaryText,
 } from './toys/layers/ui.js';
 
 // Absolute card URL; falls back to path + query where location has no href (SSR tests).
@@ -13,6 +13,19 @@ function replayLink(query) {
   } catch {
     return `${pathname}${query}`;
   }
+}
+
+const TABLE_KEY = 'shape-then-style:table';
+
+// sessionStorage can be missing (SSR tests) or throw (blocked storage); both mean defaults.
+function readTable() {
+  let text = null;
+  try { text = window.sessionStorage.getItem(TABLE_KEY); } catch { /* defaults */ }
+  return parseTable(text);
+}
+
+function writeTable(table) {
+  try { window.sessionStorage.setItem(TABLE_KEY, stringifyTable(table)); } catch { /* not persisted */ }
 }
 
 const number = new Intl.NumberFormat('en');
@@ -46,9 +59,10 @@ function Prompt({ result, printing = false }) {
 
 export default function App() {
   const [card, setCard] = useState(() => readUrl(window.location.search));
-  const [mode, setMode] = useState('party');
-  const [players, setPlayers] = useState(3);
-  const [round, setRound] = useState(1);
+  const [saved] = useState(readTable);
+  const [mode, setMode] = useState(saved.mode);
+  const [players, setPlayers] = useState(saved.players);
+  const [round, setRound] = useState(saved.round);
   const [notice, setNotice] = useState('');
   const { seed, theme, exercise, wildness, results, locked, takes } = card;
   const passes = exercises[exercise].passes;
@@ -59,6 +73,8 @@ export default function App() {
   const timer = useRef(null);
   const clearTimer = () => { clearTimeout(timer.current); timer.current = null; };
   useEffect(() => clearTimer, []);
+
+  useEffect(() => writeTable({ mode, players, round }), [mode, players, round]);
 
   useEffect(() => {
     window.history.replaceState(null, '', query + window.location.hash);

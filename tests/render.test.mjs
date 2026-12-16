@@ -33,11 +33,12 @@ const ballisticQueries = [
 ];
 const undergroundQuery = '?fulcrumHeight=1&armLength=12&slingLength=6';
 
-function renderAt(Component, pathname, search) {
+function renderAt(Component, pathname, search, extra = {}) {
   const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
   globalThis.window = {
     location: { search, pathname },
     history: { replaceState() {} },
+    ...extra,
   };
   try {
     return renderToStaticMarkup(createElement(Component));
@@ -182,6 +183,20 @@ test('Shape Then Style party recap', () => {
   assert.equal(done.match(/<li\b/g).length, 3);
   assert.equal(recap('?seed=56059'), undefined);
   assert.equal(recap('?exercise=warmup'), undefined);
+});
+
+test('Shape Then Style survives missing or blocked sessionStorage and restores the table', () => {
+  const shape = (extra) => renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=56059', extra);
+  const blocked = { sessionStorage: { getItem() { throw new Error('blocked'); } } };
+  for (const markup of [shape(), shape(blocked)]) {
+    assert.match(markup, passHeading);
+    assert.match(markup, /Artist 1/);
+    assert.doesNotMatch(markup, /NaN|undefined|Infinity|\[object/);
+  }
+  const stub = { sessionStorage: { getItem: () => '{"mode":"party","players":4,"round":2}' } };
+  const markup = shape(stub);
+  assert.match(markup, /Artist 2/);
+  assert.match(markup, /Round 2/);
 });
 
 test('Shape Then Style print sheet carries the replay path and seed', () => {

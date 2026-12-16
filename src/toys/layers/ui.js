@@ -10,6 +10,25 @@ export function artistFor(round, passIndex, players) {
   return ((round - 1) + passIndex) % players + 1;
 }
 
+export const tableDefaults = { mode: 'party', players: 3, round: 1 };
+
+// Local party table (mode, players, round) as stored text; never part of the card link.
+export function parseTable(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { data = null; }
+  if (!data || typeof data !== 'object') data = {};
+  const { mode, players, round } = data;
+  return {
+    mode: mode === 'party' || mode === 'solo' ? mode : tableDefaults.mode,
+    players: Number.isInteger(players) && players >= 2 && players <= 8 ? players : tableDefaults.players,
+    round: Number.isSafeInteger(round) && round > 0 ? round : tableDefaults.round,
+  };
+}
+
+export function stringifyTable({ mode, players, round }) {
+  return JSON.stringify(parseTable(JSON.stringify({ mode, players, round })));
+}
+
 function resultFor(card, index, take) {
   const rng = makeRng(JSON.stringify([card.seed, index, take]));
   const table = getCollection(card.theme);

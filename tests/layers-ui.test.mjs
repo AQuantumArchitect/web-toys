@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { advanceCard, artistFor, cardQuery, newCard, readUrl, rerollCurrent, summaryText } from '../src/toys/layers/ui.js';
+import { advanceCard, artistFor, cardQuery, newCard, parseTable, readUrl, rerollCurrent, stringifyTable, summaryText } from '../src/toys/layers/ui.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const jsx = read('../src/layers.jsx');
@@ -128,4 +128,20 @@ test('party mode reads players outside the select and announces the artist', () 
 
 test('party recap is gated on party mode, completion and several passes', () => {
   assert.match(jsx, /mode === 'party' && complete && passes\.length > 1 &&\s*<ol className="card-recap"/);
+});
+
+test('party table round-trips through storage text', () => {
+  for (const table of [{ mode: 'solo', players: 8, round: 12 }, { mode: 'party', players: 2, round: 1 }]) {
+    assert.deepEqual(parseTable(stringifyTable(table)), table);
+  }
+  assert.ok(!cardQuery(newCard('s')).match(/mode|players|round/));
+});
+
+test('party table falls back to defaults field by field', () => {
+  const defaults = { mode: 'party', players: 3, round: 1 };
+  for (const text of [null, '', 'not json', '[]', '7', 'null']) assert.deepEqual(parseTable(text), defaults, String(text));
+  for (const players of [1, 9, 'abc', 4.5, null]) assert.equal(parseTable(JSON.stringify({ players })).players, 3);
+  assert.equal(parseTable('{"mode":"x"}').mode, 'party');
+  for (const round of [0, -1, 1.5, '2', 1e300]) assert.equal(parseTable(JSON.stringify({ round })).round, 1);
+  assert.deepEqual(parseTable('{"mode":"solo","players":9,"round":0}'), { mode: 'solo', players: 3, round: 1 });
 });
