@@ -167,3 +167,14 @@ test('legacy drawing links forward the seed, pack and fragment to the new route'
   assert.match(html, /location\.replace\('\/shape-then-style\/' \+ location\.search \+ location\.hash\)/);
   assert.match(html, /href="\/shape-then-style\/"/);
 });
+
+test('every public/screens file is referenced', async () => {
+  const { readdirSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const srcFiles = readdirSync(new URL('../src', import.meta.url), { recursive: true }).filter((f) =>
+    statSync(new URL(`../src/${f}`, import.meta.url)).isFile());
+  const text = ['src/pages.js', 'README.md', ...entries, ...srcFiles.map((f) => join('src', f))].map(read).join('\n');
+  for (const file of readdirSync(new URL('../public/screens', import.meta.url))) {
+    assert.ok(text.includes(`screens/${file}`), `public/screens/${file} is not referenced by pages.js, an entry page, README.md or src/`);
+  }
+});

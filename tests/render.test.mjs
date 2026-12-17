@@ -204,6 +204,16 @@ test('Shape Then Style survives missing or blocked sessionStorage and restores t
   assert.match(markup, /Round 2/);
 });
 
+test('Shape Then Style solo status omits the round', () => {
+  const status = (mode) => renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=56059',
+    { sessionStorage: { getItem: () => JSON.stringify({ mode, players: 3, round: 4 }) } })
+    .match(/<p class="sr-only" role="status"[^>]*>(.*?)<\/p>/s)?.[1];
+  const solo = status('solo').replace(/<!--.*?-->/g, '');
+  assert.doesNotMatch(solo, /Round \d/);
+  const party = status('party').replace(/<!--.*?-->/g, '');
+  assert.match(party, /Round 4\. Pass 1\. Artist 1\./);
+});
+
 test('Shape Then Style print sheet carries the replay path and seed', () => {
   const markup = renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=56059');
   const sheet = markup.split('class="drawing-print"')[1];
