@@ -10,7 +10,7 @@ Each card names the entity and its job. Open **Feature hints** for two things to
 
 ## Playing a round
 
-In party mode, draw the current pass before revealing the next one. The handoff button names the next artist. The starting artist rotates each round. Solo cards do not advance the party rotation. When the last pass is revealed, a recap lists every pass with its role and word above **New card**. In solo mode, revealed passes stay on the desk together. Re-roll the active pass as often as you like, or lock it while you draw. Advancing keeps your earlier choices and unlocks the new pass. Choose **Silhouette warmup** for a one-pass round.
+In party mode, draw the current pass before revealing the next one. The handoff button names the next artist. The starting artist rotates each round. Solo cards do not advance the party rotation. When the last pass is revealed, a recap lists every pass with its artist, role and word above **New card**. In solo mode, revealed passes stay on the desk together. Re-roll the active pass as often as you like, or lock it while you draw. Advancing keeps your earlier choices and unlocks the new pass. Choose **Silhouette warmup** for a one-pass round.
 
 **Copy card link** saves the seed, pack, exercise, wildness and re-roll counts for the revealed passes. Opening the link restores those prompts and their next reveal. Party size, rotation and mode survive a reload in the same tab but are not part of the shared link; the active lock is not saved at all. **Copy prompts** gives the revealed words and jobs as text. **Print** includes the same passes, their optional feature ideas and the full replay link.
 
