@@ -181,6 +181,11 @@ test('Shape Then Style party recap', () => {
   assert.match(done, /aria-label="Card recap"/);
   assert.match(done, /Teapot.*Fern.*Moth/);
   assert.equal(done.match(/<li\b/g).length, 3);
+  assert.match(done, /Artist 1.*Artist 2.*Artist 3/);
+  const stub = { sessionStorage: { getItem: () => '{"mode":"party","players":4,"round":2}' } };
+  const staged = renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=56059&draw=0.0.0', stub)
+    .match(/<ol\b[^>]*class="card-recap"[^>]*>.*?<\/ol>/)[0];
+  assert.match(staged, /Artist 2.*Teapot.*Artist 3.*Fern.*Artist 4.*Moth/);
   assert.equal(recap('?seed=56059'), undefined);
   assert.equal(recap('?exercise=warmup'), undefined);
 });

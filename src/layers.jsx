@@ -197,7 +197,7 @@ export default function App() {
 
         {mode === 'party' && complete && passes.length > 1 &&
           <ol className="card-recap" aria-label="Card recap">
-            {results.map((result, i) => <li key={result.role}>Pass {i + 1} · {result.role} — <strong>{result.word}</strong></li>)}
+            {results.map((result, i) => <li key={result.role}>Pass {i + 1} · Artist {artistFor(round, i, players)} · {result.role} — <strong>{result.word}</strong></li>)}
           </ol>}
 
         <button type="button" className="advance motion-safe:active:translate-y-px"
