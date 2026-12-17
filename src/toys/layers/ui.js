@@ -10,6 +10,11 @@ export function artistFor(round, passIndex, players) {
   return ((round - 1) + passIndex) % players + 1;
 }
 
+// Rounds only exist in party mode; solo cards leave the party rotation alone.
+export function nextRound(mode, round) {
+  return mode === 'party' ? round + 1 : round;
+}
+
 export const tableDefaults = { mode: 'party', players: 3, round: 1 };
 
 // Local party table (mode, players, round) as stored text; never part of the card link.

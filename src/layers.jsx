@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import SiteFooter from './SiteFooter.jsx';
 import { getCollection, themes, wildnessLevels } from './toys/layers/roll.js';
 import {
-  advanceCard, artistFor, cardQuery, exercises, newCard, newSeed, parseTable, readUrl, rerollCurrent, stringifyTable, summaryText,
+  advanceCard, artistFor, cardQuery, exercises, newCard, newSeed, nextRound, parseTable, readUrl, rerollCurrent, stringifyTable, summaryText,
 } from './toys/layers/ui.js';
 
 // Absolute card URL; falls back to path + query where location has no href (SSR tests).
@@ -84,7 +84,7 @@ export default function App() {
 
   function startRound() {
     setCard(newCard(newSeed(), { theme, exercise, wildness }));
-    setRound((value) => value + 1);
+    setRound((value) => nextRound(mode, value));
   }
 
   function configure(change) {
@@ -192,7 +192,7 @@ export default function App() {
         {mode === 'party' && step > 0 &&
           <p className="keep-shape">Build on your {results[0].word.toLowerCase()} outline{step === 2 ? ` and ${results[1].word.toLowerCase()} structure` : ''}.</p>}
         <p className="sr-only" role="status" aria-atomic="true">
-          Round {round}. Pass {step + 1}.{mode === 'party' ? ` Artist ${artistFor(round, step, players)}.` : ''} {summaryText([results[step]])}
+          {mode === 'party' ? `Round ${round}. ` : ''}Pass {step + 1}.{mode === 'party' ? ` Artist ${artistFor(round, step, players)}.` : ''} {summaryText([results[step]])}
         </p>
 
         {mode === 'party' && complete && passes.length > 1 &&
