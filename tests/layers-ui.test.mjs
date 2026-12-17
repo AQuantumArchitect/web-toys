@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { advanceCard, artistFor, cardQuery, newCard, parseTable, readUrl, rerollCurrent, stringifyTable, summaryText } from '../src/toys/layers/ui.js';
+import { advanceCard, artistFor, cardQuery, newCard, nextRound, parseTable, readUrl, rerollCurrent, stringifyTable, summaryText } from '../src/toys/layers/ui.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const jsx = read('../src/layers.jsx');
@@ -144,4 +144,11 @@ test('party table falls back to defaults field by field', () => {
   assert.equal(parseTable('{"mode":"x"}').mode, 'party');
   for (const round of [0, -1, 1.5, '2', 1e300]) assert.equal(parseTable(JSON.stringify({ round })).round, 1);
   assert.deepEqual(parseTable('{"mode":"solo","players":9,"round":0}'), { mode: 'solo', players: 3, round: 1 });
+});
+
+test('nextRound only advances in party mode', () => {
+  assert.equal(nextRound('party', 3), 4);
+  assert.equal(nextRound('solo', 3), 3);
+  const top = parseTable(JSON.stringify({ round: Number.MAX_SAFE_INTEGER - 1 })).round;
+  assert.equal(parseTable(JSON.stringify({ round: nextRound('party', top) })).round, Number.MAX_SAFE_INTEGER);
 });
