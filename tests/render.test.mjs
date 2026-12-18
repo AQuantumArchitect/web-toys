@@ -282,3 +282,14 @@ test('Lobber marks the counterweight below water only when it collides', () => {
   assert.equal(danger('').length, 0);
   assert.ok(danger('?fulcrumHeight=3&armLength=12&armRatio=1.5').length > 0);
 });
+
+test('Lobber renders a diagram key that adds below-water only on collision', () => {
+  const keys = (q) => {
+    const markup = renderLobber(q);
+    const block = markup.match(/<ul[^>]*data-testid="diagram-key"[\s\S]*?<\/ul>/)[0];
+    assert.doesNotMatch(block, /NaN|undefined/);
+    return [...block.matchAll(/data-key="(\w+)"/g)].map((m) => m[1]);
+  };
+  assert.deepEqual(keys(''), ['arc', 'drop', 'counterweight']);
+  assert.ok(keys('?fulcrumHeight=3&armLength=12&armRatio=1.5').includes('below'));
+});

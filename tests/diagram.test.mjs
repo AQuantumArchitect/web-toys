@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
 import { fmt, fromQuery, landingZoneLabel } from '../src/toys/trebuchet/ui.js';
-import { diagramDescription, diagramLayout, landingLabelPlacement, splitAtWater } from '../src/toys/trebuchet/diagram.js';
+import { diagramDescription, diagramKey, diagramLayout, landingLabelPlacement, splitAtWater } from '../src/toys/trebuchet/diagram.js';
 
 const cases = {
   default: '',
@@ -163,4 +163,12 @@ test('diagramDescription: pendulum, ballistic, fallback and unknown landings', (
   const underground = describe(cases.underground);
   assert.doesNotMatch(underground, /lands|peaking|released/);
   for (const q of [...Object.values(cases), ballistic]) for (const u of ['', '&u=imp']) assert.doesNotMatch(describe(q + (q ? u : u.replace('&', '?'))), /NaN|undefined|Infinity/);
+});
+
+test('diagram key lists only what is drawn', () => {
+  const ids = (q) => diagramKey(layout(q).L).map((e) => e.id);
+  assert.deepEqual(ids(''), ['arc', 'drop', 'counterweight']);
+  assert.deepEqual(ids('?enableRelease=1&counterWeight=1000&releaseAngle=30'), ['arc', 'flight', 'counterweight']);
+  assert.deepEqual(ids('?fulcrumHeight=3&armLength=12&armRatio=1.5'), ['arc', 'drop', 'counterweight', 'below']);
+  assert.deepEqual(ids('?fulcrumHeight=1&armLength=12&slingLength=6'), ['arc', 'counterweight', 'below']);
 });
