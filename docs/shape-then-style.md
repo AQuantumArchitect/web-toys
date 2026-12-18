@@ -26,4 +26,4 @@ The seed, pass index and re-roll counter establish each pass’s random stream. 
 
 ## Checking the game
 
-Run `npm run build` and `npm test`. With `npm run dev` running, open `/tests/shape-then-style.browser.html` for the rendered 390px check. It plays all three passes through the legacy route, checks card reading order and horizontal bounds, opens hints, locks each pass, switches to solo, checks the print sheet and changes wildness.
+Run `npm run build` and `npm test`. With `npm run dev` running, open `/tests/shape-then-style.browser.html` for the rendered 390px check. It plays all three passes through the legacy route, checks card reading order and horizontal bounds, opens hints, locks each pass and checks that each handoff names the next artist. It verifies that the recap pairs each artist with the right word and fits at 390px. New card must clear the recap and start Round 2 with Artist 2. The check then finishes the second card, switches to solo, checks the print sheet, changes wildness, tests copy feedback and reloads to verify that solo mode persists.
