@@ -160,3 +160,18 @@ test('grid: printed clear zone never sits inside the computed zone', () => {
     }
   });
 });
+
+test('grid: fulcrum and water-line labels fit the view in both unit systems', () => {
+  forEachGridPoint((r) => {
+    for (const system of ['metric', 'imperial']) {
+      const { xMin, xMax, yMin, yMax, fontSize: fs, fulcrumLabel: f, waterLabel: w } = diagramLayout(r, system);
+      const eps = 1e-9;
+      const fRight = f.x + f.text.length * fs * 0.6;
+      assert.ok(f.x >= xMin - eps && fRight <= xMax + eps, `${system} fulcrum label x ${f.x}..${fRight} outside [${xMin}, ${xMax}]`);
+      assert.ok(f.y - 0.25 * fs >= yMin - eps && f.y + 0.75 * fs <= yMax + eps, `${system} fulcrum label y outside [${yMin}, ${yMax}]`);
+      const wRight = w.x + w.text.length * fs * 0.6;
+      assert.ok(w.x >= xMin - eps && wRight <= xMax + eps, `${system} water label x outside view`);
+      assert.ok(w.y + 0.75 * fs < 0 && w.y - 0.25 * fs >= yMin - eps, `${system} water label y ${w.y} not within (${yMin}, 0)`);
+    }
+  });
+});

@@ -131,3 +131,14 @@ test('landing-zone label rounds outward', () => {
   const small = { landingZone: { min: 0.3, max: 4.2 } };
   assert.equal(landingZoneLabel(small, 'metric'), 'landing zone 0 m\u20135 m');
 });
+
+test('wide pendulum view makes room for the fulcrum and water-line labels', () => {
+  const q = '?fulcrumHeight=15&armLength=1&armRatio=8&counterWeight=2000&projectileWeight=120&slingLength=0.5&startAngle=30&landingZoneMultiplier=2';
+  const r = computeLobber(fromQuery(q).params);
+  const L = diagramLayout(r);
+  const fs = (L.xMax - L.xMin) / 38;
+  assert.equal(L.fontSize, fs);
+  assert.ok(L.fulcrumLabel.y + 0.75 * fs <= L.yMax, 'fulcrum label ascent inside the view');
+  assert.ok(L.waterLabel.y + 0.75 * fs < 0, 'water label sits below the water line');
+  assert.ok(L.waterLabel.y - 0.25 * fs >= L.yMin, 'water label descent inside the view');
+});
