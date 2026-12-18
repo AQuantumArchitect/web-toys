@@ -1,5 +1,5 @@
 import { G } from './constants.js';
-import { fmt } from './ui.js';
+import { fmt, landingKnown } from './ui.js';
 
 const RAD = Math.PI / 180;
 const STEPS = 24;
@@ -100,4 +100,16 @@ export function landingLabelPlacement({ left, right, width, fontSize, text }) {
   if (left + textWidth <= width) return { x: left, anchor: 'start' };
   if (right - textWidth >= 0) return { x: Math.min(right, width), anchor: 'end' };
   return { x: 0, anchor: 'start' };
+}
+
+// Accessible name for the side view. A drawn ballistic flight reports where the rider is released and how high
+// the arc peaks; the pendulum reports its drop from the swing apex. Nothing about landing or apex when the landing is unknown.
+export function diagramDescription(r, layout, system = 'metric') {
+  const known = landingKnown(r);
+  const b = layout.ballistic ? r.ballistic : null;
+  let text = `Side view: fulcrum ${fmt(layout.H, 'length', system)} high`;
+  if (known && b) text += `, released at ${fmt(r.params.releaseAngle, 'deg', system)} from ${fmt(b.releaseHeight, 'length', system)} up, peaking at ${fmt(b.apexHeight, 'length', system)}`;
+  if (known) text += `, lands about ${fmt(r.landingDistance, 'length', system)} out`;
+  if (layout.drop.length) text += `, dropping ${fmt(layout.drop[0][1], 'length', system)} from the swing apex`;
+  return text;
 }

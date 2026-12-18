@@ -262,6 +262,7 @@ test('Lobber draws a drop path in pendulum mode only', () => {
   assert.match(pendulum, /dropping [^"]* from the swing apex/);
   const ballistic = renderLobber('?enableRelease=1&counterWeight=1000&releaseAngle=30');
   assert.doesNotMatch(ballistic, /data-drop|dropping/);
+  assert.match(ballistic.match(/aria-label="(Side view[^"]*)"/)[1], /released at .* peaking at /);
   const underground = renderLobber('?fulcrumHeight=1&armLength=12&slingLength=6');
   assert.doesNotMatch(underground, /dropping -|data-drop/);
   const r = computeLobber(fromQuery('?counterWeight=2000').params);
