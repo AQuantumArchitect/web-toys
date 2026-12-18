@@ -31,6 +31,20 @@ export function splitAtWater(points) {
   return runs;
 }
 
+// Key entries for the lines a layout actually draws. Widths and dashes are in the diagram's stroke units
+// (Diagram.jsx multiplies them by its own scale), so the swatches match the drawn lines.
+export function diagramKey(layout) {
+  if (!layout) return [];
+  const amber = '#a16207';
+  const entries = [{ id: 'arc', label: 'Rider swing arc', color: amber, width: 2, dash: [5, 4] }];
+  if (layout.ballistic) entries.push({ id: 'flight', label: 'Flight after release', color: amber, width: 2, dash: null });
+  if (layout.drop.length) entries.push({ id: 'drop', label: 'Drop to the water', color: amber, width: 2, dash: [2, 2] });
+  entries.push({ id: 'counterweight', label: 'Counterweight swing', color: '#78716c', width: 1, dash: [3, 3] });
+  const below = [layout.arc, layout.flight, layout.drop, layout.counterweightArc].some((pts) => splitAtWater(pts).some((run) => run.below));
+  if (below) entries.push({ id: 'below', label: 'Below the water line', color: '#dc2626', width: 3, dash: null });
+  return entries;
+}
+
 // Pure layout for the side view, in metres (y up). Returns null when the geometry does not compute.
 export function diagramLayout(r, system = 'metric') {
   const p = r.params;

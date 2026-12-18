@@ -1,6 +1,6 @@
 import React from 'react';
 import { landingKnown, landingZoneLabel } from './ui.js';
-import { diagramDescription, diagramLayout, landingLabelPlacement, splitAtWater } from './diagram.js';
+import { diagramDescription, diagramKey, diagramLayout, landingLabelPlacement, splitAtWater } from './diagram.js';
 
 // Side view in metres (y up, flipped on render). Counterweight on the left, rider and landing to the right.
 export default function Diagram({ r, system }) {
@@ -26,6 +26,7 @@ export default function Diagram({ r, system }) {
   const zoneLabel = known && landingLabelPlacement({ left: X(r.landingZone.min), right: X(r.landingZone.max), width: W, fontSize: fs, text: zoneText });
 
   return (
+    <>
     <svg viewBox={`0 0 ${W} ${Ht}`} role="img" className="w-full h-auto bg-sky-50 rounded border border-stone-300"
       aria-label={diagramDescription(r, L, system)}>
       <rect x={0} y={Y(0)} width={W} height={yMin * -1} fill="#7dd3fc" />
@@ -58,5 +59,16 @@ export default function Diagram({ r, system }) {
       <ellipse cx={X(rider[0])} cy={Y(rider[1])} rx={riderRx} ry={riderRy} fill="#b45309" />
       <circle cx={X(0)} cy={Y(H)} r={fulcrumR} fill="#292524" />
     </svg>
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-700" aria-label="Diagram key" data-testid="diagram-key">
+      {diagramKey(L).map((e) => (
+        <li key={e.id} data-key={e.id} className="flex items-center gap-1.5">
+          <svg width="28" height="8" viewBox="0 0 28 8" aria-hidden="true" className="shrink-0">
+            <line x1="1" x2="27" y1="4" y2="4" stroke={e.color} strokeWidth={e.width * 1.5} strokeDasharray={e.dash ? e.dash.map((d) => d * 1.5).join(' ') : undefined} />
+          </svg>
+          <span>{e.label}</span>
+        </li>
+      ))}
+    </ul>
+    </>
   );
 }
