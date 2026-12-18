@@ -130,6 +130,14 @@ test('party recap is gated on party mode, completion and several passes', () => 
   assert.match(jsx, /mode === 'party' && complete && passes\.length > 1 &&\s*<ol className="card-recap"/);
 });
 
+test('drawing option changes keep the party round', () => {
+  const start = jsx.indexOf('function configure');
+  assert.ok(start >= 0);
+  const body = jsx.slice(start, jsx.indexOf('\n  }\n', start));
+  assert.match(body, /setCard\(/);
+  assert.doesNotMatch(body, /setRound/);
+});
+
 test('party table round-trips through storage text', () => {
   for (const table of [{ mode: 'solo', players: 8, round: 12 }, { mode: 'party', players: 2, round: 1 }]) {
     assert.deepEqual(parseTable(stringifyTable(table)), table);
