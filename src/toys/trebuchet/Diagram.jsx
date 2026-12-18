@@ -1,6 +1,6 @@
 import React from 'react';
-import { fmt, landingKnown, landingZoneLabel } from './ui.js';
-import { diagramLayout, landingLabelPlacement, splitAtWater } from './diagram.js';
+import { landingKnown, landingZoneLabel } from './ui.js';
+import { diagramDescription, diagramLayout, landingLabelPlacement, splitAtWater } from './diagram.js';
 
 // Side view in metres (y up, flipped on render). Counterweight on the left, rider and landing to the right.
 export default function Diagram({ r, system }) {
@@ -27,7 +27,7 @@ export default function Diagram({ r, system }) {
 
   return (
     <svg viewBox={`0 0 ${W} ${Ht}`} role="img" className="w-full h-auto bg-sky-50 rounded border border-stone-300"
-      aria-label={`Side view: fulcrum ${fmt(H, 'length', system)} high${known ? `, lands about ${fmt(r.landingDistance, 'length', system)} out` : ''}${drop.length ? `, dropping ${fmt(drop[0][1], 'length', system)} from the swing apex` : ''}`}>
+      aria-label={diagramDescription(r, L, system)}>
       <rect x={0} y={Y(0)} width={W} height={yMin * -1} fill="#7dd3fc" />
       <line x1={0} x2={W} y1={Y(0)} y2={Y(0)} stroke="#0369a1" strokeWidth={sw * 2} />
       <text x={waterLabel.x} y={Y(waterLabel.y)} fontSize={fs} fill="#075985">{waterLabel.text}</text>

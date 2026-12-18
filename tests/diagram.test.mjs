@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
 import { fmt, fromQuery, landingZoneLabel } from '../src/toys/trebuchet/ui.js';
-import { diagramLayout, landingLabelPlacement, splitAtWater } from '../src/toys/trebuchet/diagram.js';
+import { diagramDescription, diagramLayout, landingLabelPlacement, splitAtWater } from '../src/toys/trebuchet/diagram.js';
 
 const cases = {
   default: '',
@@ -141,4 +141,26 @@ test('wide pendulum view makes room for the fulcrum and water-line labels', () =
   assert.ok(L.fulcrumLabel.y + 0.75 * fs <= L.yMax, 'fulcrum label ascent inside the view');
   assert.ok(L.waterLabel.y + 0.75 * fs < 0, 'water label sits below the water line');
   assert.ok(L.waterLabel.y - 0.25 * fs >= L.yMin, 'water label descent inside the view');
+});
+
+test('diagramDescription: pendulum, ballistic, fallback and unknown landings', () => {
+  const describe = (q) => {
+    const { params, system } = fromQuery(q);
+    const r = computeLobber(params);
+    return diagramDescription(r, diagramLayout(r, system), system);
+  };
+  const pendulum = describe('');
+  assert.match(pendulum, /^Side view: fulcrum [\d.]+ m high, lands about [\d.]+ m out, dropping [\d.]+ m from the swing apex$/);
+  const ballistic = '?enableRelease=1&counterWeight=1000&releaseAngle=30';
+  const metric = describe(ballistic);
+  assert.match(metric, /released at 30\.0° from [\d.-]+ m up, peaking at [\d.]+ m, lands about [\d.]+ m out$/);
+  assert.doesNotMatch(metric, /dropping/);
+  const imperial = describe(`${ballistic}&u=imp`);
+  assert.match(imperial, /released at 30\.0° from [\d.-]+ ft up, peaking at [\d.]+ ft, lands about [\d.]+ ft out$/);
+  const fallback = describe('?enableRelease=1&releaseAngle=90');
+  assert.match(fallback, /dropping [\d.]+ m from the swing apex/);
+  assert.doesNotMatch(fallback, /released at|peaking/);
+  const underground = describe(cases.underground);
+  assert.doesNotMatch(underground, /lands|peaking|released/);
+  for (const q of [...Object.values(cases), ballistic]) for (const u of ['', '&u=imp']) assert.doesNotMatch(describe(q + (q ? u : u.replace('&', '?'))), /NaN|undefined|Infinity/);
 });
