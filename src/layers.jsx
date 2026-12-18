@@ -89,7 +89,6 @@ export default function App() {
 
   function configure(change) {
     setCard(newCard(newSeed(), { theme, exercise, wildness, ...change }));
-    setRound(1);
   }
 
   async function copy(link) {
