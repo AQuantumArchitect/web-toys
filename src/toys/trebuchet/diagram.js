@@ -1,4 +1,5 @@
 import { G } from './constants.js';
+import { fmt } from './ui.js';
 
 const RAD = Math.PI / 180;
 const STEPS = 24;
@@ -31,7 +32,7 @@ export function splitAtWater(points) {
 }
 
 // Pure layout for the side view, in metres (y up). Returns null when the geometry does not compute.
-export function diagramLayout(r) {
+export function diagramLayout(r, system = 'metric') {
   const p = r.params;
   const { longArm, shortArm, radius, maxSwingAngle } = r.geometry;
   if (![longArm, shortArm, radius, r.landingZone.max, maxSwingAngle].every(Number.isFinite)) return null;
@@ -80,10 +81,16 @@ export function diagramLayout(r) {
   const frameMargin = 0.5;
   const xMax = Math.max(Math.max(r.landingZone.max, ...xs, longArm) + 1, frameRight[0] + frameMargin);
   const xMin = Math.min(-Math.max(shortArm, 2) - 1.5, frameLeft[0] - frameMargin);
-  const yMax = Math.max(H + shortArm * Math.sin(a), H, ...ys, r.maxHeight || 0) + 1;
+  // Label text scales with the view width; the vertical bounds then make room for it (0.75 em ascent, 0.25 em descent).
+  const fontSize = (xMax - xMin) / 38;
+  const fulcrumText = `fulcrum ${fmt(H, 'length', system)}`;
+  const fulcrumLabel = { x: 0.5, y: H + 0.6, text: fulcrumText };
+  const waterLabel = { x: 0.2, y: -Math.max(0.5, 0.75 * fontSize + 0.15), text: 'water line' };
+  const yMax = Math.max(H + shortArm * Math.sin(a), H, ...ys, r.maxHeight || 0) + 1,
+    yTop = Math.max(yMax, fulcrumLabel.y + 0.75 * fontSize + 0.1);
   const lowest = Math.min(...ys);
-  const yMin = lowest < -0.4 ? lowest - 0.8 : -1.2;
-  return { xMin, xMax, yMin, yMax, arc, flight, drop, counterweightArc, longEnd, shortEnd, rider, frameLeft, frameRight, H, ballistic: !!ballistic };
+  const yMin = Math.min(lowest < -0.4 ? lowest - 0.8 : -1.2, waterLabel.y - 0.25 * fontSize - 0.1);
+  return { xMin, xMax, yMin, yMax: yTop, fontSize, fulcrumLabel, waterLabel, arc, flight, drop, counterweightArc, longEnd, shortEnd, rider, frameLeft, frameRight, H, ballistic: !!ballistic };
 }
 
 // Place the landing-zone label (view coordinates). Start-anchored at the zone's left end when it fits;
