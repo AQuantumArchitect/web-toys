@@ -101,13 +101,25 @@
     await paint();
     const cw = doc.querySelector('#f-counterWeight');
     const setter = Object.getOwnPropertyDescriptor(frame.contentWindow.HTMLInputElement.prototype, 'value').set;
+    assert(!doc.querySelector('[data-testid="summary-bar"]'), 'Summary bar should be hidden while the summary is visible');
+    cw.scrollIntoView();
     cw.focus();
+    await paint();
+    await paint();
     for (const typed of ['3', '30', '300']) {
       setter.call(cw, typed);
       cw.dispatchEvent(new frame.contentWindow.Event('input', { bubbles: true }));
       await paint();
       assert(cw.value === typed, 'Counterweight field rewrote typed "' + typed + '" as "' + cw.value + '"');
     }
+    const bar = doc.querySelector('[data-testid="summary-bar"]');
+    assert(bar && bar.getAttribute('aria-hidden') === 'true', 'Summary bar should show once the summary scrolls away');
+    assert(bar.textContent.includes(summary.textContent.trim()), 'Bar text should match the main summary');
+    const br = bar.getBoundingClientRect(), cr = cw.getBoundingClientRect();
+    assert(br.height > 0 && (cr.bottom <= br.top || cr.top >= br.bottom), 'Summary bar covers the focused counterweight field');
+    cw.scrollIntoView({ block: 'end' });
+    await paint();
+    assert(cw.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top, 'scrollIntoView leaves the field under the bar');
     cw.blur();
     await paint();
     assert(cw.value === '300' && query().get('counterWeight') === '300', 'Blur should leave counterWeight=300');
