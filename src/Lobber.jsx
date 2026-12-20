@@ -107,11 +107,27 @@ export default function Lobber() {
   const showBar = !summaryVisible;
   // Reserve the bar's height so it never covers a focused field or the footer.
   useLayoutEffect(() => {
-    const h = showBar && barRef.current ? Math.ceil(barRef.current.getBoundingClientRect().height) : 0;
-    setBarHeight(h);
     const root = document.documentElement;
-    root.style.scrollPaddingBottom = h ? `${h + 8}px` : '';
-    return () => { root.style.scrollPaddingBottom = ''; };
+    const measure = () => {
+      const el = barRef.current;
+      const h = showBar && el ? Math.ceil(el.getBoundingClientRect().height) : 0;
+      setBarHeight(h);
+      root.style.scrollPaddingBottom = h ? `${h + 8}px` : '';
+    };
+    measure();
+    // Re-measure when the bar's rendered size changes (rotation, resize, zoom, crossing lg).
+    const bar = barRef.current;
+    let ro = null;
+    if (showBar && bar && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(measure);
+      ro.observe(bar);
+    }
+    window.addEventListener('resize', measure);
+    return () => {
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', measure);
+      root.style.scrollPaddingBottom = '';
+    };
   }, [showBar, summary, overallText]);
   const share = async () => {
     clearTimer();

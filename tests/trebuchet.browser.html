@@ -120,6 +120,22 @@
     cw.scrollIntoView({ block: 'end' });
     await paint();
     assert(cw.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top, 'scrollIntoView leaves the field under the bar');
+    for (const w of ['320px', '390px', '700px', '320px']) {
+      frame.setAttribute('width', parseInt(w, 10));
+      await paint();
+      await paint();
+      const b = doc.querySelector('[data-testid="summary-bar"]');
+      assert(b, 'Summary bar should stay mounted at ' + w);
+      const h = Math.ceil(b.getBoundingClientRect().height);
+      assert(h > 0, 'Summary bar should be showing at ' + w);
+      const pad = parseFloat(doc.querySelector('.min-h-screen').style.paddingBottom) || 0;
+      assert(pad === h, 'Padding-bottom ' + pad + ' should equal bar height ' + h + ' at ' + w);
+      cw.scrollIntoView({ block: 'end' });
+      await paint();
+      assert(cw.getBoundingClientRect().bottom <= b.getBoundingClientRect().top, 'Field sits under the bar at ' + w);
+    }
+    frame.setAttribute('width', '390');
+    await paint();
     cw.blur();
     await paint();
     assert(cw.value === '300' && query().get('counterWeight') === '300', 'Blur should leave counterWeight=300');
