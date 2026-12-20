@@ -405,3 +405,13 @@ test('clearZoneText gives a range for default params and N/A when the apex is un
     for (const system of ['metric', 'imperial'])
       assert.equal(clearZoneText(computeLobber(params), system), 'Clear zone: N/A for this geometry.');
 });
+
+test('compact summary bar reuses summaryLine and stays silent', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  assert.ok(page.includes('const summary = summaryLine(r, system)'));
+  const bar = page.slice(page.indexOf('{showBar && ('));
+  assert.ok(bar.includes('aria-hidden="true"') && bar.includes('{summary}') && bar.includes('lg:hidden'));
+  assert.ok(page.includes('IntersectionObserver'));
+  assert.equal(page.match(/role="status"/g).length, 2);
+  assert.ok(/role="status"[^>]*data-testid="summary-status"/.test(page) && page.includes('className="sr-only" role="status" aria-atomic="true" data-testid="summary-status"'));
+});

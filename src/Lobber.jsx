@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
 import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, bandValueText, clearZoneText, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, parseDraft, rangeText, releaseHint, round, summaryLine, toDisplay, toMetric, toQuery, unitFor, warningText } from './toys/trebuchet/ui.js';
@@ -91,6 +91,27 @@ export default function Lobber() {
     const t = setTimeout(() => setAnnouncement(`${summary}. Overall ${overallText}.`), 500);
     return () => clearTimeout(t);
   }, [summary, overallText]);
+  // Compact bar for small screens: only once the main summary has scrolled away.
+  const summaryRef = useRef(null);
+  const barRef = useRef(null);
+  const [summaryVisible, setSummaryVisible] = useState(true);
+  const [barHeight, setBarHeight] = useState(0);
+  useEffect(() => {
+    const el = summaryRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver((entries) => setSummaryVisible(entries[entries.length - 1].isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const showBar = !summaryVisible;
+  // Reserve the bar's height so it never covers a focused field or the footer.
+  useLayoutEffect(() => {
+    const h = showBar && barRef.current ? Math.ceil(barRef.current.getBoundingClientRect().height) : 0;
+    setBarHeight(h);
+    const root = document.documentElement;
+    root.style.scrollPaddingBottom = h ? `${h + 8}px` : '';
+    return () => { root.style.scrollPaddingBottom = ''; };
+  }, [showBar, summary, overallText]);
   const share = async () => {
     clearTimer();
     setCopied(false);
@@ -104,7 +125,7 @@ export default function Lobber() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
+    <div className="min-h-screen bg-stone-50 text-stone-900" style={barHeight ? { paddingBottom: barHeight } : undefined}>
       <a className="skip-link" href="#lobber-content">Skip to content</a>
       <main id="lobber-content" tabIndex={-1} className="max-w-5xl mx-auto px-4 py-4 space-y-4">
         <header className="flex items-baseline justify-between gap-2 flex-wrap">
@@ -120,7 +141,7 @@ export default function Lobber() {
           <p className="text-stone-700">{NOTICE.origin}</p>
         </section>
 
-        <section className={`border-2 rounded p-3 ${LEVEL_STYLE[r.overall]}`}>
+        <section ref={summaryRef} className={`border-2 rounded p-3 ${LEVEL_STYLE[r.overall]}`}>
           <p className="text-lg font-semibold" data-testid="summary">{summary}</p>
           <p className="text-sm">Overall: {LEVEL_ICON[r.overall]} {LEVEL_TEXT[r.overall]}. “Peak g” is what a rider feels at the bottom of the swing (centripetal + 1 g of gravity).</p>
         </section>
@@ -211,6 +232,11 @@ export default function Lobber() {
         </div>
       </main>
       <SiteFooter />
+      {showBar && (
+        <div ref={barRef} aria-hidden="true" data-testid="summary-bar" className={`lg:hidden fixed inset-x-0 bottom-0 z-40 border-t-2 px-4 py-2 text-sm ${LEVEL_STYLE[r.overall]}`}>
+          <span className="font-semibold">{summary}</span> <span className="font-bold whitespace-nowrap">{LEVEL_ICON[r.overall]} {overallText}</span>
+        </div>
+      )}
     </div>
   );
 }
