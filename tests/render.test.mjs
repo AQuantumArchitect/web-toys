@@ -293,3 +293,13 @@ test('Lobber renders a diagram key that adds below-water only on collision', () 
   assert.deepEqual(keys(''), ['arc', 'drop', 'counterweight']);
   assert.ok(keys('?fulcrumHeight=3&armLength=12&armRatio=1.5').includes('below'));
 });
+
+test('Lobber compact summary bar is aria-hidden and hidden on first paint', () => {
+  for (const query of ['', '?u=imp', undergroundQuery]) {
+    const markup = renderLobber(query);
+    const bar = markup.match(/<div[^>]*data-testid="summary-bar"[^>]*>/);
+    if (bar) assert.match(bar[0], /aria-hidden="true"/);
+    assert.ok(!bar || /hidden/.test(bar[0]));
+    assert.doesNotMatch(markup, /NaN|undefined/);
+  }
+});
