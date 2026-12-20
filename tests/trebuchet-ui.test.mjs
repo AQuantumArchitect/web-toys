@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { classify, computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, bandValueText, marginText, summaryLine, clearZoneText, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, rangeText, releaseHint, warningText, heuristicsNote } from '../src/toys/trebuchet/ui.js';
+import { NOTICE, fromQuery, toQuery, bandValueText, marginText, summaryLine, clearZoneText, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, toDisplay, toMetric, round } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -404,6 +404,26 @@ test('clearZoneText gives a range for default params and N/A when the apex is un
   for (const params of [underground, { ...underground, enableRelease: true, releaseAngle: 0 }, { fulcrumHeight: 6.5, startAngle: 0 }])
     for (const system of ['metric', 'imperial'])
       assert.equal(clearZoneText(computeLobber(params), system), 'Clear zone: N/A for this geometry.');
+});
+
+test('sliderSpec keeps imperial slider positions inside the metric range', () => {
+  for (const spec of PARAM_SPECS) {
+    assert.deepEqual(sliderSpec(spec, 'metric'), { min: spec.min, max: spec.max, step: spec.step }, spec.key);
+    for (const system of ['metric', 'imperial']) {
+      const { min, max, step } = sliderSpec(spec, system);
+      assert.ok(min < max && step > 0, spec.key);
+      const n = Math.round((max - min) / step);
+      for (let i = 0; i <= n; i++) {
+        const pos = round(min + i * step, 6);
+        const m = toMetric(pos, spec.kind, system);
+        assert.ok(m >= spec.min - 1e-9 && m <= spec.max + 1e-9, `${spec.key} ${system} ${pos}`);
+        const clamped = Math.min(spec.max, Math.max(spec.min, m));
+        const back = fromQuery(toQuery({ ...DEFAULT_PARAMS, [spec.key]: clamped }, system));
+        assert.equal(round(toDisplay(back.params[spec.key], spec.kind, system), 2), round(pos, 2), `${spec.key} ${system} round trip`);
+      }
+    }
+  }
+  assert.deepEqual(sliderSpec(PARAM_SPECS.find((s) => s.key === 'counterWeight'), 'imperial'), { min: 30, max: 4400, step: 10 });
 });
 
 test('compact summary bar reuses summaryLine and stays silent', () => {

@@ -59,6 +59,22 @@ export function parseDraft(text, spec, system) {
   return { value, inRange: value === metric };
 }
 
+// Imperial slider steps per field (display units); every other field keeps its metric step.
+const IMPERIAL_STEP = { armLength: 0.5, counterWeight: 10, projectileWeight: 1, slingLength: 0.5, fulcrumHeight: 0.5 };
+
+// Slider min/max/step in display units. Imperial ends round inward onto the step
+// grid, so every slider position converts back to a metric value inside the spec range.
+export function sliderSpec(spec, system) {
+  const step = system === 'imperial' ? IMPERIAL_STEP[spec.key] : undefined;
+  if (!step) return { min: spec.min, max: spec.max, step: spec.step };
+  const snap = (v, f) => round(f(toDisplay(v, spec.kind, system) / step) * step, 6);
+  return {
+    min: snap(spec.min, (x) => Math.ceil(x - 1e-9)),
+    max: snap(spec.max, (x) => Math.floor(x + 1e-9)),
+    step,
+  };
+}
+
 // Allowed range in the current units, rounded inward so both ends are typeable.
 export function rangeText(spec, system) {
   const [u] = unitFor(spec.kind, system);

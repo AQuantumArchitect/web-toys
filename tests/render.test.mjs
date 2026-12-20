@@ -236,6 +236,16 @@ test('Lobber sliders announce values in the selected units', () => {
   assert.ok(texts('?u=imp').every((v) => !/ (m|kg)$/.test(v)));
 });
 
+test('Lobber imperial sliders run in lb and ft', () => {
+  const tag = (query) => renderLobber(query).match(/<input type="range" aria-label="Counterweight slider"[^>]*>/)[0];
+  const attr = (t, a) => t.match(new RegExp(` ${a}="([^"]*)"`))[1];
+  const imp = tag('?u=imp&counterWeight=500');
+  assert.deepEqual(['min', 'max', 'step'].map((a) => attr(imp, a)), ['30', '4400', '10']);
+  assert.equal(attr(imp, 'value'), '1102.31');
+  const met = tag('?counterWeight=500');
+  assert.deepEqual(['min', 'max', 'step', 'value'].map((a) => attr(met, a)), ['10', '2000', '10', '500']);
+});
+
 test('Lobber diagram markers scale with wide views', () => {
   const view = (q) => {
     const markup = renderLobber(q);
