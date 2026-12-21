@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
 import { fmt, fromQuery, landingZoneLabel } from '../src/toys/trebuchet/ui.js';
-import { diagramDescription, diagramKey, diagramLayout, landingLabelPlacement, splitAtWater } from '../src/toys/trebuchet/diagram.js';
+import { diagramDescription, diagramKey, diagramLayout, distanceTicks, landingLabelPlacement, splitAtWater } from '../src/toys/trebuchet/diagram.js';
 
 const cases = {
   default: '',
@@ -141,6 +141,23 @@ test('wide pendulum view makes room for the fulcrum and water-line labels', () =
   assert.ok(L.fulcrumLabel.y + 0.75 * fs <= L.yMax, 'fulcrum label ascent inside the view');
   assert.ok(L.waterLabel.y + 0.75 * fs < 0, 'water label sits below the water line');
   assert.ok(L.waterLabel.y - 0.25 * fs >= L.yMin, 'water label descent inside the view');
+});
+
+test('distance ticks: round steps from the base, labels dropped where they would collide', () => {
+  const ticks = (q) => {
+    const { params, system } = fromQuery(q);
+    return distanceTicks(diagramLayout(computeLobber(params), system), system);
+  };
+  const shown = (list) => list.map((t) => (t.labelled ? t.text : `(${t.text})`));
+  assert.deepEqual(shown(ticks('')), ['0 m', '2 m', '4 m', '6 m', '8 m', '10 m']);
+  assert.deepEqual(shown(ticks('?u=imp')), ['0 ft', '10 ft', '20 ft', '30 ft']);
+  assert.ok(Math.abs(ticks('?u=imp')[1].x - 3.048) < 1e-3, '10 ft sits at 3.048 m');
+  // In the wider ballistic view the base label would touch the water-line label, so only its tick is drawn.
+  assert.deepEqual(shown(ticks('?u=imp&enableRelease=1&counterWeight=1000&releaseAngle=30')), ['(0 ft)', '20 ft', '40 ft', '60 ft']);
+  // Decimal steps print without float noise.
+  const L = { xMin: -0.5, xMax: 1.05, fontSize: 0.02, waterLabel: { x: 0, y: -0.1, text: 'water line' } };
+  assert.deepEqual(distanceTicks(L, 'metric').map((t) => t.text), ['0 m', '0.2 m', '0.4 m', '0.6 m', '0.8 m', '1 m']);
+  assert.deepEqual(distanceTicks(null), []);
 });
 
 test('diagramDescription: pendulum, ballistic, fallback and unknown landings', () => {

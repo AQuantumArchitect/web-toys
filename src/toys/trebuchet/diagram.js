@@ -1,8 +1,11 @@
 import { G } from './constants.js';
-import { fmt, landingKnown } from './ui.js';
+import { fmt, landingKnown, unitFor } from './ui.js';
 
 const RAD = Math.PI / 180;
 const STEPS = 24;
+const TICK_EM = 0.6; // distance tick length below the water line, in ems
+const CHAR_EM = 0.6; // estimated label width per character, in ems (as in landingLabelPlacement)
+const LABEL_GAP_EM = 0.4; // clear space kept between neighbouring labels, in ems
 
 // Split a polyline into runs above and below the water line (y = 0), interpolating the crossings.
 export function splitAtWater(points) {
@@ -99,21 +102,75 @@ export function diagramLayout(r, system = 'metric') {
   const fontSize = (xMax - xMin) / 38;
   const fulcrumText = `fulcrum ${fmt(H, 'length', system)}`;
   const fulcrumLabel = { x: 0.5, y: H + 0.6, text: fulcrumText };
-  const waterLabel = { x: 0.2, y: -Math.max(0.5, 0.75 * fontSize + 0.15), text: 'water line' };
+  // Distance ticks hang below the water line; their labels share the water-line label's row, under the tick ends.
+  const tickLength = TICK_EM * fontSize;
+  const waterLabel = { x: 0.2, y: -Math.max(0.5, tickLength + 0.75 * fontSize + 0.15), text: 'water line' };
   const yMax = Math.max(H + shortArm * Math.sin(a), H, ...ys, r.maxHeight || 0) + 1,
     yTop = Math.max(yMax, fulcrumLabel.y + 0.75 * fontSize + 0.1);
   const lowest = Math.min(...ys);
   const yMin = Math.min(lowest < -0.4 ? lowest - 0.8 : -1.2, waterLabel.y - 0.25 * fontSize - 0.1);
-  return { xMin, xMax, yMin, yMax: yTop, fontSize, fulcrumLabel, waterLabel, arc, flight, drop, counterweightArc, longEnd, shortEnd, rider, frameLeft, frameRight, H, ballistic: !!ballistic };
+  return { xMin, xMax, yMin, yMax: yTop, fontSize, tickLength, fulcrumLabel, waterLabel, arc, flight, drop, counterweightArc, longEnd, shortEnd, rider, frameLeft, frameRight, H, ballistic: !!ballistic };
 }
 
 // Place the landing-zone label (view coordinates). Start-anchored at the zone's left end when it fits;
 // otherwise end-anchored at the zone's right end, and never left of the view. Width is estimated at 0.6 em per character.
 export function landingLabelPlacement({ left, right, width, fontSize, text }) {
-  const textWidth = text.length * fontSize * 0.6;
+  const textWidth = text.length * fontSize * CHAR_EM;
   if (left + textWidth <= width) return { x: left, anchor: 'start' };
   if (right - textWidth >= 0) return { x: Math.min(right, width), anchor: 'end' };
   return { x: 0, anchor: 'start' };
+}
+
+// Distance scale along the water line: ticks from the base (x = 0) to the view's right edge, positions in metres.
+// The step is 1, 2 or 5 x 10^k in display units (m or ft) and gives 3 to 8 ticks; it takes the most ticks, up to 6,
+// whose centred labels clear each other, else the fewest. Labels sit in the water-line label's row; a label that would
+// leave the view, touch the water-line label or crowd the previous label is dropped and its tick stays unlabelled.
+export function distanceTicks(layout, system = 'metric') {
+  if (!layout) return [];
+  const { xMin, xMax, fontSize: fs, waterLabel } = layout;
+  const [unit, factor] = unitFor('length', system);
+  const span = xMax * factor;
+  if (![xMin, xMax, fs, span].every(Number.isFinite) || span <= 0 || fs <= 0) return [];
+  const textWidth = (text) => text.length * fs * CHAR_EM;
+  const gap = LABEL_GAP_EM * fs;
+  const scale = (m, e) => {
+    const count = Math.floor(span / (m * 10 ** e) + 1e-9) + 1;
+    // Whole multiples of the step, without binary float noise in the decimals.
+    const value = (k) => (e >= 0 ? k * m * 10 ** e : Number(((k * m) / 10 ** -e).toFixed(-e)));
+    let widest = 0;
+    for (let k = 0; k < count; k++) widest = Math.max(widest, textWidth(`${value(k)} ${unit}`));
+    const fits = (m * 10 ** e) / factor >= widest + gap;
+    return { count, value, fits };
+  };
+  const options = [];
+  for (let e = Math.floor(Math.log10(span / 8)); e <= Math.ceil(Math.log10(span / 2)); e++) {
+    for (const m of [1, 2, 5]) {
+      const s = scale(m, e);
+      if (s.count >= 3 && s.count <= 8) options.push(s);
+    }
+  }
+  if (!options.length) return [];
+  options.sort((a, b) => b.count - a.count);
+  const pick = options.find((s) => s.fits && s.count <= 6) || options[options.length - 1];
+
+  const W = xMax - xMin;
+  const waterLeft = waterLabel ? waterLabel.x : -Infinity;
+  const waterRight = waterLabel ? waterLabel.x + textWidth(waterLabel.text) : -Infinity;
+  let lastRight = -Infinity;
+  const ticks = [];
+  for (let k = 0; k < pick.count; k++) {
+    const value = pick.value(k);
+    const x = value / factor;
+    const text = `${value} ${unit}`;
+    const half = textWidth(text) / 2;
+    const left = x - xMin - half;
+    const right = x - xMin + half;
+    const clearsWater = right + gap <= waterLeft || left >= waterRight + gap;
+    const labelled = left >= 0 && right <= W && clearsWater && left >= lastRight + gap;
+    if (labelled) lastRight = right;
+    ticks.push({ x, value, text, labelled });
+  }
+  return ticks;
 }
 
 // Accessible name for the side view. A drawn ballistic flight reports where the rider is released and how high
