@@ -6,7 +6,7 @@ Roll three things to make one drawing. Any entity can land on any pass. The job 
 2. **Mid detail.** Borrow structure or skin from the second entity. A telephone could turn those wings into two cupped earpieces, or give each wing a rotary dial.
 3. **Fine detail.** Look closely at the third entity. A geode could leave tiny facets along the wing edges or a few crystals at the antenna tips.
 
-Each card names the entity and its job. Open **Feature hints** for two things to look for at that scale. Two artists can start with the same card and find entirely different features. Open `/shape-then-style/?seed=56059` to play the illustrated teapot, fern and moth card from the beginning.
+Each card names the entity and its job. Open **Feature hints** for two things to look for at that scale. Two artists can start with the same card and find entirely different features. Open `/shape-then-style/?seed=113436` to play the illustrated teapot, fern and moth card from the beginning.
 
 ## Playing a round
 

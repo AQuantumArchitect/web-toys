@@ -14,7 +14,7 @@
   async function check() {
     sessionStorage.removeItem(TABLE_KEY);
     const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
-    frame.src = '/layers/?seed=56059';
+    frame.src = '/layers/?seed=113436';
     await loaded;
     // The legacy entry redirects, then the new entry mounts the app.
     const deadline = performance.now() + 10000;

@@ -66,10 +66,10 @@ test('a link replays revealed entities, settings, rerolls and subsequent reveals
 });
 
 test('the illustrated seed replays its three entities one reveal at a time', () => {
-  const first = readUrl('?seed=56059');
+  const first = readUrl('?seed=113436');
   const final = advanceCard(advanceCard(first));
   assert.deepEqual(final.results.map((r) => r.word), ['Teapot', 'Fern', 'Moth']);
-  assert.deepEqual(final, readUrl('?seed=56059&draw=0.0.0'));
+  assert.deepEqual(final, readUrl('?seed=113436&draw=0.0.0'));
 });
 
 test('legacy links keep seed, filter and depth while malformed options fall back', () => {

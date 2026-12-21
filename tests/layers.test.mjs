@@ -48,6 +48,17 @@ test('packs filter the shared pool by tag and count distinct reachable ordered t
   }
 });
 
+test('every theme-pack kingdom offers at least two entities', () => {
+  for (const id of Object.keys(themes)) {
+    const { entities, branches } = getCollection(id);
+    assert.ok(entities.length >= 10, `${id} has ${entities.length} entities`);
+    for (const [kingdom, branch] of Object.entries(branches)) {
+      const words = new Set(Object.values(branch).flat().map((e) => e.word));
+      assert.ok(words.size >= 2, `${id} ${kingdom} has only ${[...words].join(', ')}`);
+    }
+  }
+});
+
 function run(seed, table, wildness) {
   const rng = makeRng(seed);
   const results = [];
