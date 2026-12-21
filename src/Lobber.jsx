@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
-import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, bandValueText, clearZoneText, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, parseDraft, rangeText, sliderSpec, releaseHint, round, summaryLine, toDisplay, toMetric, toQuery, unitFor, warningText } from './toys/trebuchet/ui.js';
+import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, bandValueText, clearZoneText, commitDraft, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, rangeText, shownValue, sliderSpec, releaseHint, summaryLine, toMetric, toQuery, typingValue, unitFor, warningText } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
 import SiteFooter from './SiteFooter.jsx';
 
@@ -15,20 +15,22 @@ const LEVEL_ICON = { safe: '✓', caution: '!', danger: '✕', unknown: '?' };
 
 function Field({ spec, value, system, onChange, extraHint }) {
   const [unit] = unitFor(spec.kind, system);
-  const shown = round(toDisplay(value, spec.kind, system), 2);
+  const shown = shownValue(value, spec, system);
   const slider = sliderSpec(spec, system);
   const [draft, setDraft] = useState(String(shown));
   const editing = useRef(false);
+  const base = useRef(value); // value when focused, restored if its shown number is typed back in
   // Resync from outside changes (slider, Reset, units, URL), never mid-edit.
   useEffect(() => { if (!editing.current) setDraft(String(shown)); }, [shown]);
   const id = `f-${spec.key}`;
   const hintId = `${id}-range`;
   const extraId = `${id}-reach`;
+  // Only a real edit commits; an untouched draft would drift through rounding.
   const commit = () => {
-    const { value: v } = parseDraft(draft, spec, system);
+    const v = commitDraft(draft, value, spec, system);
     if (v === null) return setDraft(String(shown));
     onChange(v);
-    setDraft(String(round(toDisplay(v, spec.kind, system), 2)));
+    setDraft(String(shownValue(v, spec, system)));
   };
   return (
     <div>
@@ -37,11 +39,11 @@ function Field({ spec, value, system, onChange, extraHint }) {
         <input type="range" aria-label={`${spec.label} slider`} aria-valuetext={fmt(value, spec.kind, system)} className="flex-1 min-w-0" min={slider.min} max={slider.max} step={slider.step} value={shown}
           onChange={(e) => onChange(Math.min(spec.max, Math.max(spec.min, toMetric(Number(e.target.value), spec.kind, system))))} />
         <input id={id} type="number" step="any" inputMode="decimal" aria-describedby={extraHint ? `${hintId} ${extraId}` : hintId} className="w-24 border border-stone-400 rounded px-2 py-1 text-right" value={draft}
-          onFocus={() => { editing.current = true; }}
+          onFocus={() => { editing.current = true; base.current = value; }}
           onChange={(e) => {
             setDraft(e.target.value);
-            const { value: v, inRange } = parseDraft(e.target.value, spec, system);
-            if (inRange) onChange(v);
+            const v = typingValue(e.target.value, value, base.current, spec, system);
+            if (v !== null) onChange(v);
           }}
           onKeyDown={(e) => { if (e.key === 'Enter') commit(); }}
           onBlur={() => { editing.current = false; commit(); }} />

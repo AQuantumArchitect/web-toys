@@ -144,7 +144,27 @@
     validNumbers('Metric after typing');
     clickButton('Reset');
     await paint();
-    status.textContent = 'Passed the 390px layout, number inputs, typing, URL and share-link fallback checks.';
+    clickButton('imperial');
+    await paint();
+    assert(win.location.search === '?u=imp', 'Imperial defaults should give ?u=imp, got ' + win.location.search);
+    const before = summary.textContent;
+    const fields = [...doc.querySelectorAll('input[type="number"]')].filter((el) => el.getClientRects().length);
+    assert(fields.length === 8, 'Expected 8 visible number fields with release off, found ' + fields.length);
+    for (const el of fields) {
+      const shown = el.value;
+      el.focus();
+      await paint();
+      el.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await paint();
+      el.blur();
+      await paint();
+      assert(el.value === shown, el.id + ' changed from ' + shown + ' to ' + el.value + ' without an edit');
+      assert(win.location.search === '?u=imp', 'Focus, Enter and blur on ' + el.id + ' changed the URL to ' + win.location.search);
+    }
+    assert(summary.textContent === before, 'Unedited fields changed the summary');
+    clickButton('metric');
+    await paint();
+    status.textContent = 'Passed the 390px layout, number inputs, typing, unedited imperial focus/blur, URL and share-link fallback checks.';
   }
   check().catch((error) => {
     status.textContent = 'Failed · ' + error.message;

@@ -47,7 +47,7 @@ Earlier in the session Luke said the 4 g pendulum threshold "was fine" and "a 10
 1. Every safety number is displayed and highlighted, not just a colour.
 2. Roll-up summary at top: "lands at 8.5 m ± 2.1 m at 9.1 m/s, peak 2.8 g".
 3. Calculations complete before render (no undefined on first paint); checkbox is a boolean.
-4. Number fields never rewrite what is being typed: only in-range values commit while typing, clamping happens on blur/Enter, and each field shows its range in the current units.
+4. Number fields never rewrite what is being typed: only in-range values commit while typing, clamping happens on blur/Enter, and each field shows its range in the current units. Only a real edit commits: focusing and leaving a field (or pressing Enter) without changing the shown number, or typing the shown number back in, leaves the stored value and the URL alone, so imperial and 2-decimal rounding never drift the value.
 
 ## Nice to have
 - Side-view SVG of the frame, arm, sling and the arc with the landing zone shaded.
@@ -57,4 +57,4 @@ Earlier in the session Luke said the 4 g pendulum threshold "was fine" and "a 10
 
 ## Checking Kid Lobber
 
-Run `npm run build` and `npm test`. With `npm run dev` running, open `/tests/trebuchet.browser.html` for the rendered 390px check. It checks the initial summary and horizontal bounds, that the compact summary bar appears off-screen and clears the focused counterweight field, validates number fields in both unit systems, and exercises the mode toggle, units toggle and Reset with URL sync. The browser check also covers the bar re-measuring after a viewport resize.
+Run `npm run build` and `npm test`. With `npm run dev` running, open `/tests/trebuchet.browser.html` for the rendered 390px check. It checks the initial summary and horizontal bounds, that the compact summary bar appears off-screen and clears the focused counterweight field, validates number fields in both unit systems, checks that focusing, pressing Enter in and leaving every imperial field without editing keeps the URL at `?u=imp`, and exercises the mode toggle, units toggle and Reset with URL sync. The browser check also covers the bar re-measuring after a viewport resize.

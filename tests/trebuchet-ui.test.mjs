@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { classify, computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, bandValueText, marginText, summaryLine, clearZoneText, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, toDisplay, toMetric, round } from '../src/toys/trebuchet/ui.js';
+import { NOTICE, fromQuery, toQuery, bandValueText, marginText, summaryLine, clearZoneText, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, commitDraft, isShownDraft, shownValue, typingValue, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, toDisplay, toMetric, round } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -250,6 +250,104 @@ test('parseDraft converts imperial lengths', () => {
 test('parseDraft rejects empty/garbage', () => {
   for (const t of ['', '  ', 'abc', '-', '1e', undefined])
     assert.deepEqual(parseDraft(t, spec('counterWeight'), 'metric'), { value: null, inRange: false });
+});
+
+test('commitDraft leaves the value alone when the draft is the shown number', () => {
+  for (const s of PARAM_SPECS) {
+    const imperialStep = sliderSpec(s, 'imperial');
+    const values = [
+      DEFAULT_PARAMS[s.key],
+      toMetric(imperialStep.min + imperialStep.step, s.kind, 'imperial'), // an imperial slider step
+      round(s.min + (s.max - s.min) / 3, 3), // a 3-decimal URL value
+      s.min,
+      s.max,
+    ];
+    for (const system of ['metric', 'imperial'])
+      for (const value of values) {
+        const text = String(shownValue(value, s, system));
+        assert.equal(commitDraft(text, value, s, system), null, `${s.key} ${system} ${value} shown as ${text}`);
+        assert.equal(commitDraft(` ${text} `, value, s, system), null, `${s.key} ${system} padded`);
+        assert.equal(isShownDraft(text, value, s, system), true);
+      }
+  }
+});
+
+test('commitDraft covers the drift cases from the issue', () => {
+  const arm = spec('armLength');
+  assert.equal(shownValue(5, arm, 'imperial'), 16.4);
+  assert.equal(commitDraft('16.4', 5, arm, 'imperial'), null);
+  assert.equal(commitDraft('16.40', 5, arm, 'imperial'), null);
+  const fifteenFt = toMetric(15, 'length', 'imperial');
+  assert.equal(commitDraft('4.57', fifteenFt, arm, 'metric'), null);
+  assert.equal(commitDraft('15', fifteenFt, arm, 'imperial'), null);
+  assert.equal(commitDraft('5', 4.999, arm, 'metric'), null);
+  assert.equal(commitDraft('16.4', 4.999, arm, 'imperial'), null);
+});
+
+test('commitDraft commits real edits, clamped, and rejects garbage', () => {
+  const arm = spec('armLength');
+  assert.equal(commitDraft('6', 5, arm, 'metric'), 6);
+  assert.equal(commitDraft('4.99', 5, arm, 'metric'), 4.99);
+  assert.equal(commitDraft('20', 5, arm, 'imperial'), toMetric(20, 'length', 'imperial'));
+  assert.equal(commitDraft('100', 5, arm, 'metric'), 12);
+  assert.equal(commitDraft('0', 5, arm, 'imperial'), 1);
+  assert.equal(commitDraft('300', 500, spec('counterWeight'), 'metric'), 300);
+  for (const t of ['', '  ', 'abc', '-', '1e', undefined]) {
+    assert.equal(commitDraft(t, 5, arm, 'metric'), null, String(t));
+    assert.equal(isShownDraft(t, 0, spec('startAngle'), 'metric'), false, String(t));
+  }
+  assert.equal(commitDraft('5', 0, spec('startAngle'), 'metric'), 5);
+});
+
+// Replays keystrokes through Field's while-typing path, then the blur commit.
+function typeThenBlur(texts, start, s, system) {
+  let value = start;
+  for (const t of texts) {
+    const v = typingValue(t, value, start, s, system);
+    if (v !== null) value = v;
+  }
+  const v = commitDraft(texts.at(-1), value, s, system);
+  return v === null ? value : v;
+}
+
+test('typingValue: retyping the shown number restores the exact focused value', () => {
+  const arm = spec('armLength');
+  // '16' commits 4.8768 m on the way; '16.4' must bring back 5 m, not 4.99872 m.
+  assert.equal(typeThenBlur(['1', '16', '16.4'], 5, arm, 'imperial'), 5);
+  assert.equal(typeThenBlur(['16.', '16', '16.', '16.4'], 5, arm, 'imperial'), 5);
+  assert.equal(typeThenBlur(['4', '4.', '4.9', '4.99', '4.999'], 4.999, arm, 'metric'), 4.999);
+  assert.equal(typeThenBlur(['5'], 4.999, arm, 'metric'), 4.999);
+  for (const s of PARAM_SPECS)
+    for (const system of ['metric', 'imperial']) {
+      const start = toMetric(sliderSpec(s, 'imperial').min + sliderSpec(s, 'imperial').step, s.kind, 'imperial');
+      const text = String(shownValue(start, s, system));
+      const keys = [...text].map((_, i) => text.slice(0, i + 1));
+      assert.equal(typeThenBlur(keys, start, s, system), start, `${s.key} ${system} retyped ${text}`);
+    }
+});
+
+test('typingValue commits real in-range edits and waits on partial or garbage input', () => {
+  const arm = spec('armLength');
+  const cw = spec('counterWeight');
+  assert.equal(typingValue('6', 5, 5, arm, 'metric'), 6);
+  assert.equal(typingValue('3', 500, 500, cw, 'metric'), null); // below min: wait
+  assert.equal(typingValue('30', 500, 500, cw, 'metric'), 30);
+  assert.equal(typingValue('5000', 500, 500, cw, 'metric'), null); // clamping waits for blur/Enter
+  assert.equal(typingValue('abc', 5, 5, arm, 'metric'), null);
+  assert.equal(typingValue('5', 5, 5, arm, 'metric'), null);
+  assert.equal(typeThenBlur(['3', '30', '300'], 500, cw, 'metric'), 300);
+  assert.equal(typeThenBlur(['2', '20'], 5, arm, 'imperial'), toMetric(20, 'length', 'imperial'));
+  assert.equal(typeThenBlur(['1', '10', '100'], 5, arm, 'metric'), 12);
+});
+
+test('Field commits through commitDraft and typingValue', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  const field = page.slice(page.indexOf('function Field'), page.indexOf('function EnergyBar'));
+  assert.match(field, /commitDraft\(draft, value, spec, system\)/);
+  assert.match(field, /typingValue\(e\.target\.value, value, base\.current, spec, system\)/);
+  assert.match(field, /onFocus=\{\(\) => \{ editing\.current = true; base\.current = value; \}\}/);
+  assert.match(field, /onBlur=\{\(\) => \{ editing\.current = false; commit\(\); \}\}/);
+  assert.match(field, /if \(e\.key === 'Enter'\) commit\(\)/);
 });
 
 test('rangeText shows the allowed range in current units, typeable at both ends', () => {

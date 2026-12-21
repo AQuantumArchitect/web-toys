@@ -59,6 +59,33 @@ export function parseDraft(text, spec, system) {
   return { value, inRange: value === metric };
 }
 
+// The number a field shows for a metric value: display units, 2 decimals.
+export const shownValue = (value, spec, system) => round(toDisplay(value, spec.kind, system), 2);
+
+// True when the draft is just the shown number (untouched, or typed back in).
+// Committing it would round-trip value -> rounded display -> metric and drift
+// (5 m shows as 16.4 ft, which converts back to 4.99872 m).
+export function isShownDraft(draft, value, spec, system) {
+  const t = String(draft ?? '').trim();
+  return t !== '' && Number(t) === shownValue(value, spec, system);
+}
+
+// Metric value to commit on blur/Enter (clamped to the spec range), or null to
+// leave `value` alone: unparseable drafts and drafts equal to the shown number.
+export function commitDraft(draft, value, spec, system) {
+  if (isShownDraft(draft, value, spec, system)) return null;
+  return parseDraft(draft, spec, system).value;
+}
+
+// Metric value to commit while typing, or null to wait. `base` is the value the
+// field had when focused: typing its shown number back in (after keystrokes like
+// '16' already committed) restores `base` exactly instead of a rounded copy.
+export function typingValue(draft, value, base, spec, system) {
+  if (isShownDraft(draft, base, spec, system)) return value === base ? null : base;
+  const { value: v, inRange } = parseDraft(draft, spec, system);
+  return inRange && !isShownDraft(draft, value, spec, system) ? v : null;
+}
+
 // Imperial slider steps per field (display units); every other field keeps its metric step.
 const IMPERIAL_STEP = { armLength: 0.5, counterWeight: 10, projectileWeight: 1, slingLength: 0.5, fulcrumHeight: 0.5 };
 
