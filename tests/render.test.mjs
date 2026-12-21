@@ -287,6 +287,23 @@ test('Lobber default landing-zone label stays start-anchored at the zone', () =>
   assert.doesNotMatch(markup, /text-anchor="end"/);
 });
 
+test('Lobber draws a distance scale along the water line in the selected units', () => {
+  const scale = (q) => {
+    const markup = renderLobber(q);
+    const ticks = [...markup.matchAll(/<g data-tick="([^"]*)">(.*?)<\/g>/g)];
+    assert.ok(ticks.length >= 3 && ticks.length <= 8, `${q || 'default'}: ${ticks.length} ticks`);
+    for (const [g] of ticks) assert.doesNotMatch(g, /NaN|undefined|Infinity/);
+    return ticks.map(([, value, inner]) => ({ value, label: inner.match(/text-anchor="middle"[^>]*>([^<]*)<\/text>/)?.[1] }));
+  };
+  const metric = scale('');
+  assert.deepEqual(metric.map((t) => t.value), ['0', '2', '4', '6', '8', '10']);
+  assert.deepEqual(metric.map((t) => t.label), ['0 m', '2 m', '4 m', '6 m', '8 m', '10 m']);
+  const imperial = scale('?u=imp');
+  assert.deepEqual(imperial.map((t) => t.label), ['0 ft', '10 ft', '20 ft', '30 ft']);
+  const ballistic = scale('?u=imp&enableRelease=1&counterWeight=1000&releaseAngle=30').filter((t) => t.label);
+  assert.ok(ballistic.length >= 2 && ballistic.every((t) => / ft$/.test(t.label)), JSON.stringify(ballistic));
+});
+
 test('Lobber marks the counterweight below water only when it collides', () => {
   const danger = (q) => [...renderLobber(q).matchAll(/<path[^>]*data-counterweight[^>]*>/g)].filter((m) => m[0].includes('data-danger'));
   assert.equal(danger('').length, 0);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { diagramLayout, landingLabelPlacement } from '../src/toys/trebuchet/diagram.js';
+import { diagramLayout, distanceTicks, landingLabelPlacement } from '../src/toys/trebuchet/diagram.js';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 import {
   PARAM_SPECS, bandValueText, clearZoneText, detailRows, energyBudget, energyText, landingKnown, landingZoneLabel, marginText,
@@ -172,6 +172,53 @@ test('grid: fulcrum and water-line labels fit the view in both unit systems', ()
       const wRight = w.x + w.text.length * fs * 0.6;
       assert.ok(w.x >= xMin - eps && wRight <= xMax + eps, `${system} water label x outside view`);
       assert.ok(w.y + 0.75 * fs < 0 && w.y - 0.25 * fs >= yMin - eps, `${system} water label y ${w.y} not within (${yMin}, 0)`);
+    }
+  });
+});
+
+test('grid: distance ticks fit the view and never overlap labels', () => {
+  const eps = 1e-9;
+  const isNiceStep = (step) => {
+    const mantissa = step / 10 ** Math.floor(Math.log10(step) + eps);
+    return [1, 2, 5].some((m) => Math.abs(mantissa - m) < 1e-6);
+  };
+  forEachGridPoint((r) => {
+    for (const system of ['metric', 'imperial']) {
+      const L = diagramLayout(r, system);
+      const { xMin, xMax, yMin, fontSize: fs, tickLength, waterLabel: w } = L;
+      const W = xMax - xMin;
+      const unit = system === 'metric' ? 'm' : 'ft';
+      const factor = toDisplay(1, 'length', system);
+      const ticks = distanceTicks(L, system);
+
+      assert.ok(ticks.length >= 3 && ticks.length <= 8, `${system}: ${ticks.length} ticks`);
+      assert.equal(ticks[0].x, 0, `${system}: first tick at the base`);
+      const step = ticks[1].value - ticks[0].value;
+      assert.ok(isNiceStep(step), `${system}: step ${step} is not 1/2/5 x 10^k`);
+      ticks.forEach((t, k) => {
+        assert.ok(Math.abs(t.value / step - Math.round(t.value / step)) < 1e-6, `${system}: ${t.value} not a multiple of ${step}`);
+        assert.ok(Math.abs(t.value - k * step) < 1e-6 * step, `${system}: tick ${k} is ${t.value}, not ${k * step}`);
+        assert.ok(Math.abs(t.x * factor - t.value) < 1e-6, `${system}: tick x ${t.x} m does not show ${t.value} ${unit}`);
+        assert.ok(t.x >= 0 && t.x <= xMax + eps, `${system}: tick ${t.x} outside [0, ${xMax}]`);
+        assert.equal(t.text, `${t.value} ${unit}`);
+        assert.doesNotMatch(t.text, /NaN|undefined|Infinity|e[-+]/);
+      });
+      // The next step would run past the right edge: the ticks reach it.
+      assert.ok((ticks.length * step) / factor > xMax - eps, `${system}: ticks stop short of the right edge`);
+
+      // Labels share the water-line label's row: below the tick ends and inside the view.
+      assert.ok(w.y + 0.75 * fs <= -tickLength + eps && w.y - 0.25 * fs >= yMin - eps, `${system}: tick label row ${w.y} not below ticks`);
+      const spans = ticks.filter((t) => t.labelled).map((t) => {
+        const half = (t.text.length * fs * 0.6) / 2;
+        return [t.x - xMin - half, t.x - xMin + half, t.text];
+      });
+      assert.ok(spans.length >= 2, `${system}: only ${spans.length} labelled ticks`);
+      const water = [w.x, w.x + w.text.length * fs * 0.6];
+      spans.forEach(([a, b, text], i) => {
+        assert.ok(a >= -eps && b <= W + eps, `${system}: ${text} spans [${a}, ${b}] outside [0, ${W}]`);
+        assert.ok(b <= water[0] || a >= water[1], `${system}: ${text} overlaps the water-line label`);
+        if (i) assert.ok(a >= spans[i - 1][1], `${system}: ${text} overlaps ${spans[i - 1][2]}`);
+      });
     }
   });
 });

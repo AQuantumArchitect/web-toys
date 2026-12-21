@@ -1,12 +1,12 @@
 import React from 'react';
 import { landingKnown, landingZoneLabel } from './ui.js';
-import { diagramDescription, diagramKey, diagramLayout, landingLabelPlacement, splitAtWater } from './diagram.js';
+import { diagramDescription, diagramKey, diagramLayout, distanceTicks, landingLabelPlacement, splitAtWater } from './diagram.js';
 
 // Side view in metres (y up, flipped on render). Counterweight on the left, rider and landing to the right.
 export default function Diagram({ r, system }) {
   const L = diagramLayout(r, system);
   if (!L) return <p className="text-sm text-stone-600">No diagram: this geometry does not compute.</p>;
-  const { xMin, xMax, yMin, yMax, arc, flight, drop, counterweightArc, longEnd, shortEnd, rider, frameLeft, frameRight, H, fontSize: fs, fulcrumLabel, waterLabel } = L;
+  const { xMin, xMax, yMin, yMax, arc, flight, drop, counterweightArc, longEnd, shortEnd, rider, frameLeft, frameRight, H, fontSize: fs, tickLength, fulcrumLabel, waterLabel } = L;
   const W = xMax - xMin;
   const Ht = yMax - yMin;
   const X = (x) => x - xMin;
@@ -24,6 +24,7 @@ export default function Diagram({ r, system }) {
   const known = landingKnown(r);
   const zoneText = known && landingZoneLabel(r, system);
   const zoneLabel = known && landingLabelPlacement({ left: X(r.landingZone.min), right: X(r.landingZone.max), width: W, fontSize: fs, text: zoneText });
+  const ticks = distanceTicks(L, system);
 
   return (
     <>
@@ -32,6 +33,13 @@ export default function Diagram({ r, system }) {
       <rect x={0} y={Y(0)} width={W} height={yMin * -1} fill="#7dd3fc" />
       <line x1={0} x2={W} y1={Y(0)} y2={Y(0)} stroke="#0369a1" strokeWidth={sw * 2} />
       <text x={waterLabel.x} y={Y(waterLabel.y)} fontSize={fs} fill="#075985">{waterLabel.text}</text>
+      {/* distance scale from the base */}
+      {ticks.map((t) => (
+        <g key={`t${t.value}`} data-tick={t.value}>
+          <line x1={X(t.x)} x2={X(t.x)} y1={Y(0)} y2={Y(-tickLength)} stroke="#0369a1" strokeWidth={sw * 1.5} />
+          {t.labelled && <text x={X(t.x)} y={Y(waterLabel.y)} fontSize={fs} fill="#075985" textAnchor="middle">{t.text}</text>}
+        </g>
+      ))}
       {known && <rect x={X(r.landingZone.min)} y={Y(band)} width={r.landingZone.max - r.landingZone.min} height={band} fill="#f59e0b" fillOpacity="0.55" />}
       {known && <text x={zoneLabel.x} y={Y(band + 0.25)} fontSize={fs} fill="#92400e" textAnchor={zoneLabel.anchor}>{zoneText}</text>}
       {/* frame */}
