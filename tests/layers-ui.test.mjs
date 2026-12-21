@@ -109,7 +109,14 @@ test('390px layout uses the compact header, wrapping controls and breakable enti
   assert.match(css, /\.table-bar, [^{]+\.option-fields \{[^}]+flex-wrap: wrap/);
   assert.match(css, /\.prompt-role \{[^}]+flex-wrap: wrap/);
   assert.match(css, /\.prompt-word \{[^}]+overflow-wrap: anywhere/);
-  assert.match(read('../shape-then-style/index.html'), /width=device-width, initial-scale=1/);
+  // iOS Safari zooms the page when a focused control is under 16px; the selects sit in .9rem bars.
+  const selectSize = css.match(/\.drawing-game select \{[^}]*font-size: ?([\d.]+)(rem|px)/);
+  assert.ok(selectSize, '.drawing-game select must set a font-size');
+  assert.ok(Number(selectSize[1]) * (selectSize[2] === 'rem' ? 16 : 1) >= 16, 'Selects need at least 1rem / 16px');
+  assert.equal(css.match(/select[^{]*\{[^}]*font-size/g).length, 1, 'No other rule shrinks the selects');
+  const viewport = read('../shape-then-style/index.html');
+  assert.match(viewport, /width=device-width, initial-scale=1/);
+  assert.doesNotMatch(viewport, /maximum-scale|user-scalable/);
 });
 
 test('artistFor rotates the starting artist each round and wraps at the player count', () => {

@@ -35,6 +35,11 @@
         if (!el.getClientRects().length) continue;
         const rect = el.getBoundingClientRect();
         assert(rect.left >= 0 && rect.right <= 390, label + ' clips ' + el.textContent.trim());
+        // iOS Safari zooms the page when a control under 16px takes focus.
+        if (el.matches('select')) {
+          const size = parseFloat(frame.contentWindow.getComputedStyle(el).fontSize);
+          if (size < 16) throw new Error(label + ' select ' + (el.closest('label')?.textContent.trim().split(/\s/)[0] || el.name) + ' is ' + size + 'px, under 16px');
+        }
       }
     }
     const words = [];
@@ -86,6 +91,12 @@
       assert(entry.textContent.includes(artist) && entry.textContent.endsWith(words[i]), 'Recap pairs ' + artist + ' with ' + words[i]);
     });
     fits('Completed party card');
+    // Drawing options stay open through the switch to solo below.
+    main.querySelector('.draw-options summary').click();
+    await settled();
+    assert(main.querySelector('.draw-options').open, 'Drawing options open in party');
+    assert(main.querySelectorAll('select').length === 4, 'Party shows Players and the three drawing options');
+    fits('Party with drawing options open');
 
     const newCard = main.querySelector('.advance');
     assert(newCard.textContent.includes('New card'), 'Completed card offers New card');
@@ -103,8 +114,9 @@
       roundTwo.push(main.querySelector('.drawing-pass .prompt-word').textContent);
     }
     main.querySelector('.play-modes button:last-child').click();
-    main.querySelector('.draw-options summary').click();
     await settled();
+    assert(main.querySelector('.draw-options').open, 'Drawing options stay open in solo');
+    assert(main.querySelectorAll('select').length === 3, 'Solo shows the three drawing options');
     const solo = [...main.querySelectorAll('.drawing-pass .prompt-word')].map((el) => el.textContent);
     assert(JSON.stringify(solo) === JSON.stringify(roundTwo), 'Solo keeps all three entities in order');
     fits('Solo with drawing options open');
@@ -154,7 +166,7 @@
     assert(!after.querySelector('.pass-heading').textContent.includes('Artist'), 'No artist heading in solo');
     assert(!frame.contentWindow.location.search.match(/mode|players|round/), 'Table stays out of the link');
     sessionStorage.removeItem(TABLE_KEY);
-    status.textContent = 'Passed the 390px layout, artist handoffs, party recap, Round 2 rotation, roll-flow and copy-status checks.';
+    status.textContent = 'Passed the 390px layout, 16px selects, artist handoffs, party recap, Round 2 rotation, roll-flow and copy-status checks.';
   }
   check().catch((error) => {
     status.textContent = 'Failed · ' + error.message;
