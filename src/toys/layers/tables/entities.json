@@ -135,6 +135,15 @@
     }
   },
   {
+    "word": "Mangrove", "kingdom": "Plant",
+    "tags": ["marine", "branching"],
+    "hints": {
+      "overall": ["a leafy crown on stilt roots", "a tangled thicket at the shoreline"],
+      "mid": ["roots bending like knees", "thick oval leaves in clusters"],
+      "fine": ["pencil-thin roots poking up", "long dangling seed pods"]
+    }
+  },
+  {
     "word": "Morel", "kingdom": "Fungus",
     "tags": ["hollow", "ridged"],
     "hints": {
@@ -159,6 +168,15 @@
       "overall": ["fans spreading from one base", "a stack leaning sideways"],
       "mid": ["tiered caps with rippled rims", "a shelf fastened to one side"],
       "fine": ["pinprick pores underneath", "tiny notches around the lip"]
+    }
+  },
+  {
+    "word": "Lichen", "kingdom": "Fungus",
+    "tags": ["tiled", "fringed"],
+    "hints": {
+      "overall": ["flat crusty patches spreading on rock", "a ragged ring growing outward"],
+      "mid": ["patches meeting like shapes on a map", "leafy lobes curling at the edges"],
+      "fine": ["tiny cups dotting the surface", "powdery speckled rims"]
     }
   },
   {
@@ -243,6 +261,15 @@
     }
   },
   {
+    "word": "Probe", "kingdom": "Machine",
+    "tags": ["astronomy", "mechanical", "jointed"],
+    "hints": {
+      "overall": ["a small body with long thin arms", "a dish bigger than its body"],
+      "mid": ["booms folding out on hinges", "a foil-wrapped box at the center"],
+      "fine": ["crinkled gold foil", "tiny thruster nozzles"]
+    }
+  },
+  {
     "word": "Anchor", "kingdom": "Tool",
     "tags": ["marine", "tapered"],
     "hints": {
@@ -267,6 +294,15 @@
       "overall": ["a teardrop narrowing to a nozzle", "two handles spreading apart"],
       "mid": ["pleats between rigid boards", "a tube at the pinched end"],
       "fine": ["tack heads along the rim", "tiny folds at the corners"]
+    }
+  },
+  {
+    "word": "Oar", "kingdom": "Tool",
+    "tags": ["marine", "tapered"],
+    "hints": {
+      "overall": ["a long pole with a wide blade", "a slight bend near the blade"],
+      "mid": ["a grip worn smooth at one end", "a collar partway down the shaft"],
+      "fine": ["wood grain running lengthwise", "a dented blade edge"]
     }
   },
   {
@@ -306,6 +342,24 @@
     }
   },
   {
+    "word": "Planetarium", "kingdom": "Structure",
+    "tags": ["astronomy", "hollow", "radial"],
+    "hints": {
+      "overall": ["a dome sitting flat on the ground", "a wide doorway at the front"],
+      "mid": ["seats circling a central projector", "dome panels meeting at the top"],
+      "fine": ["pinprick stars on the ceiling", "a knobby projector ball"]
+    }
+  },
+  {
+    "word": "Pier", "kingdom": "Structure",
+    "tags": ["marine", "segmented"],
+    "hints": {
+      "overall": ["a long deck running out over water", "rows of posts underneath"],
+      "mid": ["planks laid side by side", "cross braces between the posts"],
+      "fine": ["rope looped over post tops", "barnacles crusting the posts"]
+    }
+  },
+  {
     "word": "Rover", "kingdom": "Vehicle",
     "tags": ["astronomy", "jointed", "mechanical"],
     "hints": {
@@ -330,6 +384,24 @@
       "overall": ["a swelling envelope", "a basket dangling below"],
       "mid": ["panels narrowing toward the neck", "ropes holding up the basket"],
       "fine": ["stitches down each panel", "woven squares on the basket"]
+    }
+  },
+  {
+    "word": "Rocket", "kingdom": "Vehicle",
+    "tags": ["orbital", "tapered", "segmented"],
+    "hints": {
+      "overall": ["a tall tube with a pointed nose", "fins flaring at the base"],
+      "mid": ["stacked stages with seams between", "a nozzle bell underneath"],
+      "fine": ["rows of rivets", "small round windows near the top"]
+    }
+  },
+  {
+    "word": "Sailboat", "kingdom": "Vehicle",
+    "tags": ["marine", "flowing", "tapered"],
+    "hints": {
+      "overall": ["a triangle sail over a curved hull", "a tall mast standing upright"],
+      "mid": ["a boom along the bottom of the sail", "the hull narrowing to a point"],
+      "fine": ["rope lines to the mast top", "a small flag at the peak"]
     }
   },
   {
@@ -360,6 +432,15 @@
     }
   },
   {
+    "word": "Astrolabe", "kingdom": "Instrument",
+    "tags": ["astronomy", "radial"],
+    "hints": {
+      "overall": ["a flat disc with a hanging ring", "a pointer pinned at the middle"],
+      "mid": ["a lacy cutout plate over the disc", "numbered marks around the rim"],
+      "fine": ["curly little star pointers", "a tiny wedge through the pin"]
+    }
+  },
+  {
     "word": "Pretzel", "kingdom": "Food",
     "tags": ["looping", "ridged"],
     "hints": {
@@ -384,6 +465,15 @@
       "overall": ["a flat slab with clipped corners", "a thin side profile"],
       "mid": ["a grid of sunken wells", "raised walls framing each pocket"],
       "fine": ["flecks in the crust", "small pits along the rim"]
+    }
+  },
+  {
+    "word": "Corn", "kingdom": "Food",
+    "tags": ["tiled", "tapered"],
+    "hints": {
+      "overall": ["a long cob narrowing at the tip", "husk leaves peeling back"],
+      "mid": ["kernels packed in straight rows", "silky threads at the top"],
+      "fine": ["a shiny cap on each kernel", "fine stripes along the husk"]
     }
   },
   {
@@ -429,6 +519,15 @@
       "overall": ["a bowl beneath an arch", "a wide rim over a small foot"],
       "mid": ["strips weaving over and under", "a handle bound to the sides"],
       "fine": ["little gaps between strips", "wrapped ends along the lip"]
+    }
+  },
+  {
+    "word": "Crate", "kingdom": "Vessel",
+    "tags": ["stacked", "hollow"],
+    "hints": {
+      "overall": ["a squat box with a flat lid", "rough boards on every side"],
+      "mid": ["slats stacked with gaps between", "cross boards on each face"],
+      "fine": ["nail heads in neat rows", "rough splintery edges"]
     }
   }
 ]

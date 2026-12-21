@@ -152,8 +152,8 @@ test('Landing screenshots use the sizes in pages.js', () => {
 const passHeading = /<h2\b[^>]*class="pass-heading">Pass \d+ of \d+/;
 const shapeQueries = [
   [''],
-  ['?seed=56059', /<p class="prompt-word">Teapot<\/p>/],
-  ['?seed=56059&draw=0.0.0', /<button\b[^>]*>New card\b/],
+  ['?seed=113436', /<p class="prompt-word">Teapot<\/p>/],
+  ['?seed=113436&draw=0.0.0', /<button\b[^>]*>New card\b/],
   ['?exercise=warmup', /<h2\b[^>]*class="pass-heading">Pass 1 of 1\b/],
   ['?theme=ocean'],
   ['?theme=space'],
@@ -176,22 +176,22 @@ for (const [query, expected] of shapeQueries) {
 test('Shape Then Style party recap', () => {
   const recap = (query) => renderAt(ShapeThenStyle, '/shape-then-style/', query)
     .match(/<ol\b[^>]*class="card-recap"[^>]*>.*?<\/ol>/)?.[0];
-  const done = recap('?seed=56059&draw=0.0.0');
+  const done = recap('?seed=113436&draw=0.0.0');
   assert.ok(done);
   assert.match(done, /aria-label="Card recap"/);
   assert.match(done, /Teapot.*Fern.*Moth/);
   assert.equal(done.match(/<li\b/g).length, 3);
   assert.match(done, /Artist 1.*Artist 2.*Artist 3/);
   const stub = { sessionStorage: { getItem: () => '{"mode":"party","players":4,"round":2}' } };
-  const staged = renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=56059&draw=0.0.0', stub)
+  const staged = renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=113436&draw=0.0.0', stub)
     .match(/<ol\b[^>]*class="card-recap"[^>]*>.*?<\/ol>/)[0];
   assert.match(staged, /Artist 2.*Teapot.*Artist 3.*Fern.*Artist 4.*Moth/);
-  assert.equal(recap('?seed=56059'), undefined);
+  assert.equal(recap('?seed=113436'), undefined);
   assert.equal(recap('?exercise=warmup'), undefined);
 });
 
 test('Shape Then Style survives missing or blocked sessionStorage and restores the table', () => {
-  const shape = (extra) => renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=56059', extra);
+  const shape = (extra) => renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=113436', extra);
   const blocked = { sessionStorage: { getItem() { throw new Error('blocked'); } } };
   for (const markup of [shape(), shape(blocked)]) {
     assert.match(markup, passHeading);
@@ -205,7 +205,7 @@ test('Shape Then Style survives missing or blocked sessionStorage and restores t
 });
 
 test('Shape Then Style solo status omits the round', () => {
-  const status = (mode) => renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=56059',
+  const status = (mode) => renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=113436',
     { sessionStorage: { getItem: () => JSON.stringify({ mode, players: 3, round: 4 }) } })
     .match(/<p class="sr-only" role="status"[^>]*>(.*?)<\/p>/s)?.[1];
   const solo = status('solo').replace(/<!--.*?-->/g, '');
@@ -215,9 +215,9 @@ test('Shape Then Style solo status omits the round', () => {
 });
 
 test('Shape Then Style print sheet carries the replay path and seed', () => {
-  const markup = renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=56059');
+  const markup = renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=113436');
   const sheet = markup.split('class="drawing-print"')[1];
-  assert.ok(sheet.includes('/shape-then-style/?seed=56059'));
+  assert.ok(sheet.includes('/shape-then-style/?seed=113436'));
   assert.doesNotMatch(sheet, /undefined/);
 });
 
