@@ -66,11 +66,25 @@
 
       const lock = face.querySelector(`[aria-label="Lock ${role}"]`);
       const reroll = face.querySelector(`[aria-label="Re-roll ${role}"]`);
+      const previous = face.querySelector(`[aria-label="Previous roll ${role}"]`);
+      assert(previous && previous.type === 'button' && previous.disabled, 'Previous roll is disabled at take 0');
+      reroll.click();
+      await paint();
+      assert(!previous.disabled, 'Previous roll enables after a re-roll');
+      previous.click();
+      await paint();
+      assert(main.querySelector('.prompt-face .prompt-word').textContent === word, 'Previous roll restores the original word');
+      assert(main.querySelector(`[aria-label="Previous roll ${role}"]`).disabled, 'Previous roll stops at the first take');
+      reroll.click();
+      await paint();
+      main.querySelector(`[aria-label="Previous roll ${role}"]`).click();
+      await paint();
       lock.focus();
       assert(doc.activeElement === lock, 'Lock must accept focus');
       lock.click();
       await paint();
       assert(lock.getAttribute('aria-pressed') === 'true' && reroll.disabled, 'Lock protects this pass');
+      assert(face.querySelector(`[aria-label="Previous roll ${role}"]`).disabled, 'Lock disables Previous roll');
       assert(doc.querySelectorAll('.drawing-print .prompt-word').length === i + 1, 'Print only revealed passes');
       if (i < 2) {
         const advance = main.querySelector('.advance');

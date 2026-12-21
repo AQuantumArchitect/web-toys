@@ -24,13 +24,14 @@ test('drawing controls have native keyboard behavior, names, state and announcem
   const buttons = source.match(/<button\b.*?<\/button>/gs);
   assert.ok(buttons.length);
   for (const tag of buttons) assert.ok(tag.includes('type="button"'));
-  for (const action of ['setMode(id)', 'setCard(rerollCurrent)', 'locked: !value.locked',
+  for (const action of ['setMode(id)', 'setCard(previousRoll)', 'setCard(rerollCurrent)', 'locked: !value.locked',
     'complete ? startRound', 'copy(true)', 'copy(false)', 'window.print()']) {
     assert.ok(buttons.some((tag) => tag.includes(action)), action);
   }
   assert.match(source, /aria-pressed=\{mode === id\}/);
   assert.match(source, /aria-pressed=\{locked\}/);
   assert.match(source, /disabled=\{locked\}/);
+  assert.match(source, /aria-label=\{`Previous roll \$\{result.role\}`\}/);
   assert.match(source, /role="status" aria-atomic="true"/);
   for (const label of ['Players', 'Theme pack', 'Exercise', 'Wildness']) {
     assert.match(source, new RegExp('<label>' + label + '\\s*<select'));
