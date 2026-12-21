@@ -68,6 +68,16 @@ export function rerollCurrent(card) {
   };
 }
 
+export function previousRoll(card) {
+  const index = card.results.length - 1;
+  if (card.locked || !card.takes[index]) return card;
+  const take = card.takes[index] - 1;
+  return {
+    ...card, takes: [...card.takes.slice(0, index), take],
+    results: [...card.results.slice(0, index), resultFor(card, index, take)],
+  };
+}
+
 export function summaryText(results) {
   return results.map(({ role, word, job }) => `${role} — ${word}. ${job}`).join(' ');
 }

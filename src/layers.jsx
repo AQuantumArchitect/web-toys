@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import SiteFooter from './SiteFooter.jsx';
 import { getCollection, themes, wildnessLevels } from './toys/layers/roll.js';
 import {
-  advanceCard, artistFor, cardQuery, exercises, newCard, newSeed, nextRound, parseTable, readUrl, rerollCurrent, stringifyTable, summaryText,
+  advanceCard, artistFor, cardQuery, exercises, newCard, newSeed, nextRound, parseTable, previousRoll, readUrl, rerollCurrent, stringifyTable, summaryText,
 } from './toys/layers/ui.js';
 
 // Absolute card URL; falls back to path + query where location has no href (SSR tests).
@@ -120,6 +120,8 @@ export default function App() {
           </div>
           {active && (
             <div className="prompt-actions">
+              <button type="button" onClick={() => setCard(previousRoll)} disabled={locked || !takes[index]}
+                aria-label={`Previous roll ${result.role}`}><span aria-hidden="true">↺</span> Previous roll</button>
               <button type="button" onClick={() => setCard(rerollCurrent)} disabled={locked}
                 aria-label={`Re-roll ${result.role}`}><span aria-hidden="true">↻</span> Re-roll</button>
               <button type="button" aria-pressed={locked} aria-label={`Lock ${result.role}`}

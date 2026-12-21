@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { advanceCard, artistFor, cardQuery, newCard, nextRound, parseTable, readUrl, rerollCurrent, stringifyTable, summaryText } from '../src/toys/layers/ui.js';
+import { advanceCard, artistFor, cardQuery, newCard, nextRound, parseTable, previousRoll, readUrl, rerollCurrent, stringifyTable, summaryText } from '../src/toys/layers/ui.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const jsx = read('../src/layers.jsx');
@@ -42,6 +42,29 @@ test('each active pass can be locked or rerolled without disturbing its predeces
       card = advanceCard({ ...card, locked: true });
       assert.equal(card.locked, false);
       assert.equal(card.takes[i + 1], 0);
+    }
+  }
+});
+
+test('previousRoll undoes a re-roll and stops at the first take', () => {
+  for (const theme of ['', 'ocean', 'blocky', 'space']) {
+    for (const exercise of ['layers', 'warmup']) {
+      for (const wildness of ['balanced', 'echo', 'wild']) {
+        let card = newCard('pen / ink & 2', { theme, exercise, wildness });
+        while (true) {
+          assert.strictEqual(previousRoll(card), card);
+          const locked = { ...rerollCurrent(card), locked: true };
+          assert.strictEqual(previousRoll(locked), locked);
+          const rolled = rerollCurrent(rerollCurrent(card));
+          assert.deepEqual(previousRoll(rerollCurrent(card)), card);
+          const back = previousRoll(rolled);
+          assert.deepEqual(readUrl(cardQuery(back)), back);
+          back.results.slice(0, -1).forEach((r, i) => assert.strictEqual(r, card.results[i]));
+          const next = advanceCard(card);
+          if (next === card) break;
+          card = next;
+        }
+      }
     }
   }
 });
