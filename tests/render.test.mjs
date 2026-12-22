@@ -265,6 +265,14 @@ test('Lobber shows the reachable release angle only in ballistic mode', () => {
   assert.doesNotMatch(renderLobber(''), /Reachable up to|Every angle is reachable/);
 });
 
+test('Lobber fields start with no out-of-range note or aria-invalid', () => {
+  for (const q of ['', '?u=imp&armLength=1', '?enableRelease=1&armLength=12']) {
+    const markup = renderLobber(q);
+    assert.doesNotMatch(markup, /aria-invalid|-note"|leaving the field uses/, q);
+    assert.match(markup, /aria-describedby="f-armLength-range"/, q);
+  }
+});
+
 
 test('Lobber draws a drop path in pendulum mode only', () => {
   const pendulum = renderLobber('');

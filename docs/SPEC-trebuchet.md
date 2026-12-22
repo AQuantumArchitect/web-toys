@@ -47,7 +47,7 @@ Earlier in the session Luke said the 4 g pendulum threshold "was fine" and "a 10
 1. Every safety number is displayed and highlighted, not just a colour.
 2. Roll-up summary at top: "lands at 8.5 m ± 2.1 m at 9.1 m/s, peak 2.8 g".
 3. Calculations complete before render (no undefined on first paint); checkbox is a boolean.
-4. Number fields never rewrite what is being typed: only in-range values commit while typing, clamping happens on blur/Enter, and each field shows its range in the current units. Only a real edit commits: focusing and leaving a field (or pressing Enter) without changing the shown number, or typing the shown number back in, leaves the stored value and the URL alone, so imperial and 2-decimal rounding never drift the value.
+4. Number fields never rewrite what is being typed: only in-range values commit while typing, clamping happens on blur/Enter, and each field shows its range in the current units. While a typed number is outside the range the field sets aria-invalid and shows a note, listed in its aria-describedby but not announced live, naming the limit and the value leaving the field will use (e.g. "Above the maximum: leaving the field uses 12 m"). Only a real edit commits: focusing and leaving a field (or pressing Enter) without changing the shown number, or typing the shown number back in, leaves the stored value and the URL alone, so imperial and 2-decimal rounding never drift the value.
 
 ## Nice to have
 - Side-view SVG of the frame, arm, sling and the arc with the landing zone shaded.

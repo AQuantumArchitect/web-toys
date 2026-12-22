@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
-import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, bandValueText, clearZoneText, commitDraft, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, rangeText, shownValue, sliderSpec, releaseHint, summaryLine, toMetric, toQuery, typingValue, unitFor, warningText } from './toys/trebuchet/ui.js';
+import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, bandValueText, clearZoneText, commitDraft, draftNote, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, rangeText, shownValue, sliderSpec, releaseHint, summaryLine, toMetric, toQuery, typingValue, unitFor, warningText } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
 import SiteFooter from './SiteFooter.jsx';
 
@@ -25,6 +25,10 @@ function Field({ spec, value, system, onChange, extraHint }) {
   const id = `f-${spec.key}`;
   const hintId = `${id}-range`;
   const extraId = `${id}-reach`;
+  const noteId = `${id}-note`;
+  // Out-of-range drafts do not commit while typing; say so instead of showing a number the readouts ignore.
+  const note = draftNote(draft, value, spec, system);
+  const describedBy = [hintId, extraHint && extraId, note && noteId].filter(Boolean).join(' ');
   // Only a real edit commits; an untouched draft would drift through rounding.
   const commit = () => {
     const v = commitDraft(draft, value, spec, system);
@@ -38,7 +42,7 @@ function Field({ spec, value, system, onChange, extraHint }) {
       <div className="flex items-center gap-2">
         <input type="range" aria-label={`${spec.label} slider`} aria-valuetext={fmt(value, spec.kind, system)} className="flex-1 min-w-0" min={slider.min} max={slider.max} step={slider.step} value={shown}
           onChange={(e) => onChange(Math.min(spec.max, Math.max(spec.min, toMetric(Number(e.target.value), spec.kind, system))))} />
-        <input id={id} type="number" step="any" inputMode="decimal" aria-describedby={extraHint ? `${hintId} ${extraId}` : hintId} className="w-24 border border-stone-400 rounded px-2 py-1 text-right" value={draft}
+        <input id={id} type="number" step="any" inputMode="decimal" aria-describedby={describedBy} aria-invalid={note ? 'true' : undefined} className="w-24 border border-stone-400 rounded px-2 py-1 text-right" value={draft}
           onFocus={() => { editing.current = true; base.current = value; }}
           onChange={(e) => {
             setDraft(e.target.value);
@@ -51,6 +55,7 @@ function Field({ spec, value, system, onChange, extraHint }) {
       </div>
       <p id={hintId} className="text-xs text-stone-600">{rangeText(spec, system)}</p>
       {extraHint && <p id={extraId} className="text-xs text-stone-600">{extraHint}</p>}
+      {note && <p id={noteId} className="text-xs font-medium text-red-800">{note}</p>}
     </div>
   );
 }

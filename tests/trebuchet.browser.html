@@ -164,7 +164,33 @@
     assert(summary.textContent === before, 'Unedited fields changed the summary');
     clickButton('metric');
     await paint();
-    status.textContent = 'Passed the 390px layout, number inputs, typing, unedited imperial focus/blur, URL and share-link fallback checks.';
+    assert(win.location.search === '', 'Metric defaults should clear the query string before the out-of-range check');
+    const arm = doc.querySelector('#f-armLength');
+    const armBefore = arm.value;
+    const armSummary = summary.textContent;
+    arm.scrollIntoView();
+    arm.focus();
+    await paint();
+    setter.call(arm, '20');
+    arm.dispatchEvent(new win.Event('input', { bubbles: true }));
+    await paint();
+    const note = doc.getElementById('f-armLength-note');
+    assert(arm.value === '20', 'Arm length field rewrote typed "20" as "' + arm.value + '"');
+    assert(arm.getAttribute('aria-invalid') === 'true', 'Arm length 20 should set aria-invalid="true"');
+    assert(note && note.getClientRects().length && /Above the maximum: leaving the field uses 12 m/.test(note.textContent), 'Arm length 20 should show the out-of-range note');
+    assert(arm.getAttribute('aria-describedby').split(' ').includes('f-armLength-note'), 'The out-of-range note should be in aria-describedby');
+    assert(!note.closest('[role="status"], [aria-live]'), 'The out-of-range note must not be a live region');
+    assert(win.location.search === '' && summary.textContent === armSummary, 'An out-of-range draft should not change the URL or summary, got ' + win.location.search);
+    fits('Metric with the arm length note');
+    arm.blur();
+    await paint();
+    assert(arm.value === '12', 'Blur should clamp arm length to 12, shows ' + arm.value + ' (was ' + armBefore + ')');
+    assert(!doc.getElementById('f-armLength-note'), 'The out-of-range note should be gone after blur');
+    assert(!arm.hasAttribute('aria-invalid'), 'aria-invalid should be gone after blur');
+    assert(query().get('armLength') === '12', 'Blur should leave armLength=12 in the URL, got ' + win.location.search);
+    clickButton('Reset');
+    await paint();
+    status.textContent = 'Passed the 390px layout, number inputs, typing, out-of-range note, unedited imperial focus/blur, URL and share-link fallback checks.';
   }
   check().catch((error) => {
     status.textContent = 'Failed · ' + error.message;
