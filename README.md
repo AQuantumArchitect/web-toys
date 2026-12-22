@@ -29,7 +29,10 @@ npm run dev      # dev server
 npm run build    # static site in dist/
 npm test         # includes HTTP tests against dist/
 npm run preview  # serve dist/
+npm run previews # re-capture the Kid Lobber screenshot and share images (needs local Chrome)
 ```
+
+Run `npm run previews` after changing the Kid Lobber page. It rebuilds the site and captures the default URL at a 1024 px wide viewport. The crop runs from the safety readouts down to the diagram key and is saved as `public/screens/trebuchet.png`. The same crop goes into the screenshot windows of `public/og-trebuchet.png` and `public/og.png`, and the rest of each share image is left untouched.
 
 Stack: Vite + React + Tailwind, multi-page build (one HTML entry per toy).
 

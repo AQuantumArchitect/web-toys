@@ -116,6 +116,29 @@ test('toy screenshots match the sizes in pages.js', () => {
   }
 });
 
+test('the preview capture script writes the checked images at their checked sizes', async () => {
+  const { capture, composites, fitAspect } = await import('../scripts/capture-previews.mjs');
+  const lobber = pages.find(({ slug }) => slug === 'trebuchet');
+  assert.equal(capture.path, lobber.path, 'captures the default URL');
+  assert.equal(capture.out, `public${lobber.shot}`);
+  assert.deepEqual([capture.width, capture.height], [lobber.shotWidth, lobber.shotHeight]);
+  assert.deepEqual(pngSize(capture.out), [capture.width, capture.height]);
+  // The crop must reach the diagram key, which sits below the water line, landing zone and scale.
+  assert.equal(capture.to, '[data-testid="diagram-key"]');
+  assert.match(read('src/toys/trebuchet/Diagram.jsx'), /data-testid="diagram-key"/);
+
+  assert.deepEqual(composites.map(({ file }) => file).sort(), ['public/og-trebuchet.png', 'public/og.png']);
+  for (const { file, width, height, window: win } of composites) {
+    assert.deepEqual(pngSize(file), [width, height], file);
+    assert.ok(win.x >= 0 && win.y >= 0 && win.x + win.width <= width && win.y + win.height <= height, `${file} window fits`);
+    assert.ok(win.width >= 400, `${file} shows the screenshot at a readable size`);
+  }
+
+  const fitted = fitAspect({ x: 10, y: 20, width: 100, height: 100 }, 1.6);
+  assert.deepEqual(fitted, { x: -20, y: 20, width: 160, height: 100 });
+  assert.deepEqual(fitAspect({ x: 0, y: 0, width: 320, height: 100 }, 1.6), { x: 0, y: -50, width: 320, height: 200 });
+});
+
 test('404 page exists and is a build input', () => {
   assert.ok(existsSync(new URL('../404.html', import.meta.url)));
   assert.match(read('vite.config.js'), /resolve\(import\.meta\.dirname, '404\.html'\)/);
