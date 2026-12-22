@@ -59,6 +59,14 @@ test('every theme-pack kingdom offers at least two entities', () => {
   }
 });
 
+test('every kingdom in the full pool offers at least five entities', () => {
+  const counts = {};
+  for (const { kingdom } of getCollection('').entities) counts[kingdom] = (counts[kingdom] ?? 0) + 1;
+  for (const [kingdom, count] of Object.entries(counts)) {
+    assert.ok(count >= 5, `${kingdom} has only ${count}`);
+  }
+});
+
 function run(seed, table, wildness) {
   const rng = makeRng(seed);
   const results = [];

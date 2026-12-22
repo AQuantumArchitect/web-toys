@@ -529,5 +529,158 @@
       "mid": ["slats stacked with gaps between", "cross boards on each face"],
       "fine": ["nail heads in neat rows", "rough splintery edges"]
     }
+  },
+  {
+    "word": "Giraffe", "kingdom": "Animal",
+    "tags": ["tapered", "jointed"],
+    "hints": {
+      "overall": ["a very tall neck over a sloping back", "long legs holding a small body"],
+      "mid": ["patches split by pale lines", "two little horns on top"],
+      "fine": ["a long tongue tip", "tufted tail end"]
+    }
+  },
+  {
+    "word": "Ladybug", "kingdom": "Insect",
+    "tags": ["plated", "bulbous"],
+    "hints": {
+      "overall": ["a small dome with a tiny head", "a round shell split down the middle"],
+      "mid": ["two shell halves with spots", "short legs tucked underneath"],
+      "fine": ["a tiny speckled pattern", "little feelers"]
+    }
+  },
+  {
+    "word": "Butterfly", "kingdom": "Insect",
+    "tags": ["veined", "folded"],
+    "hints": {
+      "overall": ["four big wings meeting at a thin body", "a pair of wings like open hands"],
+      "mid": ["rounded upper wings over smaller lower ones", "two curled feelers on top"],
+      "fine": ["tiny scales like dust", "dark lines along each wing"]
+    }
+  },
+  {
+    "word": "Seahorse", "kingdom": "Sea life",
+    "tags": ["marine", "coiled"],
+    "hints": {
+      "overall": ["a curved body with a tucked tail", "a horse-like head on a bending neck"],
+      "mid": ["a snout like a short tube", "a tail curled into a spiral"],
+      "fine": ["ridges along the back", "a little fin like a fan"]
+    }
+  },
+  {
+    "word": "Toadstool", "kingdom": "Fungus",
+    "tags": ["bulbous", "stacked"],
+    "hints": {
+      "overall": ["a round cap on a thick stalk", "a mushroom shaped like an umbrella"],
+      "mid": ["a skirt ring around the stalk", "gills fanned under the cap"],
+      "fine": ["white dots on the cap", "fine lines under the rim"]
+    }
+  },
+  {
+    "word": "Quartz", "kingdom": "Mineral",
+    "tags": ["faceted", "tapered"],
+    "hints": {
+      "overall": ["a cluster of tall pointed crystals", "six-sided columns leaning together"],
+      "mid": ["flat sides meeting at a tip", "a rough base holding them"],
+      "fine": ["tiny scratches on each face", "a glint along the edges"]
+    }
+  },
+  {
+    "word": "Pebble", "kingdom": "Mineral",
+    "tags": ["ridged", "bulbous"],
+    "hints": {
+      "overall": ["a smooth rounded lump", "a flat oval resting on the ground"],
+      "mid": ["gentle bumps all over", "a pale band wrapping around it"],
+      "fine": ["tiny pits in the surface", "a faint swirl of color"]
+    }
+  },
+  {
+    "word": "Rainstorm", "kingdom": "Weather",
+    "tags": ["flowing", "tapered"],
+    "hints": {
+      "overall": ["a dark cloud with slanted rain below", "long streaks falling from a flat base"],
+      "mid": ["a puffy cloud edge on top", "slanting lines in rows"],
+      "fine": ["drops with round heads", "a few puddle rings"]
+    }
+  },
+  {
+    "word": "Cloud", "kingdom": "Weather",
+    "tags": ["bulbous", "fringed"],
+    "hints": {
+      "overall": ["a fluffy mound with a flat bottom", "a stack of round puffs"],
+      "mid": ["big puffs piled on small ones", "a smooth base line"],
+      "fine": ["wispy torn edges", "soft shaded dips between puffs"]
+    }
+  },
+  {
+    "word": "Windmill", "kingdom": "Machine",
+    "tags": ["radial", "mechanical"],
+    "hints": {
+      "overall": ["a tall tower with four big blades", "a tapered body with a cap on top"],
+      "mid": ["blades spinning around a hub", "a little door at the base"],
+      "fine": ["cross bars across each blade", "a small stairway or ladder"]
+    }
+  },
+  {
+    "word": "Hammer", "kingdom": "Tool",
+    "tags": ["jointed", "mechanical"],
+    "hints": {
+      "overall": ["a heavy head on a long handle", "a T shape standing upright"],
+      "mid": ["a flat striking face", "a claw curved on the back"],
+      "fine": ["a worn wooden grip", "a metal collar where the two meet"]
+    }
+  },
+  {
+    "word": "Banjo", "kingdom": "Instrument",
+    "tags": ["radial", "looping"],
+    "hints": {
+      "overall": ["a round body with a long neck", "a circle drum at one end"],
+      "mid": ["strings stretched tight over the drum", "tuning pegs at the top"],
+      "fine": ["little frets across the neck", "brackets around the rim"]
+    }
+  },
+  {
+    "word": "Cheese", "kingdom": "Food",
+    "tags": ["hollow", "ridged"],
+    "hints": {
+      "overall": ["a wedge with a sloping top", "a round block with a slice cut out"],
+      "mid": ["holes of different sizes", "a rind around the outside"],
+      "fine": ["tiny crumbs at the cut", "a shiny little rind edge"]
+    }
+  },
+  {
+    "word": "Sun", "kingdom": "Celestial",
+    "tags": ["radial", "orbital"],
+    "hints": {
+      "overall": ["a big round disc with rays", "a bright circle ringed by flames"],
+      "mid": ["rays reaching out in a ring", "a glow fading outward"],
+      "fine": ["tiny spots on the surface", "wavy ray tips"]
+    }
+  },
+  {
+    "word": "Saturn", "kingdom": "Celestial",
+    "tags": ["orbital", "astronomy"],
+    "hints": {
+      "overall": ["a round ball with a wide flat ring", "a tilted disc around a sphere"],
+      "mid": ["thin bands across the ball", "gaps between the ring lines"],
+      "fine": ["a soft shadow on the ring", "faint stripes in the clouds"]
+    }
+  },
+  {
+    "word": "Bucket", "kingdom": "Vessel",
+    "tags": ["hollow", "tapered"],
+    "hints": {
+      "overall": ["a wide mouth narrowing to the base", "a pail with an arched handle"],
+      "mid": ["a metal rim around the top", "a handle hooked on both sides"],
+      "fine": ["little rivets along the rim", "a few dents in the side"]
+    }
+  },
+  {
+    "word": "Jar", "kingdom": "Vessel",
+    "tags": ["hollow", "bulbous"],
+    "hints": {
+      "overall": ["a round belly with a short neck", "a tall tube with a flat lid"],
+      "mid": ["a lid screwed on top", "a wide mouth rim"],
+      "fine": ["fine threads on the neck", "a paper label on the front"]
+    }
   }
 ]
