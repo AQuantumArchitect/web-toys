@@ -79,6 +79,14 @@ test('Lobber renders every URL state without NaN or undefined', () => {
   assert.match(renderLobber(''), /15 kg\/m/);
 });
 
+test('Lobber default markup offers Pin as baseline and shows no pinned text', () => {
+  for (const query of ['', '?u=imp', undergroundQuery]) {
+    const markup = renderLobber(query);
+    assert.match(markup, /<button type="button"[^>]*>Pin as baseline<\/button>/, query);
+    assert.doesNotMatch(markup, />pinned |same as pinned|Pinned: |Clear baseline|data-testid="baseline/, query);
+  }
+});
+
 test('Lobber default max-height readout shows CAUTION', () => {
   const markup = renderLobber('');
   assert.match(markup, /Max height above water<\/span><span\b[^>]*>5\.0 m[^<]*\bCAUTION<\/span>/);
