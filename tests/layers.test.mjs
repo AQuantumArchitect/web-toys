@@ -59,6 +59,16 @@ test('every theme-pack kingdom offers at least two entities', () => {
   }
 });
 
+test('every kingdom in the full pool offers at least five entities', () => {
+  const { entities, branches } = getCollection('');
+  const kingdoms = new Set(entities.map((e) => e.kingdom));
+  assert.deepEqual(Object.keys(branches), [...kingdoms]);
+  for (const kingdom of kingdoms) {
+    const words = new Set(entities.filter((e) => e.kingdom === kingdom).map((e) => e.word));
+    assert.ok(words.size >= 5, `${kingdom} has only ${[...words].join(', ')}`);
+  }
+});
+
 function run(seed, table, wildness) {
   const rng = makeRng(seed);
   const results = [];
