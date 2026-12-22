@@ -54,7 +54,8 @@ Earlier in the session Luke said the 4 g pendulum threshold "was fine" and "a 10
 - Energy budget bar (PE → losses → rider KE).
 - Units toggle (metric / imperial).
 - Share link via URL query params.
+- Print button: a one-page sheet for taking a sandbag-test setup to the water. It shows the safety notice, the mode and every shown field in the selected units, the summary, the three readouts with band and margin, any design warnings, the clear zone and the full share link, followed by the diagram and its key. Controls, Testing ideas, the skip link and the compact summary bar are left out of the print.
 
 ## Checking Kid Lobber
 
-Run `npm run build` and `npm test`. With `npm run dev` running, open `/tests/trebuchet.browser.html` for the rendered 390px check. It checks the initial summary and horizontal bounds, that the compact summary bar appears off-screen and clears the focused counterweight field, validates number fields in both unit systems, checks that focusing, pressing Enter in and leaving every imperial field without editing keeps the URL at `?u=imp`, and exercises the mode toggle, units toggle and Reset with URL sync. The browser check also covers the bar re-measuring after a viewport resize.
+Run `npm run build` and `npm test`. With `npm run dev` running, open `/tests/trebuchet.browser.html` for the rendered 390px check. It checks the initial summary and horizontal bounds, that the compact summary bar appears off-screen and clears the focused counterweight field, validates number fields in both unit systems, checks that focusing, pressing Enter in and leaving every imperial field without editing keeps the URL at `?u=imp`, and exercises the mode toggle, units toggle and Reset with URL sync. The browser check also covers the bar re-measuring after a viewport resize. For the print sheet, open the browser print preview at the default setup and at `?enableRelease=1&u=imp`: there should be no sliders, buttons or repeated summary bar.

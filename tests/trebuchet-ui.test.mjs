@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { classify, computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, bandValueText, marginText, summaryLine, clearZoneText, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, commitDraft, isShownDraft, shownValue, typingValue, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, toDisplay, toMetric, round } from '../src/toys/trebuchet/ui.js';
+import { NOTICE, fromQuery, toQuery, bandValueText, marginText, summaryLine, clearZoneText, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, commitDraft, isShownDraft, shownValue, typingValue, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, toDisplay, toMetric, round, setupRows, MODES } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -534,4 +534,42 @@ test('compact summary bar reuses summaryLine and stays silent', () => {
   assert.ok(page.includes("addEventListener('resize', measure)") && page.includes("removeEventListener('resize', measure)"));
   assert.equal(page.match(/role="status"/g).length, 2);
   assert.ok(/role="status"[^>]*data-testid="summary-status"/.test(page) && page.includes('className="sr-only" role="status" aria-atomic="true" data-testid="summary-status"'));
+});
+
+test('setupRows lists the mode and every shown field in the selected units', () => {
+  const labels = (rows) => rows.map((row) => row.label);
+  const pendulum = setupRows(DEFAULT_PARAMS, 'metric');
+  assert.deepEqual(labels(pendulum), ['Mode', ...PARAM_SPECS.filter((s) => !s.ballisticOnly).map((s) => s.label)]);
+  assert.equal(pendulum[0].text, MODES[0][1]);
+  const ballistic = setupRows({ ...DEFAULT_PARAMS, enableRelease: true }, 'imperial');
+  assert.deepEqual(labels(ballistic), ['Mode', ...PARAM_SPECS.map((s) => s.label)]);
+  assert.equal(ballistic[0].text, 'Ballistic release');
+  const text = (rows, key) => rows.find((row) => row.key === key).text;
+  for (const [system, length, mass] of [['metric', / m$/, / kg$/], ['imperial', / ft$/, / lb$/]]) {
+    const rows = setupRows({ ...DEFAULT_PARAMS, enableRelease: true }, system);
+    for (const key of ['armLength', 'slingLength', 'fulcrumHeight']) assert.match(text(rows, key), length, `${system} ${key}`);
+    for (const key of ['counterWeight', 'projectileWeight']) assert.match(text(rows, key), mass, `${system} ${key}`);
+    assert.match(text(rows, 'releaseAngle'), /°$/);
+    assert.doesNotMatch(rows.map((row) => row.text).join(' '), system === 'metric' ? / (ft|lb)\b/ : / (m|kg)\b/);
+    // Each value reads as the number its on-screen field shows.
+    for (const spec of PARAM_SPECS) {
+      assert.equal(Number(text(rows, spec.key).replace(/[^\d.\-]/g, '')), shownValue(DEFAULT_PARAMS[spec.key], spec, system), `${system} ${spec.key}`);
+    }
+  }
+  assert.equal(text(setupRows({ ...DEFAULT_PARAMS, armLength: 4.37 }, 'metric'), 'armLength'), '4.37 m');
+});
+
+test('Kid Lobber has a Print button and a print-only sheet', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+  assert.match(page, /<button type="button" onClick=\{\(\) => window\.print\(\)\}[^>]*>Print<\/button>/);
+  assert.ok(page.indexOf('Copy share link') < page.indexOf('>Reset<') && page.indexOf('>Reset<') < page.indexOf('>Print<'));
+  assert.match(page, /setupRows\(params, system\)/);
+  // The hidden attribute (not CSS alone) keeps the sheet out of main's space-y-4 gaps on screen.
+  assert.match(page, /<section className="lobber-print" hidden /);
+  const print = css.slice(css.indexOf('@media print'));
+  assert.match(print, /\.lobber-page > :not\(main\)/, 'skip link, footer and summary bar are dropped');
+  assert.match(print, /\.lobber-results > :not\(\.lobber-diagram\)/, 'only the diagram prints from the results column');
+  assert.match(print, /\.lobber-print\[hidden\] \{ display: block;/);
+  assert.match(print, /\.lobber-diagram \{ break-inside: avoid; \}/);
 });

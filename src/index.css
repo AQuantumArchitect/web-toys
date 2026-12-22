@@ -35,3 +35,23 @@ main[tabindex="-1"]:focus-visible {
     animation: none;
   }
 }
+
+/* Kid Lobber print sheet: hidden on screen by its hidden attribute; in print only the sheet and the diagram with its key show. */
+@media print {
+  .lobber-page { min-height: 0; padding-bottom: 0 !important; background: white; color: black; }
+  .lobber-page > :not(main),
+  .lobber-page main > :not(.lobber-print):not(.lobber-grid),
+  .lobber-grid > :not(.lobber-results),
+  .lobber-results > :not(.lobber-diagram) { display: none !important; }
+  .lobber-grid { display: block; }
+  .lobber-print[hidden] { display: block; overflow-wrap: anywhere; font-size: 10pt; }
+  .lobber-print h1 { font-size: 20pt; font-weight: bold; }
+  .lobber-print h2 { font-weight: bold; }
+  .lobber-print p, .lobber-print table, .lobber-print > div { margin-block: .5rem; }
+  .lobber-print-notice { border: 2px solid; padding: .4rem; }
+  .lobber-print table { border-collapse: collapse; break-inside: avoid; }
+  .lobber-print caption { text-align: left; font-weight: bold; }
+  .lobber-print th, .lobber-print td { border: 1px solid #a8a29e; padding: .1rem .4rem; text-align: left; vertical-align: top; }
+  .lobber-print ul { list-style: disc; padding-left: 1.25rem; }
+  .lobber-diagram { break-inside: avoid; }
+}
