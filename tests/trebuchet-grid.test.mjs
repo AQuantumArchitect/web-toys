@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
+import { DEFAULT_PARAMS, SAFETY_BANDS } from '../src/toys/trebuchet/constants.js';
 import { diagramLayout, distanceTicks, landingLabelPlacement } from '../src/toys/trebuchet/diagram.js';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 import {
-  PARAM_SPECS, bandValueText, clearZoneText, detailRows, energyBudget, energyText, landingKnown, landingZoneLabel, marginText,
+  PARAM_SPECS, bandValueText, clearZoneText, detailRows, energyBudget, energyText, fmt, landingKnown, landingZoneLabel, marginText,
   releaseHint, summaryLine, toDisplay, warningText,
 } from '../src/toys/trebuchet/ui.js';
 
@@ -174,6 +174,44 @@ test('grid: fulcrum and water-line labels fit the view in both unit systems', ()
       assert.ok(w.y + 0.75 * fs < 0 && w.y - 0.25 * fs >= yMin - eps, `${system} water label y ${w.y} not within (${yMin}, 0)`);
     }
   });
+});
+
+test('grid: height-guide labels fit the view in both unit systems', () => {
+  const eps = 1e-9;
+  const { caution, danger } = SAFETY_BANDS.maxHeight;
+  // Estimated label box in metres: 0.6 em per character, 0.75 em ascent, 0.25 em descent.
+  const box = ({ x, y, text, anchor }, fs) => {
+    const w = text.length * fs * 0.6;
+    const left = anchor === 'end' ? x - w : x;
+    return { left, right: left + w, bottom: y - 0.25 * fs, top: y + 0.75 * fs };
+  };
+  const overlap = (a, b) => a.left < b.right - eps && b.left < a.right - eps && a.bottom < b.top - eps && b.bottom < a.top - eps;
+  let labelled = 0;
+  let unlabelled = 0;
+  forEachGridPoint((r) => {
+    for (const system of ['metric', 'imperial']) {
+      const L = diagramLayout(r, system);
+      const { xMin, xMax, yMin, yMax, fontSize: fs, fulcrumLabel, zoneLabel, heightGuides } = L;
+      const inView = [caution, danger].filter((h) => h >= yMin && h <= yMax);
+      assert.deepEqual(heightGuides.map((g) => g.y), inView, `${system}: guides are exactly the band edges inside the view`);
+      const others = [box({ ...fulcrumLabel, anchor: 'start' }, fs)];
+      if (zoneLabel) others.push(box(zoneLabel, fs));
+      for (const g of heightGuides) {
+        if (!g.label) { unlabelled++; continue; }
+        labelled++;
+        const { text, anchor } = g.label;
+        assert.equal(text, `${g.id} ${fmt(g.y, 'length', system)}`);
+        assert.equal(anchor, 'end');
+        const b = box(g.label, fs);
+        assert.ok(b.left >= xMin - eps && b.right <= xMax + eps, `${system}: ${text} spans x [${b.left}, ${b.right}] outside [${xMin}, ${xMax}]`);
+        assert.ok(b.bottom >= -eps && b.top <= yMax + eps, `${system}: ${text} spans y [${b.bottom}, ${b.top}] outside [0, ${yMax}]`);
+        for (const o of others) assert.ok(!overlap(b, o), `${system}: ${text} overlaps another label`);
+        others.push(b);
+      }
+    }
+  });
+  // A label is left off only in the rare views too wide for it to clear the others.
+  assert.ok(unlabelled <= labelled / 1000, `${unlabelled} unlabelled guides vs ${labelled} labelled`);
 });
 
 test('grid: distance ticks fit the view and never overlap labels', () => {
