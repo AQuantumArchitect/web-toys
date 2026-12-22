@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import SiteFooter from './SiteFooter.jsx';
 import { getCollection, themes, wildnessLevels } from './toys/layers/roll.js';
 import {
-  advanceCard, artistFor, cardQuery, exercises, newCard, newSeed, nextRound, parseTable, previousRoll, readUrl, rerollCurrent, stringifyTable, summaryText,
+  advanceCard, artistFor, cardQuery, exercises, isRound, newCard, newSeed, nextRound, parseTable, previousRoll, readUrl, rerollCurrent, stringifyTable, summaryText,
 } from './toys/layers/ui.js';
 
 // Absolute card URL; falls back to path + query where location has no href (SSR tests).
@@ -62,7 +62,11 @@ export default function App() {
   const [saved] = useState(readTable);
   const [mode, setMode] = useState(saved.mode);
   const [players, setPlayers] = useState(saved.players);
-  const [round, setRound] = useState(saved.round);
+  // A history entry remembers the round its card was dealt in (e.g. Back from another page).
+  const [round, setRound] = useState(() => {
+    const dealt = window.history.state?.round;
+    return isRound(dealt) ? dealt : saved.round;
+  });
   const [notice, setNotice] = useState('');
   const { seed, theme, exercise, wildness, results, locked, takes } = card;
   const passes = exercises[exercise].passes;
@@ -76,18 +80,40 @@ export default function App() {
 
   useEffect(() => writeTable({ mode, players, round }), [mode, players, round]);
 
+  // A freshly dealt card gets its own history entry; reveals, re-rolls and locks edit the current one.
+  const pushNext = useRef(false);
+  const shown = useRef({ query, round });
   useEffect(() => {
-    window.history.replaceState(null, '', query + window.location.hash);
+    const url = query + window.location.hash;
+    if (pushNext.current) window.history.pushState({ round }, '', url);
+    else window.history.replaceState({ round }, '', url);
+    pushNext.current = false;
+    shown.current = { query, round };
     clearTimer();
     setNotice('');
-  }, [query]);
+  }, [query, round]);
+
+  // Back and Forward restore the card from the URL and the round it was dealt in.
+  useEffect(() => {
+    function restore() {
+      const next = readUrl(window.location.search);
+      const dealt = window.history.state?.round;
+      if (isRound(dealt)) setRound(dealt);
+      // Fragment links (the skip link) add entries without a round; they belong to the card on show.
+      else if (cardQuery(next) === shown.current.query) window.history.replaceState({ round: shown.current.round }, '', window.location.href);
+      setCard((current) => (cardQuery(current) === cardQuery(next) ? current : next));
+    }
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
 
   function startRound() {
-    setCard(newCard(newSeed(), { theme, exercise, wildness }));
+    configure({});
     setRound((value) => nextRound(mode, value));
   }
 
   function configure(change) {
+    pushNext.current = true;
     setCard(newCard(newSeed(), { theme, exercise, wildness, ...change }));
   }
 

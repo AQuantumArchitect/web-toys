@@ -17,6 +17,11 @@ export function nextRound(mode, round) {
 
 export const tableDefaults = { mode: 'party', players: 3, round: 1 };
 
+// A party round is a whole number from 1; shared by stored tables and history entries.
+export function isRound(value) {
+  return Number.isSafeInteger(value) && value > 0;
+}
+
 // Local party table (mode, players, round) as stored text; never part of the card link.
 export function parseTable(text) {
   let data;
@@ -26,7 +31,7 @@ export function parseTable(text) {
   return {
     mode: mode === 'party' || mode === 'solo' ? mode : tableDefaults.mode,
     players: Number.isInteger(players) && players >= 2 && players <= 8 ? players : tableDefaults.players,
-    round: Number.isSafeInteger(round) && round > 0 ? round : tableDefaults.round,
+    round: isRound(round) ? round : tableDefaults.round,
   };
 }
 

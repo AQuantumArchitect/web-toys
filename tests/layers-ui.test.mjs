@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { advanceCard, artistFor, cardQuery, newCard, nextRound, parseTable, previousRoll, readUrl, rerollCurrent, stringifyTable, summaryText } from '../src/toys/layers/ui.js';
+import { advanceCard, artistFor, cardQuery, isRound, newCard, nextRound, parseTable, previousRoll, readUrl, rerollCurrent, stringifyTable, summaryText } from '../src/toys/layers/ui.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const jsx = read('../src/layers.jsx');
@@ -166,6 +166,37 @@ test('drawing option changes keep the party round', () => {
   const body = jsx.slice(start, jsx.indexOf('\n  }\n', start));
   assert.match(body, /setCard\(/);
   assert.doesNotMatch(body, /setRound/);
+});
+
+test('only New card and drawing options push a history entry', () => {
+  const body = (name) => {
+    const start = jsx.indexOf(`function ${name}(`);
+    assert.ok(start >= 0, name);
+    return jsx.slice(start, jsx.indexOf('\n  }\n', start));
+  };
+  const count = (pattern) => (jsx.match(pattern) ?? []).length;
+  assert.equal(count(/pushState\(/g), 1);
+  assert.match(jsx, /if \(pushNext\.current\) window\.history\.pushState\(\{ round \}[^\n]+\n\s*else window\.history\.replaceState\(\{ round \}/);
+  // The push flag is only raised where a fresh card is dealt; New card deals through configure.
+  assert.equal(count(/pushNext\.current = true/g), 1);
+  assert.match(body('configure'), /pushNext\.current = true;\s*setCard\(newCard\(newSeed\(\)/);
+  assert.match(body('startRound'), /configure\(\{\}\);\s*setRound\(\(value\) => nextRound\(mode, value\)\)/);
+  assert.equal(count(/newSeed\(\)/g), 1, 'only configure deals a fresh seed');
+});
+
+test('Back and Forward restore the card and its round, and the listener is removed', () => {
+  const start = jsx.indexOf('function restore()');
+  assert.ok(start >= 0);
+  const effect = jsx.slice(start, jsx.indexOf('}, []);', start));
+  assert.match(effect, /readUrl\(window\.location\.search\)[\s\S]+isRound\(dealt\)\) setRound\(dealt\)/);
+  // Entries without a round (fragment links) are stamped with the round on show, never pushed.
+  assert.match(effect, /else if \(cardQuery\(next\) === shown\.current\.query\) window\.history\.replaceState\(\{ round: shown\.current\.round \}/);
+  assert.match(effect, /window\.addEventListener\('popstate', restore\);\s*return \(\) => window\.removeEventListener\('popstate', restore\);/);
+});
+
+test('isRound accepts whole rounds from 1 only', () => {
+  for (const round of [1, 2, Number.MAX_SAFE_INTEGER]) assert.ok(isRound(round), String(round));
+  for (const round of [0, -1, 1.5, '2', 1e300, null, undefined, NaN]) assert.ok(!isRound(round), String(round));
 });
 
 test('party table round-trips through storage text', () => {
