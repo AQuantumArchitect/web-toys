@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { request } from 'node:http';
+import { join, relative, resolve, sep } from 'node:path';
 import { Duplex, PassThrough } from 'node:stream';
 import { buffer } from 'node:stream/consumers';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
-import { createStaticServer } from '../server.mjs';
+import { compressibleTypes, contentTypeEntries, createStaticServer } from '../server.mjs';
 
 const server = await createStaticServer();
 const readBuilt = (file) => readFile(new URL(`../dist/${file}`, import.meta.url));
@@ -274,6 +275,42 @@ test('redirects and missing files ignore If-None-Match and omit ETags', async ()
 });
 
 const gzipHeaders = { 'Accept-Encoding': 'gzip' };
+
+test('content types have unique extensions and only text and SVG are compressible', () => {
+  const extensions = contentTypeEntries.map(([extension]) => extension);
+  assert.equal(new Set(extensions).size, extensions.length);
+
+  const types = Object.fromEntries(contentTypeEntries);
+  assert.equal(types['.ico'], 'image/vnd.microsoft.icon');
+  assert.equal(types['.webp'], 'image/webp');
+  assert.equal(types['.woff2'], 'font/woff2');
+  assert.equal(types['.json'], 'application/json; charset=utf-8');
+  assert.equal(types['.txt'], 'text/plain; charset=utf-8');
+  assert.equal(types['.xml'], 'application/xml; charset=utf-8');
+  assert.equal(types['.webmanifest'], 'application/manifest+json; charset=utf-8');
+
+  const expected = Object.values(types).filter((type) => type.startsWith('text/'));
+  expected.push(types['.json'], types['.xml'], types['.webmanifest'], 'image/svg+xml');
+  assert.deepEqual(compressibleTypes, new Set(expected));
+});
+
+test('every built file is served with a known content type', async (t) => {
+  const dist = resolve(import.meta.dirname, '../dist');
+  const entries = await readdir(dist, { recursive: true, withFileTypes: true });
+  const files = entries.filter((entry) => entry.isFile());
+  assert.ok(files.length, 'expected files in dist');
+  for (const file of files) {
+    const filename = join(file.parentPath, file.name);
+    const path = '/' + relative(dist, filename).split(sep).map(encodeURIComponent).join('/');
+    const response = await exchange(path, 'GET', gzipHeaders);
+    assert.equal(response.status, 200, path);
+    assert.ok(response.type, path);
+    assert.doesNotMatch(response.type, /^application\/octet-stream\b/i, path);
+    const body = response.headers['content-encoding'] === 'gzip' ? gunzipSync(response.body) : response.body;
+    assert.deepEqual(body, await readFile(filename), path);
+  }
+  t.diagnostic(`Checked ${files.length} files in dist`);
+});
 
 test('gzips HTML, JS, CSS and SVG when accepted', async () => {
   const landing = (await readBuilt('index.html')).toString();
