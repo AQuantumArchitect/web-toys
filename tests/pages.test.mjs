@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { pages, REPO_URL, HOME_URL } from '../src/pages.js';
 import { renderToyLinks, TOY_LINKS_MARKER } from '../src/toyLinks.js';
 import tailwindConfig from '../tailwind.config.js';
@@ -42,6 +43,31 @@ test('root-relative asset links in entry pages exist in public/', () => {
 
       const asset = new URL(`../public${pathname}`, import.meta.url);
       assert.ok(statSync(asset, { throwIfNoEntry: false })?.isFile(), `${file} references missing asset ${link}`);
+    }
+  }
+});
+
+test('relative Markdown links in README and docs resolve to repo files', () => {
+  const root = new URL('../', import.meta.url);
+  const docs = readdirSync(new URL('docs/', root), { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
+    .map((entry) => 'docs/' + entry.name);
+
+  // Start at the end of the label so a linked image yields both destinations.
+  const inlineTarget = /\]\(\s*(<[^>]+>|(?:[^()\s]|\([^()]*\))+)(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g;
+  for (const file of ['README.md', ...docs]) {
+    const source = new URL(file, root);
+    for (const [, destination] of read(file).matchAll(inlineTarget)) {
+      const target = destination.startsWith('<') ? destination.slice(1, -1) : destination;
+      if (/^(?:[a-z][a-z\d+.-]*:|#|\/\/)/i.test(target)) continue;
+
+      const resolved = new URL(target.split(/[?#]/, 1)[0], source);
+      assert.ok(
+        resolved.href.startsWith(root.href) &&
+          statSync(resolved, { throwIfNoEntry: false })?.isFile() &&
+          realpathSync(resolved).startsWith(fileURLToPath(root)),
+        `${file} references missing repo file ${target}`,
+      );
     }
   }
 });
@@ -169,7 +195,6 @@ test('legacy drawing links forward the seed, pack and fragment to the new route'
 });
 
 test('every public/screens file is referenced', async () => {
-  const { readdirSync } = await import('node:fs');
   const { join } = await import('node:path');
   const srcFiles = readdirSync(new URL('../src', import.meta.url), { recursive: true }).filter((f) =>
     statSync(new URL(`../src/${f}`, import.meta.url)).isFile());
