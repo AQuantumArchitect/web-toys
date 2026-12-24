@@ -186,12 +186,17 @@ function fmtMetric(metric, v, system) {
   return kind === 'g' ? `${show(v, 1)} g` : fmt(v, kind, system);
 }
 
+// Display unit and factor for a band metric (g never converts).
+function metricUnit(metric, system) {
+  const kind = METRIC_KIND[metric];
+  return kind === 'g' ? ['g', 1] : unitFor(kind, system);
+}
+
 export const LEVEL_TEXT = { safe: 'SAFE', caution: 'CAUTION', danger: 'DANGER', unknown: 'N/A' };
 
 export function bandValueText(metric, band, system) {
   if (!Number.isFinite(band.value)) return 'N/A';
-  const kind = METRIC_KIND[metric];
-  const [unit, factor] = kind === 'g' ? ['g', 1] : unitFor(kind, system);
+  const [unit, factor] = metricUnit(metric, system);
   const value = band.value * factor;
   const nextEdge = band.level === 'safe' ? band.caution : band.level === 'caution' ? band.danger : Infinity;
   const edge = nextEdge * factor;
@@ -236,6 +241,23 @@ export function marginText(metric, band, system) {
   return isZeroMargin(overDanger)
     ? `right at the danger edge (${f(danger)})`
     : `${overDanger} over the danger edge (${f(danger)})`;
+}
+
+// The pinned baseline value and the signed change to the current one, in the readout's units.
+// The change is taken between the two printed readouts (at the finer of their precisions), so
+// pinned + change always equals what the readout shows; equal readouts say 'same as pinned'.
+export function baselineText(metric, band, baseBand, system) {
+  if (!Number.isFinite(baseBand.value)) return 'pinned N/A';
+  const pinnedText = bandValueText(metric, baseBand, system);
+  if (!Number.isFinite(band.value)) return `pinned ${pinnedText}, now N/A`;
+  const [unit] = metricUnit(metric, system);
+  const number = (text) => text.split(' ')[0];
+  const decimals = (text) => (number(text).split('.')[1] || '').length;
+  const nowText = bandValueText(metric, band, system);
+  const d = Math.max(decimals(pinnedText), decimals(nowText));
+  const delta = round(Number(number(nowText)) - Number(number(pinnedText)), d);
+  if (delta === 0) return 'same as pinned';
+  return `pinned ${pinnedText}, ${delta > 0 ? '+' : '-'}${Math.abs(delta).toFixed(d)} ${unit}`;
 }
 
 // False when the summary reads N/A, so the clear zone and diagram must not claim a landing either.

@@ -16,7 +16,7 @@ In party mode, draw the current pass before revealing the next one. The handoff 
 
 ## How rolls work
 
-All entities come from the [shared catalog](../src/toys/layers/tables/entities.json). Each has a kingdom, descriptive tags and observations at three scales. A pack filters this catalog by tag. For example, Ocean selects the marine tag, which reaches across kingdoms to kelp, submarines and urchins.
+All entities come from the [shared catalog](../src/toys/layers/tables/entities.json). Each has a kingdom, descriptive tags and observations at three scales. A pack filters this catalog by tag. For example, Ocean selects the marine tag, which reaches across kingdoms to kelp, submarines and urchins. Kitchen selects the kitchen tag in the same way, reaching foods, vessels, utensils and small appliances such as waffles, teapots, whisks and toasters.
 
 Balanced draws choose an unused kingdom uniformly, then a tag within it uniformly, then an entity carrying that tag uniformly. An entity can appear on several tag branches. The card count counts each ordered trio of words once, regardless of how many branches lead to it. Re-rolls can repeat.
 

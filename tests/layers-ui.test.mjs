@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 import {
   advanceCard, artistFor, cardQuery, newCard, nextRound, parseTable, passHeading, previousRoll, readUrl, rerollCurrent, sheetFooter, stringifyTable, summaryText,
 } from '../src/toys/layers/ui.js';
+import { themes } from '../src/toys/layers/roll.js';
 
+const packs = ['', ...Object.keys(themes)];
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const jsx = read('../src/layers.jsx');
 const css = read('../src/shape-then-style.css');
@@ -49,7 +51,7 @@ test('each active pass can be locked or rerolled without disturbing its predeces
 });
 
 test('previousRoll undoes a re-roll and stops at the first take', () => {
-  for (const theme of ['', 'ocean', 'blocky', 'space']) {
+  for (const theme of packs) {
     for (const exercise of ['layers', 'warmup']) {
       for (const wildness of ['balanced', 'echo', 'wild']) {
         let card = newCard('pen / ink & 2', { theme, exercise, wildness });
@@ -72,7 +74,7 @@ test('previousRoll undoes a re-roll and stops at the first take', () => {
 });
 
 test('a link replays revealed entities, settings, rerolls and subsequent reveals', () => {
-  for (const theme of ['', 'ocean', 'blocky', 'space']) {
+  for (const theme of packs) {
     for (const exercise of ['layers', 'warmup']) {
       for (const wildness of ['balanced', 'echo', 'wild']) {
         let card = newCard('pen / ink & 2', { theme, exercise, wildness });

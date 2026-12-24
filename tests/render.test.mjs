@@ -79,6 +79,14 @@ test('Lobber renders every URL state without NaN or undefined', () => {
   assert.match(renderLobber(''), /15 kg\/m/);
 });
 
+test('Lobber default markup offers Pin as baseline and shows no pinned text', () => {
+  for (const query of ['', '?u=imp', undergroundQuery]) {
+    const markup = renderLobber(query);
+    assert.match(markup, /<button type="button"[^>]*>Pin as baseline<\/button>/, query);
+    assert.doesNotMatch(markup, />pinned |same as pinned|Pinned: |Clear baseline|data-testid="baseline/, query);
+  }
+});
+
 test('Lobber default max-height readout shows CAUTION', () => {
   const markup = renderLobber('');
   assert.match(markup, /Max height above water<\/span><span\b[^>]*>5\.0 m[^<]*\bCAUTION<\/span>/);
@@ -297,7 +305,25 @@ test('Lobber draws a drop path in pendulum mode only', () => {
 test('Lobber default landing-zone label stays start-anchored at the zone', () => {
   const markup = renderLobber('');
   assert.match(markup, /<text x="[\d.]+"[^>]*text-anchor="start"[^>]*>landing zone /);
-  assert.doesNotMatch(markup, /text-anchor="end"/);
+  assert.doesNotMatch(markup, /text-anchor="end"[^>]*>landing zone /);
+});
+
+test('Lobber draws one faint max-height guide at default, labelled in the selected units', () => {
+  const guides = (q) => [...renderLobber(q).matchAll(/<g data-guide="(\w+)">(.*?)<\/g>/g)].map(([, id, inner]) => ({
+    id,
+    line: inner.match(/<line [^>]*>/)?.[0],
+    label: inner.match(/text-anchor="end"[^>]*>([^<]*)<\/text>/)?.[1],
+  }));
+  const metric = guides('');
+  assert.equal(renderLobber('').match(/data-guide=/g).length, 1);
+  assert.deepEqual(metric.map((g) => [g.id, g.label]), [['caution', 'caution 5.0 m']]);
+  assert.match(metric[0].line, /stroke="#d97706"/);
+  assert.match(metric[0].line, /stroke-dasharray="[\d.]+ [\d.]+"/);
+  assert.deepEqual(guides('?u=imp').map((g) => g.label), ['caution 16.4 ft']);
+  const high = guides('?enableRelease=1&counterWeight=2000&startAngle=80');
+  assert.deepEqual(high.map((g) => [g.id, g.label]), [['caution', 'caution 5.0 m'], ['danger', 'danger 10.0 m']]);
+  assert.match(high[1].line, /stroke="#dc2626"/);
+  assert.deepEqual(guides('?fulcrumHeight=1&armLength=12&slingLength=6'), []);
 });
 
 test('Lobber draws a distance scale along the water line in the selected units', () => {
@@ -330,8 +356,9 @@ test('Lobber renders a diagram key that adds below-water only on collision', () 
     assert.doesNotMatch(block, /NaN|undefined/);
     return [...block.matchAll(/data-key="(\w+)"/g)].map((m) => m[1]);
   };
-  assert.deepEqual(keys(''), ['arc', 'drop', 'counterweight']);
+  assert.deepEqual(keys(''), ['arc', 'drop', 'counterweight', 'guide']);
   assert.ok(keys('?fulcrumHeight=3&armLength=12&armRatio=1.5').includes('below'));
+  assert.ok(!keys('?fulcrumHeight=1&armLength=12&slingLength=6').includes('guide'));
 });
 
 test('Lobber compact summary bar is aria-hidden and hidden on first paint', () => {
