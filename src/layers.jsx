@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import SiteFooter from './SiteFooter.jsx';
 import { getCollection, themes, wildnessLevels } from './toys/layers/roll.js';
 import {
-  advanceCard, artistFor, cardQuery, clockText, clockWords, exercises, newCard, newSeed, nextRound, parseTable, previousRoll, readUrl, rerollCurrent,
-  stringifyTable, summaryText, timerMinutes,
+  advanceCard, artistFor, cardQuery, clockText, clockWords, exercises, newCard, newSeed, nextRound, parseTable,
+  passHeading, previousRoll, readUrl, rerollCurrent, sheetFooter, stringifyTable, summaryText, timerMinutes,
 } from './toys/layers/ui.js';
 
 // Absolute card URL; falls back to path + query where location has no href (SSR tests).
@@ -123,6 +123,7 @@ export default function App() {
   const [round, setRound] = useState(saved.round);
   const [minutes, setMinutes] = useState(saved.timer);
   const [notice, setNotice] = useState('');
+  const partyTable = { mode, players, round };
   const { seed, theme, exercise, wildness, results, locked, takes } = card;
   const passes = exercises[exercise].passes;
   const step = results.length - 1;
@@ -151,7 +152,7 @@ export default function App() {
   }
 
   async function copy(link) {
-    const text = link ? replayLink(query) : summaryText(results);
+    const text = link ? replayLink(query) : summaryText(results, partyTable);
     clearTimer();
     setNotice('');
     try {
@@ -169,8 +170,7 @@ export default function App() {
       <section className={`drawing-pass pass-${result.id}`} key={`${seed}-${index}`}
         aria-labelledby={`heading-${index}`}>
         <h2 id={`heading-${index}`} className="pass-heading">
-          Pass {index + 1} of {passes.length}
-          {mode === 'party' && <> · Artist {artistFor(round, index, players)}</>}
+          {passHeading(index, passes.length, partyTable)}
           <span className="sr-only"> · {result.role}</span>
         </h2>
         <div className="prompt-face">
@@ -286,9 +286,9 @@ export default function App() {
       <section className="drawing-print" aria-label="Printable prompt sheet">
         <h1>Shape Then Style</h1>
         {results.map((result, i) => <section key={result.role}>
-          <h2>Pass {i + 1} of {passes.length}</h2><Prompt result={result} printing />
+          <h2>{passHeading(i, passes.length, partyTable)}</h2><Prompt result={result} printing />
         </section>)}
-        <p>{themes[theme]?.label || 'All entities'} · {exercises[exercise].label} · Seed {seed}</p>
+        <p>{sheetFooter(themes[theme]?.label || 'All entities', exercises[exercise].label, seed, partyTable)}</p>
         <p>Replay {replayLink(query)}</p>
       </section>
       <SiteFooter />

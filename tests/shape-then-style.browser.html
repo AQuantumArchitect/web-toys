@@ -141,6 +141,9 @@
 
     assert(words.join(', ') === 'Teapot, Fern, Moth', 'Replay the illustrated card');
     assert(doc.querySelector('.drawing-print').textContent.includes(frame.contentWindow.location.href), 'Print shows the replay link');
+    const printed = [...doc.querySelectorAll('.drawing-print h2')].map((el) => el.textContent);
+    assert(printed.join('|') === 'Pass 1 of 3 · Artist 1|Pass 2 of 3 · Artist 2|Pass 3 of 3 · Artist 3', 'Print names each pass artist');
+    assert(doc.querySelector('.drawing-print').textContent.includes('Three passes · Round 1 · Seed 113436'), 'Print footer names the round');
     const recap = main.querySelector('ol.card-recap');
     assert(recap && recap.getClientRects().length, 'Completed party card shows a recap');
     const entries = recap.querySelectorAll('li');

@@ -247,6 +247,19 @@ test('Shape Then Style print sheet carries the replay path and seed', () => {
   const sheet = markup.split('class="drawing-print"')[1];
   assert.ok(sheet.includes('/shape-then-style/?seed=113436'));
   assert.doesNotMatch(sheet, /undefined/);
+  const printed = (mode, query = '?seed=113436') => renderAt(ShapeThenStyle, '/shape-then-style/', query,
+    { sessionStorage: { getItem: () => JSON.stringify({ mode, players: 4, round: 2 }) } })
+    .split('class="drawing-print"')[1].split('<footer')[0].replace(/<!--.*?-->/g, '');
+  const party = printed('party');
+  assert.match(party, /<h2>Pass 1 of 3 · Artist 2<\/h2>/);
+  assert.match(party, /<p>All entities · Three passes · Round 2 · Seed 113436<\/p>/);
+  const solo = printed('solo');
+  assert.match(solo, /<h2>Pass 1 of 3<\/h2>/);
+  assert.match(solo, /<p>All entities · Three passes · Seed 113436<\/p>/);
+  assert.doesNotMatch(solo, /Artist \d|Round \d/);
+  const headings = (mode) => [...printed(mode, '?seed=113436&draw=0.0.0').matchAll(/<h2>([^<]*)<\/h2>/g)].map(([, text]) => text);
+  assert.deepEqual(headings('party'), ['Pass 1 of 3 · Artist 2', 'Pass 2 of 3 · Artist 3', 'Pass 3 of 3 · Artist 4']);
+  assert.deepEqual(headings('solo'), ['Pass 1 of 3', 'Pass 2 of 3', 'Pass 3 of 3']);
 });
 
 test('Lobber sliders announce values in the selected units', () => {
