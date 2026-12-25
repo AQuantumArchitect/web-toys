@@ -103,8 +103,22 @@ export function previousRoll(card) {
   };
 }
 
-export function summaryText(results) {
-  return results.map(({ role, word, job }) => `${role} — ${word}. ${job}`).join(' ');
+// Party labels shared by the screen, the printed sheet and copied prompts; solo text names no artist or round.
+// `results` starts at pass 1 when a party table is given, so each pass gets its own artist.
+export function summaryText(results, table) {
+  return results.map(({ role, word, job }, i) => {
+    const text = `${role} — ${word}. ${job}`;
+    return table?.mode === 'party' ? `Artist ${artistFor(table.round, i, table.players)}: ${text}` : text;
+  }).join(' ');
+}
+
+export function passHeading(index, total, { mode, round, players }) {
+  const heading = `Pass ${index + 1} of ${total}`;
+  return mode === 'party' ? `${heading} · Artist ${artistFor(round, index, players)}` : heading;
+}
+
+export function sheetFooter(pack, exercise, seed, { mode, round }) {
+  return [pack, exercise, ...(mode === 'party' ? [`Round ${round}`] : []), `Seed ${seed}`].join(' · ');
 }
 
 export function newSeed() {
