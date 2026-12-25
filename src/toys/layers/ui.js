@@ -17,6 +17,11 @@ export function nextRound(mode, round) {
 
 export const tableDefaults = { mode: 'party', players: 3, round: 1, timer: 0 };
 
+// A party round is a whole number from 1; shared by stored tables and history entries.
+export function isRound(value) {
+  return Number.isSafeInteger(value) && value > 0;
+}
+
 // Pass timer lengths in minutes; 0 means the timer is off.
 export const timerMinutes = [0, 1, 2, 3, 5];
 
@@ -29,7 +34,7 @@ export function parseTable(text) {
   return {
     mode: mode === 'party' || mode === 'solo' ? mode : tableDefaults.mode,
     players: Number.isInteger(players) && players >= 2 && players <= 8 ? players : tableDefaults.players,
-    round: Number.isSafeInteger(round) && round > 0 ? round : tableDefaults.round,
+    round: isRound(round) ? round : tableDefaults.round,
     timer: timerMinutes.includes(timer) ? timer : tableDefaults.timer,
   };
 }
