@@ -360,6 +360,24 @@
     }
   },
   {
+    "word": "Toaster", "kingdom": "Machine",
+    "tags": ["hollow", "mechanical", "kitchen"],
+    "hints": {
+      "overall": ["a rounded box with two slots on top", "a lever down one side"],
+      "mid": ["toast peeking out of the slots", "a dial beside the lever"],
+      "fine": ["crumbs on the little tray", "a curved reflection on the side"]
+    }
+  },
+  {
+    "word": "Mixer", "kingdom": "Machine",
+    "tags": ["jointed", "mechanical", "kitchen"],
+    "hints": {
+      "overall": ["a curved arm leaning over a bowl", "a heavy base like a foot"],
+      "mid": ["a head tilting back on a hinge", "a beater hanging into the bowl"],
+      "fine": ["a speed knob with little marks", "drips of batter on the beater"]
+    }
+  },
+  {
     "word": "Anchor", "kingdom": "Tool",
     "tags": ["marine", "tapered"],
     "hints": {
@@ -402,6 +420,33 @@
       "overall": ["two blades crossing in an X", "two finger loops at one end"],
       "mid": ["a pivot screw joining the halves", "blades narrowing to rounded tips"],
       "fine": ["a slanted strip along each cutting edge", "rubber grips inside the loops"]
+    }
+  },
+  {
+    "word": "Whisk", "kingdom": "Tool",
+    "tags": ["looping", "tapered", "kitchen"],
+    "hints": {
+      "overall": ["wire loops bunched into a teardrop", "a straight handle below the loops"],
+      "mid": ["loops crossing at the rounded tip", "wires gathered into the handle"],
+      "fine": ["a hanging ring at the handle end", "a blob of cream on one wire"]
+    }
+  },
+  {
+    "word": "Ladle", "kingdom": "Tool",
+    "tags": ["hollow", "tapered", "kitchen"],
+    "hints": {
+      "overall": ["a deep round cup on a long handle", "a handle bending up steeply"],
+      "mid": ["a rolled lip around the cup", "a hook curling at the handle end"],
+      "fine": ["a drip running down the cup", "soup filling the cup halfway"]
+    }
+  },
+  {
+    "word": "Tongs", "kingdom": "Tool",
+    "tags": ["jointed", "tapered", "kitchen"],
+    "hints": {
+      "overall": ["two long arms meeting at one end", "a narrow V springing open"],
+      "mid": ["a spring loop where the arms join", "flat paddles at the gripping ends"],
+      "fine": ["wavy edges on the paddles", "a sliding lock near the hinge"]
     }
   },
   {
@@ -550,7 +595,7 @@
   },
   {
     "word": "Pretzel", "kingdom": "Food",
-    "tags": ["looping", "ridged"],
+    "tags": ["looping", "ridged", "kitchen"],
     "hints": {
       "overall": ["a loop with crossed tails", "three windows in the middle"],
       "mid": ["a rope folding over itself", "two ends pressed into the curve"],
@@ -559,7 +604,7 @@
   },
   {
     "word": "Artichoke", "kingdom": "Food",
-    "tags": ["plated", "tapered"],
+    "tags": ["plated", "tapered", "kitchen"],
     "hints": {
       "overall": ["a pointed globe on a stalk", "a tight tip opening at the base"],
       "mid": ["scales layered in a spiral", "a stem with heavy ribs"],
@@ -568,7 +613,7 @@
   },
   {
     "word": "Waffle", "kingdom": "Food",
-    "tags": ["tiled", "ridged"],
+    "tags": ["tiled", "ridged", "kitchen"],
     "hints": {
       "overall": ["a flat slab with clipped corners", "a thin side profile"],
       "mid": ["a grid of sunken wells", "raised walls framing each pocket"],
@@ -577,7 +622,7 @@
   },
   {
     "word": "Corn", "kingdom": "Food",
-    "tags": ["tiled", "tapered"],
+    "tags": ["tiled", "tapered", "kitchen"],
     "hints": {
       "overall": ["a long cob narrowing at the tip", "husk leaves peeling back"],
       "mid": ["kernels packed in straight rows", "silky threads at the top"],
@@ -586,7 +631,7 @@
   },
   {
     "word": "Pineapple", "kingdom": "Food",
-    "tags": ["tiled", "spiky"],
+    "tags": ["tiled", "spiky", "kitchen"],
     "hints": {
       "overall": ["a tall oval under a spiky crown", "a fat barrel with rounded ends"],
       "mid": ["diamond patches covering the skin", "diamonds lined up in crossing spirals"],
@@ -640,7 +685,7 @@
   },
   {
     "word": "Teapot", "kingdom": "Vessel",
-    "tags": ["hollow", "looping"],
+    "tags": ["hollow", "looping", "kitchen"],
     "hints": {
       "overall": ["a round belly between handle and spout", "a button on the crown"],
       "mid": ["a lid seated in a rim", "a handle bridging two points"],
@@ -649,7 +694,7 @@
   },
   {
     "word": "Basket", "kingdom": "Vessel",
-    "tags": ["hollow", "tiled"],
+    "tags": ["hollow", "tiled", "kitchen"],
     "hints": {
       "overall": ["a bowl beneath an arch", "a wide rim over a small foot"],
       "mid": ["strips weaving over and under", "a handle bound to the sides"],
@@ -667,7 +712,7 @@
   },
   {
     "word": "Jug", "kingdom": "Vessel",
-    "tags": ["hollow", "looping"],
+    "tags": ["hollow", "looping", "kitchen"],
     "hints": {
       "overall": ["a fat belly under a narrow neck", "a loop handle on one side"],
       "mid": ["a pinched lip for pouring", "a handle joining the neck to the belly"],

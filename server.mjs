@@ -8,15 +8,25 @@ import { gzip } from 'node:zlib';
 
 const dist = resolve(import.meta.dirname, 'dist');
 const assets = join(dist, 'assets') + sep;
-const contentTypes = {
-  '.css': 'text/css; charset=utf-8',
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml',
-};
+export const contentTypeEntries = [
+  ['.css', 'text/css; charset=utf-8'],
+  ['.html', 'text/html; charset=utf-8'],
+  ['.ico', 'image/vnd.microsoft.icon'],
+  ['.js', 'text/javascript; charset=utf-8'],
+  ['.json', 'application/json; charset=utf-8'],
+  ['.png', 'image/png'],
+  ['.svg', 'image/svg+xml'],
+  ['.txt', 'text/plain; charset=utf-8'],
+  ['.webmanifest', 'application/manifest+json; charset=utf-8'],
+  ['.webp', 'image/webp'],
+  ['.woff2', 'font/woff2'],
+  ['.xml', 'application/xml; charset=utf-8'],
+];
+const contentTypes = Object.fromEntries(contentTypeEntries);
 const htmlType = contentTypes['.html'];
-const compressibleTypes = new Set([htmlType, contentTypes['.css'], contentTypes['.js'], contentTypes['.svg']]);
+export const compressibleTypes = new Set(Object.values(contentTypes).filter(
+  (type) => type.endsWith('; charset=utf-8') || type === 'image/svg+xml',
+));
 const compress = promisify(gzip);
 
 function acceptsGzip(header = '') {

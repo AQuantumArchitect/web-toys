@@ -1,11 +1,14 @@
-import { G } from './constants.js';
-import { fmt, landingKnown, unitFor } from './ui.js';
+import { G, SAFETY_BANDS } from './constants.js';
+import { fmt, landingKnown, landingZoneLabel, unitFor } from './ui.js';
 
 const RAD = Math.PI / 180;
 const STEPS = 24;
 const TICK_EM = 0.6; // distance tick length below the water line, in ems
 const CHAR_EM = 0.6; // estimated label width per character, in ems (as in landingLabelPlacement)
 const LABEL_GAP_EM = 0.4; // clear space kept between neighbouring labels, in ems
+const GUIDE_INSET_EM = 0.3; // height-guide labels end this far inside the right edge, in ems
+const GUIDE_GAP_EM = 0.15; // clear space between a height guide and its label, in ems
+export const GUIDE_DASH = [4, 3]; // height-guide dash pattern, in the diagram's stroke units
 
 // Split a polyline into runs above and below the water line (y = 0), interpolating the crossings.
 export function splitAtWater(points) {
@@ -45,6 +48,8 @@ export function diagramKey(layout) {
   entries.push({ id: 'counterweight', label: 'Counterweight swing', color: '#78716c', width: 1, dash: [3, 3] });
   const below = [layout.arc, layout.flight, layout.drop, layout.counterweightArc].some((pts) => splitAtWater(pts).some((run) => run.below));
   if (below) entries.push({ id: 'below', label: 'Below the water line', color: '#dc2626', width: 3, dash: null });
+  const guides = layout.heightGuides || [];
+  if (guides.length) entries.push({ id: 'guide', label: 'Max-height band edge', color: guides[0].color, width: 1, dash: GUIDE_DASH });
   return entries;
 }
 
@@ -109,7 +114,55 @@ export function diagramLayout(r, system = 'metric') {
     yTop = Math.max(yMax, fulcrumLabel.y + 0.75 * fontSize + 0.1);
   const lowest = Math.min(...ys);
   const yMin = Math.min(lowest < -0.4 ? lowest - 0.8 : -1.2, waterLabel.y - 0.25 * fontSize - 0.1);
-  return { xMin, xMax, yMin, yMax: yTop, fontSize, tickLength, fulcrumLabel, waterLabel, arc, flight, drop, counterweightArc, longEnd, shortEnd, rider, frameLeft, frameRight, H, ballistic: !!ballistic };
+  // Stroke unit, so lines stay readable at any scale; then the shaded landing-zone strip on the water line (its height
+  // grows with wide views) and its label, in metres.
+  const strokeUnit = (xMax - xMin) / 220;
+  const zoneBand = Math.max(0.35, strokeUnit * 2);
+  let zoneLabel = null;
+  if (landingKnown(r)) {
+    const text = landingZoneLabel(r, system);
+    const place = landingLabelPlacement({ left: r.landingZone.min - xMin, right: r.landingZone.max - xMin, width: xMax - xMin, fontSize, text });
+    zoneLabel = { x: place.x + xMin, y: zoneBand + 0.25, text, anchor: place.anchor };
+  }
+  const heightGuides = heightGuidesFor({ xMin, xMax, yMin, yMax: yTop, fontSize }, [fulcrumLabel, zoneLabel].filter(Boolean), system);
+  return { xMin, xMax, yMin, yMax: yTop, fontSize, tickLength, fulcrumLabel, waterLabel, strokeUnit, zoneBand, zoneLabel, heightGuides, arc, flight, drop, counterweightArc, longEnd, shortEnd, rider, frameLeft, frameRight, H, ballistic: !!ballistic };
+}
+
+// Estimated box of a start- or end-anchored label in metres (y up): 0.6 em per character, 0.75 em ascent, 0.25 em descent.
+function labelBox({ x, y, text, anchor = 'start' }, fontSize) {
+  const width = text.length * fontSize * CHAR_EM;
+  const left = anchor === 'end' ? x - width : x;
+  return { left, right: left + width, bottom: y - 0.25 * fontSize, top: y + 0.75 * fontSize };
+}
+const boxesOverlap = (a, b) => a.left < b.right && b.left < a.right && a.bottom < b.top && b.bottom < a.top;
+
+// Faint guides at the max-height band edges (SAFETY_BANDS.maxHeight), in metres above the water. Only a height that
+// already lies inside the view gets a guide, so the guides never change the framing. Each label is end-anchored just
+// inside the right edge, sitting on its line, else hanging under it; when the view is too short for its font size (the font
+// grows with the view width) to stack both labels, it sits just left of the other guide's label instead. A label never leaves the view, dips below the water line (where
+// the distance labels are) or touches another label: the fulcrum and landing-zone labels, or the other guide's label.
+// When no spot fits (only in extreme wide views) the line is drawn unlabelled (label: null), as distance ticks are.
+function heightGuidesFor({ xMin, xMax, yMin, yMax, fontSize: fs }, labels, system) {
+  const { caution, danger } = SAFETY_BANDS.maxHeight;
+  const taken = labels.map((l) => labelBox(l, fs));
+  const guides = [];
+  // The higher guide is placed first, so the lower one makes room for it.
+  // Line colours match the band highlights; the darker text colours keep the labels readable on the sky.
+  for (const [id, y, color, textColor] of [['danger', danger, '#dc2626', '#b91c1c'], ['caution', caution, '#d97706', '#92400e']]) {
+    if (!(y >= yMin && y <= yMax)) continue;
+    const text = `${id} ${fmt(y, 'length', system)}`;
+    const rows = [y + (0.25 + GUIDE_GAP_EM) * fs, y - (0.75 + GUIDE_GAP_EM) * fs];
+    const ends = [xMax - GUIDE_INSET_EM * fs, ...guides.filter((g) => g.label).map((g) => labelBox(g.label, fs).left - LABEL_GAP_EM * fs)];
+    const candidates = ends.flatMap((x) => rows.map((row) => ({ x, y: row, text, anchor: 'end' })));
+    const fits = (label) => {
+      const box = labelBox(label, fs);
+      return box.left >= xMin && box.bottom >= 0 && box.top <= yMax && !taken.some((t) => boxesOverlap(box, t));
+    };
+    const label = candidates.find(fits) || null;
+    if (label) taken.push(labelBox(label, fs));
+    guides.unshift({ id, y, color, textColor, label });
+  }
+  return guides;
 }
 
 // Place the landing-zone label (view coordinates). Start-anchored at the zone's left end when it fits;

@@ -15,23 +15,43 @@ export function nextRound(mode, round) {
   return mode === 'party' ? round + 1 : round;
 }
 
-export const tableDefaults = { mode: 'party', players: 3, round: 1 };
+export const tableDefaults = { mode: 'party', players: 3, round: 1, timer: 0 };
 
-// Local party table (mode, players, round) as stored text; never part of the card link.
+// Pass timer lengths in minutes; 0 means the timer is off.
+export const timerMinutes = [0, 1, 2, 3, 5];
+
+// Local party table (mode, players, round, pass timer) as stored text; never part of the card link.
 export function parseTable(text) {
   let data;
   try { data = JSON.parse(text); } catch { data = null; }
   if (!data || typeof data !== 'object') data = {};
-  const { mode, players, round } = data;
+  const { mode, players, round, timer } = data;
   return {
     mode: mode === 'party' || mode === 'solo' ? mode : tableDefaults.mode,
     players: Number.isInteger(players) && players >= 2 && players <= 8 ? players : tableDefaults.players,
     round: Number.isSafeInteger(round) && round > 0 ? round : tableDefaults.round,
+    timer: timerMinutes.includes(timer) ? timer : tableDefaults.timer,
   };
 }
 
-export function stringifyTable({ mode, players, round }) {
-  return JSON.stringify(parseTable(JSON.stringify({ mode, players, round })));
+export function stringifyTable({ mode, players, round, timer }) {
+  return JSON.stringify(parseTable(JSON.stringify({ mode, players, round, timer })));
+}
+
+// m:ss for a countdown; partial seconds round up so 0:00 only shows once time is up.
+export function clockText(ms) {
+  const seconds = Math.ceil(Math.max(0, Number(ms) || 0) / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+// The same time in words for announcements, since screen readers stumble over "1:00".
+export function clockWords(ms) {
+  const seconds = Math.ceil(Math.max(0, Number(ms) || 0) / 1000);
+  const unit = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const parts = [];
+  if (seconds >= 60) parts.push(unit(Math.floor(seconds / 60), 'minute'));
+  if (seconds % 60 || !parts.length) parts.push(unit(seconds % 60, 'second'));
+  return parts.join(' ');
 }
 
 function resultFor(card, index, take) {
@@ -78,8 +98,22 @@ export function previousRoll(card) {
   };
 }
 
-export function summaryText(results) {
-  return results.map(({ role, word, job }) => `${role} — ${word}. ${job}`).join(' ');
+// Party labels shared by the screen, the printed sheet and copied prompts; solo text names no artist or round.
+// `results` starts at pass 1 when a party table is given, so each pass gets its own artist.
+export function summaryText(results, table) {
+  return results.map(({ role, word, job }, i) => {
+    const text = `${role} — ${word}. ${job}`;
+    return table?.mode === 'party' ? `Artist ${artistFor(table.round, i, table.players)}: ${text}` : text;
+  }).join(' ');
+}
+
+export function passHeading(index, total, { mode, round, players }) {
+  const heading = `Pass ${index + 1} of ${total}`;
+  return mode === 'party' ? `${heading} · Artist ${artistFor(round, index, players)}` : heading;
+}
+
+export function sheetFooter(pack, exercise, seed, { mode, round }) {
+  return [pack, exercise, ...(mode === 'party' ? [`Round ${round}`] : []), `Seed ${seed}`].join(' · ');
 }
 
 export function newSeed() {
