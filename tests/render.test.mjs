@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { pages } from '../src/pages.js';
-import { PARAM_SPECS, fmt, fromQuery } from '../src/toys/trebuchet/ui.js';
+import { LEVEL_TEXT, PARAM_SPECS, SAFETY_BANDS, clearZoneText, fmt, fromQuery, marginText } from '../src/toys/trebuchet/ui.js';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 
 let server;
@@ -397,4 +397,41 @@ test('Lobber compact summary bar is aria-hidden and hidden on first paint', () =
     assert.ok(!bar || /hidden/.test(bar[0]));
     assert.doesNotMatch(markup, /NaN|undefined/);
   }
+});
+
+const printSheet = (markup) => markup.match(/<section class="lobber-print"[\s\S]*?<\/section>/)?.[0];
+
+test('Lobber has a Print button and a print sheet with the summary, bands and share link', () => {
+  const cases = [
+    ['', '/trebuchet/', / kg</, / lb</],
+    ['?enableRelease=1&u=imp', '/trebuchet/?enableRelease=1&u=imp', / lb</, / kg</],
+  ];
+  for (const [query, link, unit, otherUnit] of cases) {
+    const markup = renderLobber(query);
+    const label = query || 'default URL';
+    assert.match(markup, /<button type="button"[^>]*>Print<\/button>/, label);
+    const sheet = printSheet(markup);
+    assert.ok(sheet, label);
+    const text = sheet.replace(/<!-- -->/g, '').replace(/&amp;/g, '&');
+    const { params, system } = fromQuery(query);
+    const r = computeLobber(params);
+    const summary = markup.match(/data-testid="summary">([^<]*)</)[1];
+    assert.ok(summary.length && text.includes(`<strong>${summary}</strong>`), `${label}: summary`);
+    const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    for (const [metric, band] of Object.entries(r.bands)) {
+      // Label, band word and margin all sit in that readout's own row.
+      const row = new RegExp(`<th scope="row">${esc(SAFETY_BANDS[metric].label)}</th><td>[^<]+</td>`
+        + `<td>[^<]*\\b${LEVEL_TEXT[band.level]}</td><td>${esc(marginText(metric, band, system))}</td>`);
+      assert.match(text, row, `${label}: ${metric}`);
+    }
+    assert.ok(text.includes(`Share link: ${link}</p>`), `${label}: share link`);
+    assert.match(text, /Never launch a person/, label);
+    assert.ok(text.includes(clearZoneText(r, system)), `${label}: clear zone`);
+    assert.match(text, unit, label);
+    assert.doesNotMatch(text, otherUnit, label);
+    assert.equal(text.includes('Release angle (from vertical)'), params.enableRelease, `${label}: release angle row`);
+    assert.doesNotMatch(sheet, /<input|<button|NaN|undefined/, label);
+  }
+  assert.match(printSheet(renderLobber(undergroundQuery)), /Design warnings[\s\S]*DANGER: /);
+  assert.doesNotMatch(printSheet(renderLobber('')), /Design warnings/);
 });

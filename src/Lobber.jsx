@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
-import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, bandValueText, baselineText, clearZoneText, commitDraft, draftNote, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, rangeText, shownValue, sliderSpec, releaseHint, summaryLine, toMetric, toQuery, typingValue, unitFor, warningText } from './toys/trebuchet/ui.js';
+import { NOTICE, TEST_IDEAS, MODES, LEVEL_TEXT, bandValueText, baselineText, clearZoneText, commitDraft, draftNote, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, rangeText, setupRows, shownSpecs, shownValue, sliderSpec, releaseHint, summaryLine, toMetric, toQuery, typingValue, unitFor, warningText } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
 import SiteFooter from './SiteFooter.jsx';
 
@@ -12,6 +12,62 @@ const LEVEL_STYLE = {
   unknown: 'bg-stone-100 border-stone-500 text-stone-800',
 };
 const LEVEL_ICON = { safe: '✓', caution: '!', danger: '✕', unknown: '?' };
+const warningLine = (w, system) => `${w.level === 'danger' ? 'DANGER: ' : 'CAUTION: '}${warningText(w, system)}`;
+
+// Absolute share URL for this state; falls back to path + query where location has no href (SSR tests).
+function shareUrl(params, system) {
+  const q = toQuery(params, system);
+  const { href, pathname = '' } = window.location;
+  const path = `${pathname}${q ? `?${q}` : ''}`;
+  try {
+    return new URL(path, href).href;
+  } catch {
+    return path;
+  }
+}
+
+// Print-only sheet; index.css shows it in print, followed by the on-screen diagram.
+// The hidden attribute (not just CSS) keeps it out of main's space-y spacing on screen.
+function PrintSheet({ r, params, system, summary }) {
+  return (
+    <section className="lobber-print" hidden aria-label="Printable setup sheet" data-testid="print-sheet">
+      <h1>Kid Lobber</h1>
+      <p>hammock-trebuchet physics</p>
+      <p className="lobber-print-notice"><strong>{NOTICE.lead}</strong> {NOTICE.rules}</p>
+      <table>
+        <caption>Setup</caption>
+        <tbody>
+          {setupRows(params, system).map((row) => (
+            <tr key={row.key}><th scope="row">{row.label}</th><td>{row.text}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p><strong>{summary}</strong></p>
+      <p>Overall: {LEVEL_ICON[r.overall]} {LEVEL_TEXT[r.overall]}</p>
+      <table>
+        <caption>Safety readouts</caption>
+        <tbody>
+          {Object.entries(r.bands).map(([metric, band]) => (
+            <tr key={metric}>
+              <th scope="row">{SAFETY_BANDS[metric].label}</th>
+              <td>{bandValueText(metric, band, system)}</td>
+              <td>{LEVEL_ICON[band.level]} {LEVEL_TEXT[band.level]}</td>
+              <td>{marginText(metric, band, system)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {r.warnings.length > 0 && (
+        <div>
+          <h2>Design warnings</h2>
+          <ul>{r.warnings.map((w) => <li key={w.code}>{warningLine(w, system)}</li>)}</ul>
+        </div>
+      )}
+      <p>{clearZoneText(r, system)}</p>
+      <p>Share link: {shareUrl(params, system)}</p>
+    </section>
+  );
+}
 
 function Field({ spec, value, system, onChange, extraHint }) {
   const [unit] = unitFor(spec.kind, system);
@@ -152,9 +208,10 @@ export default function Lobber() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900" style={barHeight ? { paddingBottom: barHeight } : undefined}>
+    <div className="lobber-page min-h-screen bg-stone-50 text-stone-900" style={barHeight ? { paddingBottom: barHeight } : undefined}>
       <a className="skip-link" href="#lobber-content">Skip to content</a>
       <main id="lobber-content" tabIndex={-1} className="max-w-5xl mx-auto px-4 py-4 space-y-4">
+        <PrintSheet r={r} params={params} system={system} summary={summary} />
         <header className="flex items-baseline justify-between gap-2 flex-wrap">
           <div>
             <h1 className="text-2xl font-bold">Kid Lobber</h1>
@@ -175,8 +232,8 @@ export default function Lobber() {
         </section>
         <p className="sr-only" role="status" aria-atomic="true" data-testid="summary-status">{announcement}</p>
 
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="space-y-4">
+        <div className="lobber-grid grid gap-4 lg:grid-cols-2">
+          <div className="lobber-results space-y-4">
             <section aria-label="Safety readouts" className="grid gap-2">
               {Object.entries(r.bands).map(([metric, band]) => {
                 const b = SAFETY_BANDS[metric];
@@ -198,12 +255,14 @@ export default function Lobber() {
               <section aria-label="Design warnings" className="border-2 border-red-700 bg-red-50 rounded p-3">
                 <h2 className="font-semibold">🔧 Design warnings</h2>
                 <ul className="list-disc pl-5 text-sm space-y-1">
-                  {r.warnings.map((w) => <li key={w.code}>{w.level === 'danger' ? 'DANGER: ' : 'CAUTION: '}{warningText(w, system)}</li>)}
+                  {r.warnings.map((w) => <li key={w.code}>{warningLine(w, system)}</li>)}
                 </ul>
               </section>
             )}
 
-            <Diagram r={r} system={system} />
+            <div className="lobber-diagram space-y-4">
+              <Diagram r={r} system={system} />
+            </div>
             <EnergyBar r={r} />
             <details className="border border-stone-300 rounded p-2 text-sm" data-testid="model-details">
               <summary className="cursor-pointer font-medium rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800">Model details</summary>
@@ -236,18 +295,19 @@ export default function Lobber() {
               <span className="sr-only" role="status" aria-atomic="true">{copied ? 'Link copied.' : ''}</span>
               <button type="button" onClick={() => setState((s) => ({ ...s, params: { ...DEFAULT_PARAMS } }))} className="px-3 py-1 text-sm border border-stone-400 rounded bg-white">Reset</button>
               <button type="button" onClick={() => setBaseline(baseline ? null : params)} className="px-3 py-1 text-sm border border-stone-400 rounded bg-white">{baseline ? 'Clear baseline' : 'Pin as baseline'}</button>
+              <button type="button" onClick={() => window.print()} className="px-3 py-1 text-sm border border-stone-400 rounded bg-white">Print</button>
             </div>
 
             <fieldset className="border border-stone-300 rounded p-2">
               <legend className="text-sm font-medium px-1">Mode</legend>
-              {[[false, 'Pendulum swing (default, safest)'], [true, 'Ballistic release']].map(([v, label]) => (
+              {MODES.map(([v, label]) => (
                 <label key={label} className="flex items-center gap-2 py-1">
                   <input type="radio" name="mode" checked={params.enableRelease === v} onChange={() => set('enableRelease', v)} /> {label}
                 </label>
               ))}
             </fieldset>
 
-            {PARAM_SPECS.filter((s) => !s.ballisticOnly || params.enableRelease).map((spec) => (
+            {shownSpecs(params).map((spec) => (
               <Field key={spec.key} spec={spec} value={params[spec.key]} system={system} onChange={(v) => set(spec.key, v)} extraHint={spec.key === 'releaseAngle' ? releaseHint(r) : ''} />
             ))}
             <p className="text-xs text-stone-600">{heuristicsNote(system)}</p>

@@ -37,6 +37,12 @@ export const PARAM_SPECS = [
   { key: 'landingZoneMultiplier', label: 'Landing zone (× max height)', kind: 'x', min: 0.5, max: 2, step: 0.1 },
 ];
 
+// Mode radio labels, keyed by `enableRelease`.
+export const MODES = [[false, 'Pendulum swing (default, safest)'], [true, 'Ballistic release']];
+
+// The fields shown for this mode (release angle only in ballistic mode).
+export const shownSpecs = (params) => PARAM_SPECS.filter((s) => !s.ballisticOnly || params.enableRelease);
+
 export function unitFor(kind, system) {
   if (kind === 'deg') return ['°', 1];
   if (kind === 'ratio') return ['', 1];
@@ -130,6 +136,19 @@ export function fmt(v, kind, system, d = 1) {
   const value = v * f;
   if (!Number.isFinite(value)) return 'N/A';
   return `${show(value, d)}${u ? ' ' + u : ''}`.replace(/ ([°×])$/, '$1');
+}
+
+// Print sheet setup table: the mode, then every field shown for it, with the
+// field's label and the number it shows (same decimals) in the selected units.
+export function setupRows(params, system) {
+  const mode = MODES.find(([v]) => v === Boolean(params.enableRelease))[1];
+  return [
+    { key: 'mode', label: 'Mode', text: mode },
+    ...shownSpecs(params).map((spec) => {
+      const d = (String(shownValue(params[spec.key], spec, system)).split('.')[1] || '').length;
+      return { key: spec.key, label: spec.label, text: fmt(params[spec.key], spec.kind, system, d) };
+    }),
+  ];
 }
 
 // Rounded in one direction only, with the same 1e-9 float tolerance, so an exact value is kept.
