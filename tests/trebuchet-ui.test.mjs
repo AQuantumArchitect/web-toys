@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { classify, computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, bandValueText, marginText, summaryLine, clearZoneText, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, commitDraft, draftNote, isShownDraft, shownValue, typingValue, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, toDisplay, toMetric, round, unitFor } from '../src/toys/trebuchet/ui.js';
+import { NOTICE, fromQuery, toQuery, bandValueText, baselineText, marginText, summaryLine, clearZoneText, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, commitDraft, draftNote, isShownDraft, shownValue, typingValue, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, toDisplay, toMetric, round, unitFor } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -42,6 +42,101 @@ test('URL state round-trips and survives garbage', () => {
   assert.deepEqual(fromQuery('').params, DEFAULT_PARAMS);
   assert.deepEqual(fromQuery('?armLength=abc&counterWeight=&fulcrumHeight=9999').params.armLength, DEFAULT_PARAMS.armLength);
   assert.equal(fromQuery('?fulcrumHeight=9999').params.fulcrumHeight, 15);
+});
+
+test('toQuery and the URL sync ignore any pinned baseline', () => {
+  const params = { ...DEFAULT_PARAMS, counterWeight: 800 };
+  const q = toQuery(params, 'imperial');
+  // Comparing against a baseline reads params but never writes them or the query.
+  for (const metric of Object.keys(computeLobber(params).bands))
+    baselineText(metric, computeLobber(params).bands[metric], computeLobber(DEFAULT_PARAMS).bands[metric], 'imperial');
+  assert.equal(toQuery(params, 'imperial'), q);
+  assert.equal(q, 'counterWeight=800&u=imp');
+  assert.equal(toQuery.length, 2, 'toQuery takes only params and units');
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  assert.match(page, /const q = toQuery\(params, system\);/);
+  assert.match(page, /\}, \[params, system\]\);/);
+  assert.doesNotMatch(page, /localStorage|sessionStorage/, 'the baseline is not persisted');
+  assert.match(page, /onClick=\{\(\) => setState\(\(s\) => \(\{ \.\.\.s, params: \{ \.\.\.DEFAULT_PARAMS \} \}\)\)\}/, 'Reset changes params only, keeping the baseline');
+});
+
+const pinnedBands = () => [computeLobber(DEFAULT_PARAMS).bands, computeLobber({ ...DEFAULT_PARAMS, counterWeight: 800 }).bands];
+
+test('baselineText shows signed change in metric and imperial', () => {
+  const [base, heavy] = pinnedBands();
+  for (const [metric, system, up, down] of [
+    ['peakG', 'metric', 'pinned 2.0 g, +0.5 g', 'pinned 2.5 g, -0.5 g'],
+    ['maxHeight', 'metric', 'pinned 5.0 m, +2.1 m', 'pinned 7.1 m, -2.1 m'],
+    ['impactSpeed', 'metric', 'pinned 9.9 m/s, +1.9 m/s', 'pinned 11.8 m/s, -1.9 m/s'],
+    ['peakG', 'imperial', 'pinned 2.0 g, +0.5 g', 'pinned 2.5 g, -0.5 g'],
+    ['maxHeight', 'imperial', 'pinned 16.4 ft, +6.9 ft', 'pinned 23.3 ft, -6.9 ft'],
+    ['impactSpeed', 'imperial', 'pinned 32.5 ft/s, +6.2 ft/s', 'pinned 38.7 ft/s, -6.2 ft/s'],
+  ]) {
+    assert.equal(baselineText(metric, heavy[metric], base[metric], system), up, `${metric} ${system}`);
+    assert.equal(baselineText(metric, base[metric], heavy[metric], system), down, `${metric} ${system}`);
+    assert.ok(up.startsWith(`pinned ${bandValueText(metric, base[metric], system)}, `), 'pinned value uses the readout text');
+  }
+  // The change is between the printed readouts, at the finer precision, so pinned + change = shown.
+  for (const [metric, now, pinned, system, expected] of [
+    ['maxHeight', 4.972, 4.2, 'metric', 'pinned 4.2 m, +0.77 m'],
+    ['maxHeight', 5.04, 4.96, 'metric', 'pinned 4.96 m, +0.04 m'],
+    ['peakG', 2.96, 2.94, 'metric', 'pinned 2.9 g, +0.06 g'],
+    ['peakG', 3.0001, 2.9999, 'metric', 'pinned 2.999 g, +0.001 g'],
+    ['peakG', 2.9999, 3.0001, 'metric', 'pinned 3.0 g, -0.001 g'],
+    ['maxHeight', 4.998, 6, 'imperial', 'pinned 19.7 ft, -3.302 ft'],
+  ]) {
+    const text = baselineText(metric, classify(metric, now), classify(metric, pinned), system);
+    assert.equal(text, expected, `${metric} ${now} vs ${pinned}`);
+    const [, base, sign, change] = text.match(/^pinned ([\d.]+) \S+, ([+-])([\d.]+) /);
+    const shown = Number(bandValueText(metric, classify(metric, now), system).split(' ')[0]);
+    assert.equal(round(Number(base) + (sign === '+' ? 1 : -1) * Number(change), 3), shown, text);
+  }
+});
+
+test('baselineText says same as pinned for identical bands', () => {
+  const [base, heavy] = pinnedBands();
+  for (const system of ['metric', 'imperial'])
+    for (const metric of Object.keys(base)) {
+      assert.equal(baselineText(metric, base[metric], base[metric], system), 'same as pinned');
+      assert.equal(baselineText(metric, heavy[metric], heavy[metric], system), 'same as pinned');
+    }
+  // Float noise and changes too small to move the printed readout are the same, never '+0.000' or '-0.0'.
+  assert.equal(baselineText('peakG', classify('peakG', 2 + 1e-12), classify('peakG', 2), 'metric'), 'same as pinned');
+  assert.equal(baselineText('peakG', classify('peakG', 2 - 1e-12), classify('peakG', 2), 'metric'), 'same as pinned');
+  assert.equal(baselineText('peakG', classify('peakG', 2.01), classify('peakG', 2), 'metric'), 'same as pinned');
+  // A change hidden by rounding in one unit system can show in the other.
+  assert.equal(baselineText('maxHeight', classify('maxHeight', 2.04), classify('maxHeight', 2), 'metric'), 'same as pinned');
+  assert.equal(baselineText('maxHeight', classify('maxHeight', 2.04), classify('maxHeight', 2), 'imperial'), 'pinned 6.6 ft, +0.1 ft');
+});
+
+test('baselineText handles N/A current or pinned values', () => {
+  const [base] = pinnedBands();
+  const under = computeLobber(fromQuery('?fulcrumHeight=1&armLength=12&slingLength=6').params).bands;
+  for (const metric of ['maxHeight', 'impactSpeed']) assert.equal(under[metric].value, null, metric);
+  assert.equal(baselineText('maxHeight', under.maxHeight, base.maxHeight, 'metric'), 'pinned 5.0 m, now N/A');
+  assert.equal(baselineText('impactSpeed', under.impactSpeed, base.impactSpeed, 'imperial'), 'pinned 32.5 ft/s, now N/A');
+  for (const system of ['metric', 'imperial'])
+    for (const metric of ['maxHeight', 'impactSpeed']) {
+      assert.equal(baselineText(metric, base[metric], under[metric], system), 'pinned N/A');
+      assert.equal(baselineText(metric, under[metric], under[metric], system), 'pinned N/A');
+    }
+  for (const text of Object.keys(base).flatMap((m) => [baselineText(m, under[m], base[m], 'metric'), baselineText(m, base[m], under[m], 'imperial')]))
+    assert.doesNotMatch(text, /NaN|undefined|null/);
+});
+
+test('Lobber pins a baseline in component state with a toggle beside Reset', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  assert.match(page, /\{baseline \? 'Clear baseline' : 'Pin as baseline'\}/);
+  assert.ok(page.indexOf('>Reset</button>') < page.indexOf("'Pin as baseline'"), 'the pin button sits in the settings row after Reset');
+  assert.match(page, /baselineText\(metric, band, base\.bands\[metric\], system\)/);
+  assert.match(page, /Pinned: \{summaryLine\(base, system\)\}/);
+  // The announcement and the compact bar never carry baseline text.
+  const barStart = page.indexOf('{showBar && (');
+  assert.ok(barStart > 0, 'compact bar found');
+  const bar = page.slice(barStart, page.indexOf(')}', barStart));
+  assert.ok(bar.includes('{summary}'));
+  assert.doesNotMatch(bar, /base/i);
+  assert.match(page, /setAnnouncement\(`\$\{summary\}\. Overall \$\{overallText\}\.`\)/);
 });
 
 test('margins say how far over/under the band edge', () => {

@@ -31,7 +31,7 @@
       assert(frame.contentWindow.innerWidth === 390, 'Unexpected viewport width');
       assert(doc.documentElement.scrollWidth <= 390, label + ' overflows horizontally');
       const rightEdge = doc.documentElement.clientWidth;
-      const readouts = '[data-testid="summary"], [data-testid="summary"] + p, [aria-label="Safety readouts"] span, [aria-label="Safety readouts"] p, [data-testid="energy-budget"] + p, [data-testid="energy-budget"] p';
+      const readouts = '[data-testid="summary"], [data-testid="summary"] + p, [data-testid="baseline-summary"], [aria-label="Safety readouts"] span, [aria-label="Safety readouts"] p, [data-testid="energy-budget"] + p, [data-testid="energy-budget"] p';
       for (const el of doc.querySelectorAll('button, input, ' + readouts)) {
         for (const rect of el.getClientRects()) {
           assert(rect.left >= 0 && rect.right <= rightEdge, label + ' clips ' + (el.id || el.textContent.trim() || el.type));
@@ -190,7 +190,47 @@
     assert(query().get('armLength') === '12', 'Blur should leave armLength=12 in the URL, got ' + win.location.search);
     clickButton('Reset');
     await paint();
-    status.textContent = 'Passed the 390px layout, number inputs, typing, out-of-range note, unedited imperial focus/blur, URL and share-link fallback checks.';
+
+    // Pin a baseline, raise the counterweight, read the deltas, switch units, clear.
+    const baselineLines = () => [...doc.querySelectorAll('[data-testid^="baseline-"]')];
+    assert(baselineLines().length === 0 && !/pinned/i.test(doc.body.textContent), 'No baseline text before pinning');
+    clickButton('Pin as baseline');
+    await paint();
+    assert(baselineLines().length === 4, 'Pinning should show three readout lines and the pinned summary');
+    assert(baselineLines().slice(1).every((el) => el.textContent === 'same as pinned'), 'Freshly pinned readouts should read same as pinned');
+    const pinnedSummary = doc.querySelector('[data-testid="baseline-summary"]');
+    assert(pinnedSummary.textContent === 'Pinned: ' + summary.textContent, 'Pinned summary should match the summary at pin time');
+    const searchBefore = win.location.search;
+    cw.focus();
+    await paint();
+    setter.call(cw, '800');
+    cw.dispatchEvent(new win.Event('input', { bubbles: true }));
+    cw.blur();
+    await paint();
+    assert(query().get('counterWeight') === '800', 'Counterweight should commit 800');
+    assert(new URLSearchParams(win.location.search).toString() === 'counterWeight=800' && searchBefore === '', 'Pinning must not add anything to the URL');
+    for (const metric of ['peakG', 'maxHeight', 'impactSpeed']) {
+      const line = doc.querySelector('[data-testid="baseline-' + metric + '"]');
+      assert(line && /^pinned [\d.]+ \S+, \+[\d.]+ \S+$/.test(line.textContent), metric + ' should show a + delta, got ' + line?.textContent);
+    }
+    assert(/^Pinned: Lands at [\d.]+ m /.test(pinnedSummary.textContent) && pinnedSummary.textContent !== 'Pinned: ' + summary.textContent, 'Pinned summary should keep the old values');
+    fits('Metric with a baseline pinned');
+    clickButton('imperial');
+    await paint();
+    assert(/ ft, \+[\d.]+ ft$/.test(doc.querySelector('[data-testid="baseline-maxHeight"]').textContent), 'Pinned height should re-format in feet');
+    assert(/^Pinned: Lands at [\d.]+ ft /.test(pinnedSummary.textContent), 'Pinned summary should re-format in feet');
+    assert(query().toString() === 'counterWeight=800&u=imp', 'Units with a baseline should keep the URL format');
+    fits('Imperial with a baseline pinned');
+    clickButton('Reset');
+    await paint();
+    assert(baselineLines().length === 4, 'Reset should keep the pinned baseline');
+    assert(baselineLines().slice(1).every((el) => el.textContent === 'same as pinned'), 'Reset back to the pinned defaults should read same as pinned');
+    clickButton('Clear baseline');
+    await paint();
+    assert(baselineLines().length === 0 && !/pinned/i.test(doc.body.textContent), 'Clear baseline should remove the comparison');
+    clickButton('metric');
+    await paint();
+    status.textContent = 'Passed the 390px layout, number inputs, typing, unedited imperial focus/blur, URL, share-link fallback and baseline checks.';
   }
   check().catch((error) => {
     status.textContent = 'Failed · ' + error.message;

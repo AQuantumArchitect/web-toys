@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
-import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
+import { DEFAULT_PARAMS, SAFETY_BANDS } from '../src/toys/trebuchet/constants.js';
 import { fmt, fromQuery, landingZoneLabel } from '../src/toys/trebuchet/ui.js';
 import { diagramDescription, diagramKey, diagramLayout, distanceTicks, landingLabelPlacement, splitAtWater } from '../src/toys/trebuchet/diagram.js';
 
@@ -184,8 +184,56 @@ test('diagramDescription: pendulum, ballistic, fallback and unknown landings', (
 
 test('diagram key lists only what is drawn', () => {
   const ids = (q) => diagramKey(layout(q).L).map((e) => e.id);
-  assert.deepEqual(ids(''), ['arc', 'drop', 'counterweight']);
-  assert.deepEqual(ids('?enableRelease=1&counterWeight=1000&releaseAngle=30'), ['arc', 'flight', 'counterweight']);
-  assert.deepEqual(ids('?fulcrumHeight=3&armLength=12&armRatio=1.5'), ['arc', 'drop', 'counterweight', 'below']);
+  assert.deepEqual(ids(''), ['arc', 'drop', 'counterweight', 'guide']);
+  assert.deepEqual(ids('?enableRelease=1&counterWeight=1000&releaseAngle=30'), ['arc', 'flight', 'counterweight', 'guide']);
+  assert.deepEqual(ids('?fulcrumHeight=3&armLength=12&armRatio=1.5'), ['arc', 'drop', 'counterweight', 'below', 'guide']);
   assert.deepEqual(ids('?fulcrumHeight=1&armLength=12&slingLength=6'), ['arc', 'counterweight', 'below']);
+});
+
+test('diagram key lists the band-edge guide only when drawn', () => {
+  for (const [name, q] of Object.entries(cases)) {
+    const { L } = layout(q);
+    const entry = diagramKey(L).find((e) => e.id === 'guide');
+    assert.equal(!!entry, L.heightGuides.length > 0, name);
+    if (entry) {
+      assert.equal(entry.label, 'Max-height band edge');
+      assert.equal(entry.color, L.heightGuides[0].color);
+    }
+  }
+  // The underground swing tops out under 5 m, so no guide and no key entry.
+  assert.deepEqual(layout(cases.underground).L.heightGuides, []);
+});
+
+test('height guides sit at the band edges and only inside the view', () => {
+  const { caution, danger } = SAFETY_BANDS.maxHeight;
+  const drawn = (L) => L.heightGuides.map((g) => [g.id, g.y]);
+  const expected = {
+    default: [['caution', caution]],
+    highApex: [['caution', caution], ['danger', danger]],
+    tallFulcrum: [['caution', caution], ['danger', danger]],
+    underground: [],
+  };
+  for (const [name, want] of Object.entries(expected)) {
+    const { L } = layout(cases[name]);
+    assert.deepEqual(drawn(L), want, name);
+    for (const g of L.heightGuides) {
+      assert.ok(g.y >= L.yMin && g.y <= L.yMax, `${name} ${g.id} at ${g.y} inside [${L.yMin}, ${L.yMax}]`);
+      assert.equal(g.label.anchor, 'end');
+      assert.ok(g.label.x <= L.xMax, `${name} ${g.id} label ends inside the right edge`);
+    }
+    // Every band edge inside the view is drawn.
+    assert.equal(L.heightGuides.length, [caution, danger].filter((h) => h >= L.yMin && h <= L.yMax).length, name);
+  }
+  assert.ok(layout(cases.default).L.yMax < danger, 'default view tops out below 10 m');
+  assert.ok(layout(cases.highApex).r.maxHeight > 11);
+
+  // Labels in the selected units, formatted like every other length.
+  const labels = (q) => {
+    const { params, system } = fromQuery(q);
+    return diagramLayout(computeLobber(params), system).heightGuides.map((g) => g.label.text);
+  };
+  assert.deepEqual(labels(''), ['caution 5.0 m']);
+  assert.deepEqual(labels('?u=imp'), ['caution 16.4 ft']);
+  assert.deepEqual(labels(`${cases.highApex}&u=imp`), ['caution 16.4 ft', 'danger 32.8 ft']);
+  assert.deepEqual(labels(cases.highApex), ['caution 5.0 m', 'danger 10.0 m']);
 });

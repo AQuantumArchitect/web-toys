@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
-import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, bandValueText, clearZoneText, commitDraft, draftNote, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, rangeText, shownValue, sliderSpec, releaseHint, summaryLine, toMetric, toQuery, typingValue, unitFor, warningText } from './toys/trebuchet/ui.js';
+import { NOTICE, TEST_IDEAS, PARAM_SPECS, LEVEL_TEXT, bandValueText, baselineText, clearZoneText, commitDraft, draftNote, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, rangeText, shownValue, sliderSpec, releaseHint, summaryLine, toMetric, toQuery, typingValue, unitFor, warningText } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
 import SiteFooter from './SiteFooter.jsx';
 
@@ -80,6 +80,9 @@ function EnergyBar({ r }) {
 export default function Lobber() {
   const [{ params, system }, setState] = useState(() => fromQuery(window.location.search));
   const r = useMemo(() => computeLobber(params), [params]);
+  // Pinned params for what-if comparisons. Component state only: never in the URL or storage.
+  const [baseline, setBaseline] = useState(null);
+  const base = useMemo(() => (baseline ? computeLobber(baseline) : null), [baseline]);
 
   useEffect(() => {
     const q = toQuery(params, system);
@@ -168,6 +171,7 @@ export default function Lobber() {
         <section ref={summaryRef} className={`border-2 rounded p-3 ${LEVEL_STYLE[r.overall]}`}>
           <p className="text-lg font-semibold" data-testid="summary">{summary}</p>
           <p className="text-sm">Overall: {LEVEL_ICON[r.overall]} {LEVEL_TEXT[r.overall]}. “Peak g” is what a rider feels at the bottom of the swing (centripetal + 1 g of gravity).</p>
+          {base && <p className="text-sm" data-testid="baseline-summary">Pinned: {summaryLine(base, system)}</p>}
         </section>
         <p className="sr-only" role="status" aria-atomic="true" data-testid="summary-status">{announcement}</p>
 
@@ -184,6 +188,7 @@ export default function Lobber() {
                       <span className="font-bold text-lg">{val} · {LEVEL_ICON[band.level]} {LEVEL_TEXT[band.level]}</span>
                     </div>
                     <p className="text-sm">{marginText(metric, band, system)}</p>
+                    {base && <p className="text-sm italic" data-testid={`baseline-${metric}`}>{baselineText(metric, band, base.bands[metric], system)}</p>}
                   </div>
                 );
               })}
@@ -230,6 +235,7 @@ export default function Lobber() {
               <button type="button" onClick={share} className="px-3 py-1 text-sm border border-stone-400 rounded bg-white">{copied ? 'Link copied' : 'Copy share link'}</button>
               <span className="sr-only" role="status" aria-atomic="true">{copied ? 'Link copied.' : ''}</span>
               <button type="button" onClick={() => setState((s) => ({ ...s, params: { ...DEFAULT_PARAMS } }))} className="px-3 py-1 text-sm border border-stone-400 rounded bg-white">Reset</button>
+              <button type="button" onClick={() => setBaseline(baseline ? null : params)} className="px-3 py-1 text-sm border border-stone-400 rounded bg-white">{baseline ? 'Clear baseline' : 'Pin as baseline'}</button>
             </div>
 
             <fieldset className="border border-stone-300 rounded p-2">

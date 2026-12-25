@@ -79,6 +79,14 @@ test('Lobber renders every URL state without NaN or undefined', () => {
   assert.match(renderLobber(''), /15 kg\/m/);
 });
 
+test('Lobber default markup offers Pin as baseline and shows no pinned text', () => {
+  for (const query of ['', '?u=imp', undergroundQuery]) {
+    const markup = renderLobber(query);
+    assert.match(markup, /<button type="button"[^>]*>Pin as baseline<\/button>/, query);
+    assert.doesNotMatch(markup, />pinned |same as pinned|Pinned: |Clear baseline|data-testid="baseline/, query);
+  }
+});
+
 test('Lobber default max-height readout shows CAUTION', () => {
   const markup = renderLobber('');
   assert.match(markup, /Max height above water<\/span><span\b[^>]*>5\.0 m[^<]*\bCAUTION<\/span>/);
@@ -204,6 +212,26 @@ test('Shape Then Style survives missing or blocked sessionStorage and restores t
   assert.match(markup, /Round 2/);
 });
 
+test('Shape Then Style shows the pass timer only when the table turns it on', () => {
+  const shape = (table) => renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=113436',
+    { sessionStorage: { getItem: () => JSON.stringify({ mode: 'party', players: 3, round: 1, ...table }) } });
+  for (const mode of ['party', 'solo']) {
+    const on = shape({ mode, timer: 3 });
+    const select = on.match(/<label class="timer-setting">Pass timer <select[^>]*>(.*?)<\/select>/)?.[1];
+    assert.ok(select, `${mode} table bar has a Pass timer select`);
+    assert.match(select, /<option value="3" selected="">3 min<\/option>/);
+    assert.match(select, /<option value="0">Off<\/option>/);
+    const actions = on.match(/<div class="prompt-actions">.*?<\/div>/)[0];
+    assert.match(actions, /<span class="pass-clock">3:00<\/span>/);
+    assert.match(actions, /<button type="button" aria-label="Start pass timer for Overarching">Start<\/button>/);
+    assert.match(actions, /aria-label="Reset pass timer for Overarching">Reset<\/button>/);
+    const off = shape({ mode, timer: 0 });
+    assert.match(off, /<option value="0" selected="">Off<\/option>/);
+    assert.doesNotMatch(off, />Start<|pass-clock|Reset pass timer/);
+  }
+  assert.doesNotMatch(shape({ timer: 3 }).split('class="drawing-print"')[1], /pass-clock|3:00|timer/i);
+});
+
 test('Shape Then Style solo status omits the round', () => {
   const status = (mode) => renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=113436',
     { sessionStorage: { getItem: () => JSON.stringify({ mode, players: 3, round: 4 }) } })
@@ -219,6 +247,19 @@ test('Shape Then Style print sheet carries the replay path and seed', () => {
   const sheet = markup.split('class="drawing-print"')[1];
   assert.ok(sheet.includes('/shape-then-style/?seed=113436'));
   assert.doesNotMatch(sheet, /undefined/);
+  const printed = (mode, query = '?seed=113436') => renderAt(ShapeThenStyle, '/shape-then-style/', query,
+    { sessionStorage: { getItem: () => JSON.stringify({ mode, players: 4, round: 2 }) } })
+    .split('class="drawing-print"')[1].split('<footer')[0].replace(/<!--.*?-->/g, '');
+  const party = printed('party');
+  assert.match(party, /<h2>Pass 1 of 3 · Artist 2<\/h2>/);
+  assert.match(party, /<p>All entities · Three passes · Round 2 · Seed 113436<\/p>/);
+  const solo = printed('solo');
+  assert.match(solo, /<h2>Pass 1 of 3<\/h2>/);
+  assert.match(solo, /<p>All entities · Three passes · Seed 113436<\/p>/);
+  assert.doesNotMatch(solo, /Artist \d|Round \d/);
+  const headings = (mode) => [...printed(mode, '?seed=113436&draw=0.0.0').matchAll(/<h2>([^<]*)<\/h2>/g)].map(([, text]) => text);
+  assert.deepEqual(headings('party'), ['Pass 1 of 3 · Artist 2', 'Pass 2 of 3 · Artist 3', 'Pass 3 of 3 · Artist 4']);
+  assert.deepEqual(headings('solo'), ['Pass 1 of 3', 'Pass 2 of 3', 'Pass 3 of 3']);
 });
 
 test('Lobber sliders announce values in the selected units', () => {
@@ -292,7 +333,25 @@ test('Lobber draws a drop path in pendulum mode only', () => {
 test('Lobber default landing-zone label stays start-anchored at the zone', () => {
   const markup = renderLobber('');
   assert.match(markup, /<text x="[\d.]+"[^>]*text-anchor="start"[^>]*>landing zone /);
-  assert.doesNotMatch(markup, /text-anchor="end"/);
+  assert.doesNotMatch(markup, /text-anchor="end"[^>]*>landing zone /);
+});
+
+test('Lobber draws one faint max-height guide at default, labelled in the selected units', () => {
+  const guides = (q) => [...renderLobber(q).matchAll(/<g data-guide="(\w+)">(.*?)<\/g>/g)].map(([, id, inner]) => ({
+    id,
+    line: inner.match(/<line [^>]*>/)?.[0],
+    label: inner.match(/text-anchor="end"[^>]*>([^<]*)<\/text>/)?.[1],
+  }));
+  const metric = guides('');
+  assert.equal(renderLobber('').match(/data-guide=/g).length, 1);
+  assert.deepEqual(metric.map((g) => [g.id, g.label]), [['caution', 'caution 5.0 m']]);
+  assert.match(metric[0].line, /stroke="#d97706"/);
+  assert.match(metric[0].line, /stroke-dasharray="[\d.]+ [\d.]+"/);
+  assert.deepEqual(guides('?u=imp').map((g) => g.label), ['caution 16.4 ft']);
+  const high = guides('?enableRelease=1&counterWeight=2000&startAngle=80');
+  assert.deepEqual(high.map((g) => [g.id, g.label]), [['caution', 'caution 5.0 m'], ['danger', 'danger 10.0 m']]);
+  assert.match(high[1].line, /stroke="#dc2626"/);
+  assert.deepEqual(guides('?fulcrumHeight=1&armLength=12&slingLength=6'), []);
 });
 
 test('Lobber draws a distance scale along the water line in the selected units', () => {
@@ -325,8 +384,9 @@ test('Lobber renders a diagram key that adds below-water only on collision', () 
     assert.doesNotMatch(block, /NaN|undefined/);
     return [...block.matchAll(/data-key="(\w+)"/g)].map((m) => m[1]);
   };
-  assert.deepEqual(keys(''), ['arc', 'drop', 'counterweight']);
+  assert.deepEqual(keys(''), ['arc', 'drop', 'counterweight', 'guide']);
   assert.ok(keys('?fulcrumHeight=3&armLength=12&armRatio=1.5').includes('below'));
+  assert.ok(!keys('?fulcrumHeight=1&armLength=12&slingLength=6').includes('guide'));
 });
 
 test('Lobber compact summary bar is aria-hidden and hidden on first paint', () => {

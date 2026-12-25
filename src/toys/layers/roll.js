@@ -5,6 +5,7 @@ export const themes = {
   blocky: { label: 'Blocky world', tags: ['stepped', 'faceted', 'stacked', 'tiled'] },
   space: { label: 'Space', tags: ['orbital', 'astronomy'] },
   ocean: { label: 'Ocean', tags: ['marine'] },
+  kitchen: { label: 'Kitchen', tags: ['kitchen'] },
 };
 
 export const passes = [

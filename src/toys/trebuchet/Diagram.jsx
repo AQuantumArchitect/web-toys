@@ -1,29 +1,23 @@
 import React from 'react';
-import { landingKnown, landingZoneLabel } from './ui.js';
-import { diagramDescription, diagramKey, diagramLayout, distanceTicks, landingLabelPlacement, splitAtWater } from './diagram.js';
+import { GUIDE_DASH, diagramDescription, diagramKey, diagramLayout, distanceTicks, splitAtWater } from './diagram.js';
 
 // Side view in metres (y up, flipped on render). Counterweight on the left, rider and landing to the right.
 export default function Diagram({ r, system }) {
   const L = diagramLayout(r, system);
   if (!L) return <p className="text-sm text-stone-600">No diagram: this geometry does not compute.</p>;
-  const { xMin, xMax, yMin, yMax, arc, flight, drop, counterweightArc, longEnd, shortEnd, rider, frameLeft, frameRight, H, fontSize: fs, tickLength, fulcrumLabel, waterLabel } = L;
+  const { xMin, xMax, yMin, yMax, arc, flight, drop, counterweightArc, longEnd, shortEnd, rider, frameLeft, frameRight, H, fontSize: fs, tickLength, fulcrumLabel, waterLabel, strokeUnit: sw, zoneBand: band, zoneLabel, heightGuides } = L;
   const W = xMax - xMin;
   const Ht = yMax - yMin;
   const X = (x) => x - xMin;
   const Y = (y) => yMax - y;
   const path = (list) => list.map(([x, y], i) => `${i ? 'L' : 'M'}${X(x).toFixed(3)},${Y(y).toFixed(3)}`).join(' ');
 
-  const sw = W / 220; // stroke unit so lines stay readable at any scale
   // Markers keep their metre size in normal views and grow with wide ones.
   const cwSize = Math.max(0.8, sw * 4);
   const riderRx = Math.max(0.35, sw * 1.75);
   const riderRy = Math.max(0.18, sw * 0.9);
   const fulcrumR = Math.max(0.18, sw);
-  const band = Math.max(0.35, sw * 2);
 
-  const known = landingKnown(r);
-  const zoneText = known && landingZoneLabel(r, system);
-  const zoneLabel = known && landingLabelPlacement({ left: X(r.landingZone.min), right: X(r.landingZone.max), width: W, fontSize: fs, text: zoneText });
   const ticks = distanceTicks(L, system);
 
   return (
@@ -40,8 +34,15 @@ export default function Diagram({ r, system }) {
           {t.labelled && <text x={X(t.x)} y={Y(waterLabel.y)} fontSize={fs} fill="#075985" textAnchor="middle">{t.text}</text>}
         </g>
       ))}
-      {known && <rect x={X(r.landingZone.min)} y={Y(band)} width={r.landingZone.max - r.landingZone.min} height={band} fill="#f59e0b" fillOpacity="0.55" />}
-      {known && <text x={zoneLabel.x} y={Y(band + 0.25)} fontSize={fs} fill="#92400e" textAnchor={zoneLabel.anchor}>{zoneText}</text>}
+      {/* faint max-height band edges */}
+      {heightGuides.map((g) => (
+        <g key={g.id} data-guide={g.id}>
+          <line x1={0} x2={W} y1={Y(g.y)} y2={Y(g.y)} stroke={g.color} strokeOpacity="0.6" strokeWidth={sw} strokeDasharray={GUIDE_DASH.map((d) => d * sw).join(' ')} />
+          {g.label && <text x={X(g.label.x)} y={Y(g.label.y)} fontSize={fs} fill={g.textColor} textAnchor={g.label.anchor}>{g.label.text}</text>}
+        </g>
+      ))}
+      {zoneLabel && <rect x={X(r.landingZone.min)} y={Y(band)} width={r.landingZone.max - r.landingZone.min} height={band} fill="#f59e0b" fillOpacity="0.55" />}
+      {zoneLabel && <text x={X(zoneLabel.x)} y={Y(zoneLabel.y)} fontSize={fs} fill="#92400e" textAnchor={zoneLabel.anchor}>{zoneLabel.text}</text>}
       {/* frame */}
       <path d={`M${X(frameLeft[0])},${Y(frameLeft[1])} L${X(0)},${Y(H)} L${X(frameRight[0])},${Y(frameRight[1])}`} fill="none" stroke="#78716c" strokeWidth={sw * 4} strokeLinejoin="round" />
       <line x1={X(0)} x2={X(0)} y1={Y(0)} y2={Y(H)} stroke="#a8a29e" strokeWidth={sw * 1.5} strokeDasharray={`${sw * 4} ${sw * 4}`} />

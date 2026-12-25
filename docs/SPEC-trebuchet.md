@@ -54,7 +54,8 @@ Earlier in the session Luke said the 4 g pendulum threshold "was fine" and "a 10
 - Energy budget bar (PE → losses → rider KE).
 - Units toggle (metric / imperial).
 - Share link via URL query params.
+- Pin as baseline: snapshots the current params so each safety readout shows the pinned value and the signed change (`baselineText`), and the summary shows the pinned summary line, in the selected units. Clear baseline removes it, and Reset keeps it. The baseline lives in component state only: it is not in the URL, storage, the compact summary bar or the status announcement.
 
 ## Checking Kid Lobber
 
-Run `npm run build` and `npm test`. With `npm run dev` running, open `/tests/trebuchet.browser.html` for the rendered 390px check. It checks the initial summary and horizontal bounds, that the compact summary bar appears off-screen and clears the focused counterweight field, validates number fields in both unit systems, checks that focusing, pressing Enter in and leaving every imperial field without editing keeps the URL at `?u=imp`, and exercises the mode toggle, units toggle and Reset with URL sync. The browser check also covers the bar re-measuring after a viewport resize.
+Run `npm run build` and `npm test`. With `npm run dev` running, open `/tests/trebuchet.browser.html` for the rendered 390px check. It checks the initial summary and horizontal bounds, that the compact summary bar appears off-screen and clears the focused counterweight field, validates number fields in both unit systems, checks that focusing, pressing Enter in and leaving every imperial field without editing keeps the URL at `?u=imp`, and exercises the mode toggle, units toggle and Reset with URL sync. The browser check also covers the bar re-measuring after a viewport resize, and pinning a baseline: raising the counterweight shows `+` deltas, imperial re-formats the pinned values, Reset keeps the baseline and Clear baseline removes it.
