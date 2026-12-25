@@ -59,6 +59,13 @@ test('every theme-pack kingdom offers at least two entities', () => {
   }
 });
 
+test('the kitchen pack reaches at least twelve entities across four kingdoms', () => {
+  assert.deepEqual(themes.kitchen, { label: 'Kitchen', tags: ['kitchen'] });
+  const { entities, branches } = getCollection('kitchen');
+  assert.ok(entities.length >= 12, `kitchen has ${entities.length} entities`);
+  assert.ok(Object.keys(branches).length >= 4, `kitchen has ${Object.keys(branches).join(', ')}`);
+});
+
 test('every kingdom in the full pool offers at least five entities', () => {
   const { entities, branches } = getCollection('');
   const kingdoms = new Set(entities.map((e) => e.kingdom));
