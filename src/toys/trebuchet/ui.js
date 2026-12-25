@@ -92,6 +92,19 @@ export function typingValue(draft, value, base, spec, system) {
   return inRange && !isShownDraft(draft, value, spec, system) ? v : null;
 }
 
+// Note under a field while its draft is a number outside the range: typingValue
+// ignores it, so say which limit it crosses and what blur/Enter (commitDraft)
+// will commit. '' for empty/garbage drafts, the shown number and in-range drafts.
+export function draftNote(draft, value, spec, system) {
+  if (isShownDraft(draft, value, spec, system)) return '';
+  const { value: v, inRange } = parseDraft(draft, spec, system);
+  if (v === null || inRange) return '';
+  const [u] = unitFor(spec.kind, system);
+  const uses = `${shownValue(v, spec, system)}${u ? ' ' + u : ''}`.replace(/ ([°×])$/, '$1');
+  const side = v === spec.max ? 'Above the maximum' : 'Below the minimum';
+  return `${side}: leaving the field uses ${uses}`;
+}
+
 // Imperial slider steps per field (display units); every other field keeps its metric step.
 const IMPERIAL_STEP = { armLength: 0.5, counterWeight: 10, projectileWeight: 1, slingLength: 0.5, fulcrumHeight: 0.5 };
 

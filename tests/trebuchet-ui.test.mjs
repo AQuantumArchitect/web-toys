@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { classify, computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, bandValueText, baselineText, marginText, summaryLine, clearZoneText, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, commitDraft, isShownDraft, shownValue, typingValue, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, toDisplay, toMetric, round, setupRows, MODES } from '../src/toys/trebuchet/ui.js';
+import { NOTICE, fromQuery, toQuery, bandValueText, baselineText, marginText, summaryLine, clearZoneText, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, commitDraft, draftNote, isShownDraft, shownValue, typingValue, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, toDisplay, toMetric, round, setupRows, MODES, unitFor } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -452,6 +452,63 @@ test('rangeText shows the allowed range in current units, typeable at both ends'
     const [lo, hi] = rangeText(s, sys).split(/\u2013|\s/).map(Number);
     assert.ok(parseDraft(String(lo), s, sys).inRange && parseDraft(String(hi), s, sys).inRange, s.key + sys);
   }
+});
+
+test('draftNote flags out-of-range drafts with the value leaving the field commits (metric)', () => {
+  const arm = spec('armLength');
+  assert.equal(draftNote('20', 5, arm, 'metric'), 'Above the maximum: leaving the field uses 12 m');
+  assert.equal(draftNote('0.5', 5, arm, 'metric'), 'Below the minimum: leaving the field uses 1 m');
+  assert.equal(draftNote('-3', 5, arm, 'metric'), 'Below the minimum: leaving the field uses 1 m');
+  assert.equal(draftNote('12', 5, arm, 'metric'), '');
+  assert.equal(draftNote('7.5', 5, arm, 'metric'), '');
+  assert.equal(draftNote('', 5, arm, 'metric'), '');
+  assert.equal(draftNote('  ', 5, arm, 'metric'), '');
+  assert.equal(draftNote('5', 5, arm, 'metric'), '');
+  assert.equal(draftNote('90', 45, spec('startAngle'), 'metric'), 'Above the maximum: leaving the field uses 80°');
+  assert.equal(draftNote('9', 3, spec('armRatio'), 'metric'), 'Above the maximum: leaving the field uses 8');
+  assert.equal(draftNote('3', 1, spec('landingZoneMultiplier'), 'metric'), 'Above the maximum: leaving the field uses 2×');
+});
+
+test('draftNote flags out-of-range drafts with the value leaving the field commits (imperial)', () => {
+  const arm = spec('armLength');
+  const cw = spec('counterWeight');
+  assert.equal(draftNote('50', 5, arm, 'imperial'), `Above the maximum: leaving the field uses ${shownValue(12, arm, 'imperial')} ft`);
+  assert.equal(draftNote('50', 5, arm, 'imperial'), 'Above the maximum: leaving the field uses 39.37 ft');
+  assert.equal(draftNote('2', 5, arm, 'imperial'), `Below the minimum: leaving the field uses ${shownValue(1, arm, 'imperial')} ft`);
+  assert.equal(draftNote('5000', 500, cw, 'imperial'), `Above the maximum: leaving the field uses ${shownValue(2000, cw, 'imperial')} lb`);
+  assert.equal(draftNote('20', 5, arm, 'imperial'), '');
+  assert.equal(draftNote('', 5, arm, 'imperial'), '');
+  // The shown number never gets a note, even when its rounding lands just outside the range (1 m shows as 3.28 ft).
+  assert.equal(parseDraft('3.28', arm, 'imperial').inRange, false);
+  assert.equal(draftNote('3.28', 1, arm, 'imperial'), '');
+  assert.equal(draftNote(String(shownValue(5, arm, 'imperial')), 5, arm, 'imperial'), '');
+});
+
+test('draftNote names exactly what commitDraft commits, and is empty whenever typingValue commits', () => {
+  for (const s of PARAM_SPECS) for (const sys of ['metric', 'imperial']) {
+    const value = (s.min + s.max) / 2;
+    for (const draft of ['', 'abc', '-1000', '0', String(s.min), String(s.max), '1e6', String(shownValue(value, s, sys))]) {
+      const note = draftNote(draft, value, s, sys);
+      if (typingValue(draft, value, value, s, sys) !== null) assert.equal(note, '', `${s.key} ${sys} ${draft}`);
+      if (!note) continue;
+      const committed = commitDraft(draft, value, s, sys);
+      assert.ok(committed === s.min || committed === s.max, `${s.key} ${sys} ${draft}`);
+      const [u] = unitFor(s.kind, sys);
+      const uses = `${shownValue(committed, s, sys)}${u ? ' ' + u : ''}`.replace(/ ([°×])$/, '$1');
+      const side = committed === s.max ? 'Above the maximum' : 'Below the minimum';
+      assert.equal(note, `${side}: leaving the field uses ${uses}`, `${s.key} ${sys} ${draft}`);
+    }
+  }
+});
+
+test('Field flags an out-of-range draft with aria-invalid and a described note, no live region', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  const field = page.slice(page.indexOf('function Field'), page.indexOf('function EnergyBar'));
+  assert.match(field, /const note = draftNote\(draft, value, spec, system\)/);
+  assert.match(field, /\[hintId, extraHint && extraId, note && noteId\]\.filter\(Boolean\)\.join\(' '\)/);
+  assert.match(field, /aria-describedby=\{describedBy\} aria-invalid=\{note \? 'true' : undefined\}/);
+  assert.match(field, /\{note && <p id=\{noteId\}[^>]*>\{note\}<\/p>\}/);
+  assert.doesNotMatch(field, /role="status"|aria-live/);
 });
 
 test('Field never resyncs the draft while focused and describes its range', () => {
