@@ -212,6 +212,26 @@ test('Shape Then Style survives missing or blocked sessionStorage and restores t
   assert.match(markup, /Round 2/);
 });
 
+test('Shape Then Style shows the pass timer only when the table turns it on', () => {
+  const shape = (table) => renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=113436',
+    { sessionStorage: { getItem: () => JSON.stringify({ mode: 'party', players: 3, round: 1, ...table }) } });
+  for (const mode of ['party', 'solo']) {
+    const on = shape({ mode, timer: 3 });
+    const select = on.match(/<label class="timer-setting">Pass timer <select[^>]*>(.*?)<\/select>/)?.[1];
+    assert.ok(select, `${mode} table bar has a Pass timer select`);
+    assert.match(select, /<option value="3" selected="">3 min<\/option>/);
+    assert.match(select, /<option value="0">Off<\/option>/);
+    const actions = on.match(/<div class="prompt-actions">.*?<\/div>/)[0];
+    assert.match(actions, /<span class="pass-clock">3:00<\/span>/);
+    assert.match(actions, /<button type="button" aria-label="Start pass timer for Overarching">Start<\/button>/);
+    assert.match(actions, /aria-label="Reset pass timer for Overarching">Reset<\/button>/);
+    const off = shape({ mode, timer: 0 });
+    assert.match(off, /<option value="0" selected="">Off<\/option>/);
+    assert.doesNotMatch(off, />Start<|pass-clock|Reset pass timer/);
+  }
+  assert.doesNotMatch(shape({ timer: 3 }).split('class="drawing-print"')[1], /pass-clock|3:00|timer/i);
+});
+
 test('Shape Then Style solo status omits the round', () => {
   const status = (mode) => renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=113436',
     { sessionStorage: { getItem: () => JSON.stringify({ mode, players: 3, round: 4 }) } })

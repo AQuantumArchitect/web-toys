@@ -42,9 +42,54 @@
         }
       }
     }
+    // Pass timer: Off by default, set once in the table bar without starting a fresh card.
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const clock = () => main.querySelector('.pass-clock')?.textContent;
+    const timerButton = () => main.querySelector('.pass-timer button');
+    const cardSearch = frame.contentWindow.location.search;
+    const timerSelect = main.querySelector('.timer-setting select');
+    assert(timerSelect && timerSelect.value === '0', 'Pass timer starts Off');
+    assert(!main.querySelector('.pass-timer'), 'No countdown while the timer is Off');
+    timerSelect.value = '1';
+    timerSelect.dispatchEvent(new frame.contentWindow.Event('change', { bubbles: true }));
+    await settled();
+    assert(frame.contentWindow.location.search === cardSearch, 'Timer setting keeps the card');
+    assert(main.querySelector('.table-bar').textContent.includes('Round 1'), 'Timer setting keeps the round');
+    assert(clock() === '1:00' && timerButton().textContent === 'Start', 'One-minute timer waits at 1:00');
+    const said = main.querySelector('.pass-timer [role="status"]');
+    timerButton().click();
+    await paint();
+    assert(timerButton().textContent === 'Pause', 'Start toggles to Pause');
+    assert(said.textContent.startsWith('Pass timer started'), 'Starting the timer is announced once');
+    await wait(1300);
+    assert(/^0:5\d$/.test(clock()), 'Timer counts down, got ' + clock());
+    const started = said.textContent;
+    main.querySelector('[aria-label="Re-roll Overarching"]').click();
+    await paint();
+    main.querySelector('[aria-label="Previous roll Overarching"]').click();
+    await paint();
+    main.querySelector('[aria-label="Lock Overarching"]').click();
+    await paint();
+    main.querySelector('[aria-label="Lock Overarching"]').click();
+    await wait(1100);
+    assert(timerButton().textContent === 'Pause' && clock() !== '1:00', 'Re-roll, Previous roll and Lock leave the countdown running');
+    assert(said.textContent === started, 'The status line does not repeat each tick');
+    timerButton().click();
+    await paint();
+    const paused = clock();
+    assert(timerButton().textContent === 'Start' && said.textContent === '', 'Pause stops the timer quietly');
+    await wait(1300);
+    assert(clock() === paused, 'Paused timer holds at ' + paused);
+    main.querySelector('[aria-label="Reset pass timer for Overarching"]').click();
+    await paint();
+    assert(clock() === '1:00' && timerButton().textContent === 'Start', 'Reset restores the full time');
+    timerButton().click();
+    await wait(1300);
+
     const words = [];
     for (const [i, role] of ['Overarching', 'Mid detail', 'Fine detail'].entries()) {
       await settled();
+      if (i === 1) assert(clock() === '1:00' && timerButton().textContent === 'Start', 'Advancing clears the timer');
       assert(main.querySelectorAll('.drawing-pass').length === 1, 'Party shows the active pass');
       const face = main.querySelector('.prompt-face');
       assert(face.querySelector('.prompt-role strong').textContent === role, 'Wrong job on reveal');
@@ -112,13 +157,17 @@
     main.querySelector('.draw-options summary').click();
     await settled();
     assert(main.querySelector('.draw-options').open, 'Drawing options open in party');
-    assert(main.querySelectorAll('select').length === 4, 'Party shows Players and the three drawing options');
+    assert(main.querySelectorAll('select').length === 5, 'Party shows Players, Pass timer and the three drawing options');
     fits('Party with drawing options open');
 
+    timerButton().click();
+    await wait(1300);
+    assert(clock() !== '1:00', 'Timer runs on the last pass');
     const newCard = main.querySelector('.advance');
     assert(newCard.textContent.includes('New card'), 'Completed card offers New card');
     newCard.click();
     await settled();
+    assert(clock() === '1:00' && timerButton().textContent === 'Start', 'New card clears the timer');
     assert(main.querySelector('.table-bar').textContent.includes('Round 2'), 'New card starts Round 2');
     assert(main.querySelector('.pass-heading').textContent.includes('Artist 2'), 'Artist 2 starts Round 2');
     assert(!main.querySelector('.card-recap'), 'New card clears the recap');
@@ -133,7 +182,7 @@
     main.querySelector('.play-modes button:last-child').click();
     await settled();
     assert(main.querySelector('.draw-options').open, 'Drawing options stay open in solo');
-    assert(main.querySelectorAll('select').length === 3, 'Solo shows the three drawing options');
+    assert(main.querySelectorAll('select').length === 4, 'Solo shows Pass timer and the three drawing options');
     const solo = [...main.querySelectorAll('.drawing-pass .prompt-word')].map((el) => el.textContent);
     assert(JSON.stringify(solo) === JSON.stringify(roundTwo), 'Solo keeps all three entities in order');
     fits('Solo with drawing options open');
@@ -181,9 +230,10 @@
     const after = frame.contentDocument;
     assert(after.querySelector('.play-modes button[aria-pressed="true"]').textContent === 'solo', 'Solo survives a reload');
     assert(!after.querySelector('.pass-heading').textContent.includes('Artist'), 'No artist heading in solo');
-    assert(!frame.contentWindow.location.search.match(/mode|players|round/), 'Table stays out of the link');
+    assert(after.querySelector('.timer-setting select').value === '1', 'Pass timer survives a reload');
+    assert(!frame.contentWindow.location.search.match(/mode|players|round|timer/), 'Table stays out of the link');
     sessionStorage.removeItem(TABLE_KEY);
-    status.textContent = 'Passed the 390px layout, 16px selects, artist handoffs, party recap, Round 2 rotation, roll-flow and copy-status checks.';
+    status.textContent = 'Passed the 390px layout, 16px selects, pass timer, artist handoffs, party recap, Round 2 rotation, roll-flow and copy-status checks.';
   }
   check().catch((error) => {
     status.textContent = 'Failed · ' + error.message;

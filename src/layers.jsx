@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import SiteFooter from './SiteFooter.jsx';
 import { getCollection, themes, wildnessLevels } from './toys/layers/roll.js';
 import {
-  advanceCard, artistFor, cardQuery, exercises, newCard, newSeed, nextRound, parseTable, passHeading, previousRoll, readUrl, rerollCurrent, sheetFooter,
-  stringifyTable, summaryText,
+  advanceCard, artistFor, cardQuery, clockText, clockWords, exercises, newCard, newSeed, nextRound, parseTable,
+  passHeading, previousRoll, readUrl, rerollCurrent, sheetFooter, stringifyTable, summaryText, timerMinutes,
 } from './toys/layers/ui.js';
 
 // Absolute card URL; falls back to path + query where location has no href (SSR tests).
@@ -58,12 +58,70 @@ function Prompt({ result, printing = false }) {
   );
 }
 
+// Countdown for the active pass. The parent keys it by card and pass, so a new pass starts fresh;
+// re-rolls and locks never remount it. The readout ticks silently; the status line only speaks
+// when the timer starts and when time is up.
+function PassTimer({ minutes, role }) {
+  const [left, setLeft] = useState(minutes * 60000);
+  const [endsAt, setEndsAt] = useState(null);
+  const [said, setSaid] = useState('');
+  const running = endsAt !== null;
+  const done = left === 0;
+
+  useEffect(() => {
+    if (endsAt === null) return undefined;
+    const tick = () => {
+      const rest = Math.max(0, endsAt - Date.now());
+      setLeft(rest);
+      if (!rest) {
+        setEndsAt(null);
+        setSaid('Time is up.');
+      }
+    };
+    const id = setInterval(tick, 250);
+    return () => clearInterval(id);
+  }, [endsAt]);
+
+  function toggle() {
+    if (running) {
+      // A throttled background tab can miss the last tick; pausing then still announces time up.
+      const rest = Math.max(0, endsAt - Date.now());
+      setLeft(rest);
+      setEndsAt(null);
+      setSaid(rest ? '' : 'Time is up.');
+    } else {
+      // Once time is up, Start runs the full time again, so the focused button never goes dead.
+      const from = done ? minutes * 60000 : left;
+      setLeft(from);
+      setEndsAt(Date.now() + from);
+      setSaid(`Pass timer started, ${clockWords(from)} left.`);
+    }
+  }
+
+  function reset() {
+    setEndsAt(null);
+    setLeft(minutes * 60000);
+    setSaid('');
+  }
+
+  return (
+    <span className="pass-timer">
+      <button type="button" onClick={toggle}
+        aria-label={`${running ? 'Pause' : 'Start'} pass timer for ${role}`}>{running ? 'Pause' : 'Start'}</button>
+      <span className={done ? 'pass-clock time-up' : 'pass-clock'}>{done ? 'Time is up' : clockText(left)}</span>
+      <button type="button" onClick={reset} aria-label={`Reset pass timer for ${role}`}>Reset</button>
+      <span className="sr-only" role="status">{said}</span>
+    </span>
+  );
+}
+
 export default function App() {
   const [card, setCard] = useState(() => readUrl(window.location.search));
   const [saved] = useState(readTable);
   const [mode, setMode] = useState(saved.mode);
   const [players, setPlayers] = useState(saved.players);
   const [round, setRound] = useState(saved.round);
+  const [minutes, setMinutes] = useState(saved.timer);
   const [notice, setNotice] = useState('');
   const partyTable = { mode, players, round };
   const { seed, theme, exercise, wildness, results, locked, takes } = card;
@@ -76,7 +134,7 @@ export default function App() {
   const clearTimer = () => { clearTimeout(timer.current); timer.current = null; };
   useEffect(() => clearTimer, []);
 
-  useEffect(() => writeTable({ mode, players, round }), [mode, players, round]);
+  useEffect(() => writeTable({ mode, players, round, timer: minutes }), [mode, players, round, minutes]);
 
   useEffect(() => {
     window.history.replaceState(null, '', query + window.location.hash);
@@ -129,6 +187,7 @@ export default function App() {
                 onClick={() => setCard((value) => ({ ...value, locked: !value.locked }))}>
                 {locked ? 'Locked' : 'Lock'}
               </button>
+              {minutes > 0 && <PassTimer key={`${seed}-${index}-${minutes}`} minutes={minutes} role={result.role} />}
             </div>
           )}
         </div>
@@ -163,6 +222,9 @@ export default function App() {
               <span>Round {round}</span>
             </div>
           )}
+          <label className="timer-setting">Pass timer <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
+            {timerMinutes.map((n) => <option key={n} value={n}>{n ? `${n} min` : 'Off'}</option>)}
+          </select></label>
         </div>
 
         <details className="draw-options">
