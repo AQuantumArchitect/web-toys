@@ -1,6 +1,6 @@
 # Shape Then Style
 
-Roll three things to make one drawing. Any entity can land on any pass. The job changes as you move from the whole page down to the smallest marks.
+In **Three passes**, roll three things to make one drawing. Any entity can land on any pass. The job changes as you move from the whole page down to the smallest marks.
 
 1. **Overarching.** Borrow the first entity’s silhouette. A moth could give you a tent shape or a wide fan.
 2. **Mid detail.** Borrow structure or skin from the second entity. A telephone could turn those wings into two cupped earpieces, or give each wing a rotary dial.
@@ -18,7 +18,7 @@ In party mode, draw the current pass before revealing the next one. The handoff 
 
 All entities come from the [shared catalog](../src/toys/layers/tables/entities.json). Each has a kingdom, descriptive tags and observations at three scales. A pack filters this catalog by tag. For example, Ocean selects the marine tag, which reaches across kingdoms to kelp, submarines and urchins. Kitchen selects the kitchen tag in the same way, reaching foods, vessels, utensils and small appliances such as waffles, teapots, whisks and toasters.
 
-Balanced draws choose an unused kingdom uniformly, then a tag within it uniformly, then an entity carrying that tag uniformly. An entity can appear on several tag branches. The card count counts each ordered trio of words once, regardless of how many branches lead to it. Re-rolls can repeat.
+**Balanced** draws choose an unused kingdom uniformly, then a tag within it uniformly, then an entity carrying that tag uniformly. An entity can appear on several tag branches. The card count counts each ordered trio of words once, regardless of how many branches lead to it. Re-rolls can repeat.
 
 Wildness affects the second and third passes. **Similar tags** and **Distant tags** each try three eligible draws. The roller scores each by the fraction of its tags shared with either earlier entity and keeps the highest or lowest respectively. Ties keep the first draw. Every setting keeps all three kingdoms different.
 
