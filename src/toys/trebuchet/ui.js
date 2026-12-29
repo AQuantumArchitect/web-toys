@@ -380,7 +380,7 @@ export function toQuery(params, system) {
   const q = new URLSearchParams();
   for (const k of Object.keys(DEFAULT_PARAMS)) {
     if (params[k] === DEFAULT_PARAMS[k]) continue;
-    q.set(k, k === 'enableRelease' ? (params[k] ? '1' : '0') : String(round(params[k], 3)));
+    q.set(k, k === 'enableRelease' ? (params[k] ? '1' : '0') : String(params[k]));
   }
   if (system === 'imperial') q.set('u', 'imp');
   return q.toString();

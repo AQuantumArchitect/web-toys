@@ -44,6 +44,42 @@ test('URL state round-trips and survives garbage', () => {
   assert.equal(fromQuery('?fulcrumHeight=9999').params.fulcrumHeight, 15);
 });
 
+test('share link restores every imperial slider position exactly', () => {
+  const system = 'imperial';
+  function check(key, value) {
+    const params = { ...DEFAULT_PARAMS, [key]: value };
+    const back = fromQuery(toQuery(params, system));
+    assert.deepEqual(back.params, params);
+    assert.equal(back.system, system);
+    const before = computeLobber(params);
+    const after = computeLobber(back.params);
+    assert.equal(summaryLine(after, back.system), summaryLine(before, system));
+    assert.equal(clearZoneText(after, back.system), clearZoneText(before, system));
+    assert.deepEqual(setupRows(back.params, back.system), setupRows(params, system));
+  }
+
+  for (const spec of PARAM_SPECS) {
+    if (spec.kind !== 'length' && spec.kind !== 'mass') continue;
+    const { min, max, step } = sliderSpec(spec, system);
+    for (let v = min; v <= max; v += step) check(spec.key, toMetric(v, spec.kind, system));
+  }
+  for (const [key, text] of [['armLength', '16.4'], ['counterWeight', '1000'], ['projectileWeight', '110']]) {
+    const spec = PARAM_SPECS.find((s) => s.key === key);
+    check(key, parseDraft(text, spec, system).value);
+  }
+});
+
+test('legacy share links retain their metric values and units', () => {
+  for (const [query, changes, system] of [
+    ['armLength=5.029&u=imp', { armLength: 5.029 }, 'imperial'],
+    ['counterWeight=453.592', { counterWeight: 453.592 }, 'metric'],
+    ['projectileWeight=49.895&enableRelease=1&releaseAngle=20&u=imp',
+      { projectileWeight: 49.895, enableRelease: true, releaseAngle: 20 }, 'imperial'],
+  ]) {
+    assert.deepEqual(fromQuery(query), { params: { ...DEFAULT_PARAMS, ...changes }, system });
+  }
+});
+
 test('toQuery and the URL sync ignore any pinned baseline', () => {
   const params = { ...DEFAULT_PARAMS, counterWeight: 800 };
   const q = toQuery(params, 'imperial');
