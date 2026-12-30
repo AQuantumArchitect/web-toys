@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  advanceCard, artistFor, cardQuery, clockText, clockWords, isRound, newCard, nextRound, parseTable, passHeading,
-  previousRoll, readUrl, rerollCurrent, sheetFooter, stringifyTable, summaryText,
+  advanceCard, artistFor, cardQuery, clockText, clockWords, isRound, newCard, nextRound, optionLabels, parseTable,
+  passHeading, previousRoll, readUrl, rerollCurrent, sheetFooter, stringifyTable, summaryText,
 } from '../src/toys/layers/ui.js';
-import { themes } from '../src/toys/layers/roll.js';
+import { themes, wildnessLevels } from '../src/toys/layers/roll.js';
 
 const packs = ['', ...Object.keys(themes)];
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -124,7 +124,7 @@ test('cards display tags, job, entity and folded hints in order, with plain hint
   assert.match(pass, /<h2[\s\S]+\{passHeading\(index, passes\.length, partyTable\)\}[\s\S]+<Prompt result=\{result\}/);
   assert.match(jsx, /mode === 'party' \? showPass\(results\[step\], step\) : results\.map\(showPass\)/);
   const sheet = jsx.split('<section className="drawing-print"')[1].split('<SiteFooter')[0];
-  assert.match(sheet, /Shape Then Style[\s\S]+results\.map[\s\S]+<Prompt result=\{result\} printing[\s\S]+sheetFooter\([^)]+, seed, partyTable\)/);
+  assert.match(sheet, /Shape Then Style[\s\S]+results\.map[\s\S]+<Prompt result=\{result\} printing[\s\S]+sheetFooter\(card, partyTable\)/);
   assert.match(sheet, /<h2>\{passHeading\(i, passes\.length, partyTable\)\}<\/h2>/);
   assert.match(jsx, /summaryText\(results, partyTable\)/);
   assert.doesNotMatch(sheet, /<button|\bmode\b/);
@@ -174,8 +174,25 @@ test('party print and copy text name each pass artist; solo text stays unchanged
   assert.equal(summaryText(results), plain);
   assert.deepEqual([0, 1, 2].map((i) => passHeading(i, 3, party)), ['Pass 1 of 3 · Artist 2', 'Pass 2 of 3 · Artist 3', 'Pass 3 of 3 · Artist 1']);
   assert.deepEqual([0, 1, 2].map((i) => passHeading(i, 3, solo)), ['Pass 1 of 3', 'Pass 2 of 3', 'Pass 3 of 3']);
-  assert.equal(sheetFooter('All entities', 'Three passes', '113436', party), 'All entities · Three passes · Round 2 · Seed 113436');
-  assert.equal(sheetFooter('All entities', 'Three passes', '113436', solo), 'All entities · Three passes · Seed 113436');
+  const card = (query) => readUrl(`?seed=113436${query}`);
+  assert.equal(sheetFooter(card(''), party), 'All entities · Three passes · Round 2 · Seed 113436');
+  assert.equal(sheetFooter(card(''), solo), 'All entities · Three passes · Seed 113436');
+  assert.equal(sheetFooter(card('&wildness=balanced'), solo), 'All entities · Three passes · Seed 113436');
+  assert.equal(sheetFooter(card('&theme=kitchen&wildness=echo'), party), 'Kitchen · Three passes · Similar tags · Round 2 · Seed 113436');
+  assert.equal(sheetFooter(card('&wildness=wild'), solo), 'All entities · Three passes · Distant tags · Seed 113436');
+  // Wildness never changes a one-pass deal, so the warmup footer leaves it out.
+  assert.equal(sheetFooter(card('&exercise=warmup&wildness=wild'), party), 'All entities · Silhouette warmup · Round 2 · Seed 113436');
+  assert.equal(sheetFooter(card('&exercise=warmup&wildness=echo'), solo), 'All entities · Silhouette warmup · Seed 113436');
+});
+
+test('option labels name a non-Balanced wildness from wildnessLevels only when it changes the deal', () => {
+  for (const [id, label] of Object.entries(wildnessLevels)) {
+    const labels = optionLabels(readUrl(`?seed=1&wildness=${id}`));
+    assert.deepEqual(labels, id === 'balanced' ? ['All entities', 'Three passes'] : ['All entities', 'Three passes', label]);
+    assert.deepEqual(optionLabels(readUrl(`?seed=1&exercise=warmup&wildness=${id}`)), ['All entities', 'Silhouette warmup']);
+  }
+  const summary = jsx.split('<details className="draw-options">')[1].split('</summary>')[0];
+  assert.match(summary, /<span>\{optionLabels\(card\)\.join\(' · '\)\}<\/span>/);
 });
 
 test('party recap is gated on party mode, completion and several passes', () => {

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { getCollection, wildnessLevels } from '../src/toys/layers/roll.js';
-import { advanceCard, exercises, readUrl, summaryText, timerMinutes } from '../src/toys/layers/ui.js';
+import { advanceCard, exercises, readUrl, sheetFooter, summaryText, timerMinutes } from '../src/toys/layers/ui.js';
 
 const doc = readFileSync(new URL('../docs/shape-then-style.md', import.meta.url), 'utf8');
 const seed = '?seed=113436';
@@ -27,6 +27,12 @@ test('Copy prompts shows the first party pass', () => {
   const table = { mode: 'party', players: 3, round: 1 };
   assert.equal(example, summaryText(readUrl(seed).results, table),
     `Copy prompts example vs summaryText for readUrl('${seed}'), round 1`);
+});
+
+test('Print footer example names a non-Balanced wildness', () => {
+  const example = doc.match(/printed footer reads `([^`]+)`/)?.[1];
+  const query = `${seed}&theme=kitchen&wildness=echo`;
+  assert.equal(example, sheetFooter(readUrl(query), { mode: 'solo' }), `Print footer example vs sheetFooter for readUrl('${query}'), solo`);
 });
 
 function words(list) {
