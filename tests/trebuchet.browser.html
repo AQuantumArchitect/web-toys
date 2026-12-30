@@ -32,7 +32,8 @@
       assert(doc.documentElement.scrollWidth <= 390, label + ' overflows horizontally');
       const rightEdge = doc.documentElement.clientWidth;
       const readouts = '[data-testid="summary"], [data-testid="summary"] + p, [data-testid="baseline-summary"], [aria-label="Safety readouts"] span, [aria-label="Safety readouts"] p, [data-testid="energy-budget"] + p, [data-testid="energy-budget"] p';
-      for (const el of doc.querySelectorAll('button, input, ' + readouts)) {
+      const sweep = '[data-testid="sweep-chart"], [data-testid="sweep-chart"] label, [data-testid="sweep-chart"] select, [data-testid="sweep-chart"] svg';
+      for (const el of doc.querySelectorAll('button, input, ' + sweep + ', ' + readouts)) {
         for (const rect of el.getClientRects()) {
           assert(rect.left >= 0 && rect.right <= rightEdge, label + ' clips ' + (el.id || el.textContent.trim() || el.type));
         }
@@ -228,9 +229,35 @@
     clickButton('Clear baseline');
     await paint();
     assert(baselineLines().length === 0 && !/pinned/i.test(doc.body.textContent), 'Clear baseline should remove the comparison');
+
+    // Sweep chart: inside 390px with its longest choices, in both units; selections stay out of the URL.
+    const chart = doc.querySelector('[data-testid="sweep-chart"]');
+    const vary = doc.getElementById('sweep-vary');
+    const readout = doc.getElementById('sweep-metric');
+    const chartSvg = chart && chart.querySelector('svg[role="img"]');
+    assert(chart && vary && readout && chartSvg, 'Missing sweep chart, its selects or its svg');
+    assert(vary.value === 'counterWeight' && readout.value === 'peakG', 'Sweep chart should default to Counterweight and Peak G');
+    assert(/ lb/.test(chartSvg.getAttribute('aria-label')), 'Imperial sweep label should use lb');
+    assert(doc.querySelector('svg[viewBox]') === doc.querySelector('[aria-label^="Side view"]'), 'The diagram should stay the first svg with a viewBox');
+    const selectSetter = Object.getOwnPropertyDescriptor(win.HTMLSelectElement.prototype, 'value').set;
+    const choose = async (el, value) => {
+      selectSetter.call(el, value);
+      el.dispatchEvent(new win.Event('change', { bubbles: true }));
+      await paint();
+    };
+    const searchBeforeSweep = win.location.search;
+    await choose(vary, 'startAngle');
+    await choose(readout, 'maxHeight');
+    assert(/^Max height above water as Start angle/.test(chartSvg.getAttribute('aria-label')), 'Sweep label should follow the selects');
+    assert(win.location.search === searchBeforeSweep, 'Sweep selections must not change the URL');
+    fits('Imperial sweep with the longest choices');
     clickButton('metric');
     await paint();
-    status.textContent = 'Passed the 390px layout, number inputs, typing, unedited imperial focus/blur, URL, share-link fallback and baseline checks.';
+    fits('Metric sweep with the longest choices');
+    await choose(vary, 'counterWeight');
+    await choose(readout, 'peakG');
+    assert(/kg/.test(chartSvg.getAttribute('aria-label')), 'Metric sweep label should use kg');
+    status.textContent = 'Passed the 390px layout, number inputs, typing, unedited imperial focus/blur, URL, share-link fallback, baseline and sweep chart checks.';
   }
   check().catch((error) => {
     status.textContent = 'Failed · ' + error.message;

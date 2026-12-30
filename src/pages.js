@@ -1,5 +1,6 @@
 export const REPO_URL = 'https://github.com/AQuantumArchitect/web-toys';
 export const HOME_URL = 'https://lukespooner.com';
+export const SITE_ORIGIN = 'https://toys.lukespooner.com';
 
 export const pages = [
   {

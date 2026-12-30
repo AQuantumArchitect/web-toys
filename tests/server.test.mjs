@@ -8,6 +8,7 @@ import { buffer } from 'node:stream/consumers';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { compressibleTypes, contentTypeEntries, createStaticServer } from '../server.mjs';
+import { pages, SITE_ORIGIN } from '../src/pages.js';
 
 const server = await createStaticServer();
 const readBuilt = (file) => readFile(new URL(`../dist/${file}`, import.meta.url));
@@ -43,6 +44,25 @@ test('serves each built page with HTTP 200', async () => {
     assert.equal(response.status, 200, path);
     assert.match(response.type, /^text\/html\b/);
     assert.deepEqual(response.body, await readBuilt(`${path.slice(1)}index.html`), path);
+  }
+});
+
+test('serves robots.txt and sitemap.xml generated from pages.js with their content types', async () => {
+  for (const [path, type] of [['/robots.txt', 'text/plain'], ['/sitemap.xml', 'application/xml']]) {
+    const get = await exchange(path);
+    const head = await exchange(path, 'HEAD');
+    for (const response of [get, head]) {
+      assert.equal(response.status, 200, path);
+      assert.equal(response.type, `${type}; charset=utf-8`, path);
+    }
+    assert.equal(head.body.length, 0, path);
+    const body = get.body.toString();
+    if (path === '/robots.txt') {
+      assert.equal(body.trim(), `User-agent: *\nAllow: /\nSitemap: ${SITE_ORIGIN}/sitemap.xml`);
+    } else {
+      const locations = [...body.matchAll(/<loc>([^<]*)<\/loc>/g)].map(([, url]) => url);
+      assert.deepEqual(locations, [`${SITE_ORIGIN}/`, ...pages.map((page) => SITE_ORIGIN + page.path)]);
+    }
   }
 });
 
