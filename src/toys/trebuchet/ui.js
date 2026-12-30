@@ -385,6 +385,8 @@ export function toQuery(params, system) {
   if (system === 'imperial') q.set('u', 'imp');
   return q.toString();
 }
+// True when every param is exactly its default, i.e. Reset would change nothing in the URL.
+export const atDefaults = (params) => toQuery(params, 'metric') === '';
 export function fromQuery(search) {
   const q = new URLSearchParams(search);
   const params = { ...DEFAULT_PARAMS };

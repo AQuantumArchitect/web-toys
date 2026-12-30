@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { classify, computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, bandValueText, baselineText, marginText, summaryLine, clearZoneText, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, commitDraft, draftNote, isShownDraft, shownValue, typingValue, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, toDisplay, toMetric, round, setupRows, MODES, unitFor } from '../src/toys/trebuchet/ui.js';
+import { NOTICE, atDefaults, fromQuery, toQuery, bandValueText, baselineText, marginText, summaryLine, clearZoneText, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, commitDraft, draftNote, isShownDraft, shownValue, typingValue, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, toDisplay, toMetric, round, setupRows, MODES, unitFor } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -93,7 +93,63 @@ test('toQuery and the URL sync ignore any pinned baseline', () => {
   assert.match(page, /const q = toQuery\(params, system\);/);
   assert.match(page, /\}, \[params, system\]\);/);
   assert.doesNotMatch(page, /localStorage|sessionStorage/, 'the baseline is not persisted');
-  assert.match(page, /onClick=\{\(\) => setState\(\(s\) => \(\{ \.\.\.s, params: \{ \.\.\.DEFAULT_PARAMS \} \}\)\)\}/, 'Reset changes params only, keeping the baseline');
+  assert.match(page, /<button type="button" ref=\{resetRef\} onClick=\{reset\}[^>]*>Reset<\/button>/);
+  const handler = sourceBlock(page, 'const reset = () => {');
+  assert.match(handler, /const fresh = \{ \.\.\.DEFAULT_PARAMS \};/);
+  assert.match(handler, /setState\(\(s\) => \(\{ \.\.\.s, params: fresh \}\)\);/, 'Reset changes params only, keeping the baseline');
+  assert.doesNotMatch(handler, /baseline|system/i, 'Reset never touches the baseline or units');
+});
+
+// Body of a top-level `const name = () => {` handler in Lobber.jsx, up to its closing `  };`.
+function sourceBlock(page, start) {
+  const from = page.indexOf(start);
+  assert.ok(from > 0, `${start} found`);
+  return page.slice(from, page.indexOf('\n  };', from));
+}
+
+test('Reset offers Undo reset that restores the exact previous params', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  // Already-default params: Reset does nothing, so it never offers an undo.
+  assert.equal(atDefaults(DEFAULT_PARAMS), true);
+  assert.equal(atDefaults({ ...DEFAULT_PARAMS }), true);
+  assert.equal(atDefaults(fromQuery('?u=imp').params), true);
+  for (const query of ['?counterWeight=800', '?enableRelease=1', '?armLength=4.37', '?counterWeight=500.0000001'])
+    assert.equal(atDefaults(fromQuery(query).params), false, query);
+  const handler = sourceBlock(page, 'const reset = () => {');
+  assert.match(handler, /^const reset = \(\) => \{\n    if \(atDefaults\(params\)\) return;/, 'the default guard runs before anything is set');
+  assert.match(handler, /setUndo\(\{ prev: params, reset: fresh \}\);/);
+  // Undo puts back the very params object Reset replaced, so the query is bit-for-bit what it was.
+  const undo = sourceBlock(page, 'const undoReset = () => {');
+  assert.match(undo, /setState\(\(s\) => \(\{ \.\.\.s, params: undo\.prev \}\)\);/);
+  assert.match(undo, /setUndo\(null\);/);
+  assert.doesNotMatch(undo, /baseline|system/i, 'Undo keeps the units and the baseline');
+  for (const query of ['counterWeight=800&u=imp', 'armLength=4.37&counterWeight=500.0000001&enableRelease=1', 'projectileWeight=31.751465&u=imp']) {
+    const { params, system } = fromQuery(`?${query}`);
+    assert.equal(toQuery({ ...DEFAULT_PARAMS }, system), system === 'imperial' ? 'u=imp' : '');
+    assert.equal(toQuery(params, system), query, 'the kept object round-trips to the same query');
+  }
+  // Shown only while Reset's own params object is on screen: any other params change drops it.
+  assert.match(page, /const canUndo = undo !== null && undo\.reset === params;/);
+  assert.match(page, /\{canUndo && <button type="button" onClick=\{undoReset\}[^>]*>Undo reset<\/button>\}/);
+  assert.match(page, /<span className="sr-only" role="status" aria-atomic="true">\{canUndo \? 'Settings reset\. Undo reset is available\.' : ''\}<\/span>/);
+  // Last in the settings row, so a double click on Undo can't land on Pin/Clear baseline as the row closes up.
+  assert.ok(page.indexOf('>Reset</button>') < page.indexOf("'Pin as baseline'") && page.indexOf('>Print</button>') < page.indexOf('>Undo reset</button>'), 'Undo reset comes after Print');
+  assert.match(page, />Print<\/button>\n\s*\{\/\*[^*]*\*\/\}\n\s*\{canUndo && /, 'nothing but a comment between Print and Undo reset');
+  assert.match(page, />Undo reset<\/button>\}\n\s*<span className="sr-only" role="status"[^\n]*\n\s*<\/div>/, 'only the status message follows Undo reset in the row');
+  // Units keep params, and only Reset and Undo write whole params objects.
+  assert.match(page, /setState\(\(s\) => \(\{ \.\.\.s, system: u \}\)\)/);
+  assert.equal(page.match(/params: [\w.]+ \}/g).length, 2);
+  // Never in the URL, storage, the print sheet or the compact bar.
+  assert.doesNotMatch(page, /localStorage|sessionStorage|pushState/);
+  const between = (start, end) => {
+    const from = page.indexOf(start);
+    const to = end ? page.indexOf(end, from) : page.length;
+    assert.ok(from > 0 && to > from, `${start} found`);
+    return page.slice(from, to);
+  };
+  assert.doesNotMatch(between('const q = toQuery(params, system);', '}, [params, system]);'), /undo/i);
+  assert.doesNotMatch(between('function PrintSheet', 'function Field'), /undo/i);
+  assert.doesNotMatch(between('{showBar && ('), /undo/i);
 });
 
 const pinnedBands = () => [computeLobber(DEFAULT_PARAMS).bands, computeLobber({ ...DEFAULT_PARAMS, counterWeight: 800 }).bands];
@@ -720,7 +776,7 @@ test('compact summary bar reuses summaryLine and stays silent', () => {
   assert.ok(page.includes('IntersectionObserver'));
   assert.ok(page.includes('new ResizeObserver(measure)') && page.includes('ro.disconnect()'));
   assert.ok(page.includes("addEventListener('resize', measure)") && page.includes("removeEventListener('resize', measure)"));
-  assert.equal(page.match(/role="status"/g).length, 2);
+  assert.equal(page.match(/role="status"/g).length, 3);
   assert.ok(/role="status"[^>]*data-testid="summary-status"/.test(page) && page.includes('className="sr-only" role="status" aria-atomic="true" data-testid="summary-status"'));
 });
 
