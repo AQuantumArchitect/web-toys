@@ -67,6 +67,10 @@ export function computeLobber(params) {
   const counterweightClearance = p.fulcrumHeight - shortArm;
   if (counterweightClearance <= 0)
     warn('caution', 'counterweight-ground-collision', { clearance: counterweightClearance });
+  // No counterweight drop (e.g. a 0° start): nothing moves, so there is no launch or landing to report.
+  const noDrop = !(potentialEnergy > 0);
+  if (noDrop)
+    warn('caution', 'no-counterweight-drop', { startAngle: p.startAngle });
 
   let ballistic = null;
   let maxHeight = swingBottom + heightGain;
@@ -100,8 +104,9 @@ export function computeLobber(params) {
   }
 
   const halfWidth = Math.max(0, maxHeight) * p.landingZoneMultiplier;
-  // Keep the diagram geometry when the apex does not clear the water or the release is below it.
-  if (maxHeight <= 0 || ballistic?.releaseHeight < 0) {
+  // Keep the diagram geometry when the apex does not clear the water, the release is below it,
+  // or the counterweight never drops (nothing launches).
+  if (noDrop || maxHeight <= 0 || ballistic?.releaseHeight < 0) {
     maxHeight = null;
     impactSpeed = null;
   }

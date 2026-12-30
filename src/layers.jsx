@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import SiteFooter from './SiteFooter.jsx';
 import { getCollection, themes, wildnessLevels } from './toys/layers/roll.js';
 import {
-  advanceCard, artistFor, cardQuery, clockText, clockWords, exercises, isRound, newCard, newSeed, nextRound, parseTable,
-  passHeading, previousRoll, readUrl, rerollCurrent, sheetFooter, stringifyTable, summaryText, timerMinutes,
+  advanceCard, artistFor, cardQuery, clockText, clockWords, exercises, isRound, newCard, newSeed, nextRound, optionLabels,
+  parseTable, passHeading, previousRoll, readUrl, rerollCurrent, sheetFooter, stringifyTable, summaryText, timerMinutes,
 } from './toys/layers/ui.js';
 
 // Absolute card URL; falls back to path + query where location has no href (SSR tests).
@@ -254,7 +254,7 @@ export default function App() {
         </div>
 
         <details className="draw-options">
-          <summary>Drawing options <span>{themes[theme]?.label || 'All entities'} · {exercises[exercise].label}</span></summary>
+          <summary>Drawing options <span>{optionLabels(card).join(' · ')}</span></summary>
           <div className="option-fields">
             <label>Theme pack
               <select value={theme} onChange={(e) => configure({ theme: e.target.value })}>
@@ -314,7 +314,7 @@ export default function App() {
         {results.map((result, i) => <section key={result.role}>
           <h2>{passHeading(i, passes.length, partyTable)}</h2><Prompt result={result} printing />
         </section>)}
-        <p>{sheetFooter(themes[theme]?.label || 'All entities', exercises[exercise].label, seed, partyTable)}</p>
+        <p>{sheetFooter(card, partyTable)}</p>
         <p>Replay {replayLink(query)}</p>
       </section>
       <SiteFooter />

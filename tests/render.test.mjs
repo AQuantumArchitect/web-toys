@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { pages } from '../src/pages.js';
-import { LEVEL_TEXT, PARAM_SPECS, SAFETY_BANDS, clearZoneText, fmt, fromQuery, marginText } from '../src/toys/trebuchet/ui.js';
+import { LEVEL_TEXT, PARAM_SPECS, SAFETY_BANDS, bandValueText, clearZoneText, fmt, fromQuery, landingText, marginText, summaryLine } from '../src/toys/trebuchet/ui.js';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 
 let server;
@@ -260,6 +260,14 @@ test('Shape Then Style print sheet carries the replay path and seed', () => {
   const headings = (mode) => [...printed(mode, '?seed=113436&draw=0.0.0').matchAll(/<h2>([^<]*)<\/h2>/g)].map(([, text]) => text);
   assert.deepEqual(headings('party'), ['Pass 1 of 3 · Artist 2', 'Pass 2 of 3 · Artist 3', 'Pass 3 of 3 · Artist 4']);
   assert.deepEqual(headings('solo'), ['Pass 1 of 3', 'Pass 2 of 3', 'Pass 3 of 3']);
+  assert.match(printed('solo', '?seed=113436&wildness=wild'), /<p>All entities · Three passes · Distant tags · Seed 113436<\/p>/);
+  assert.match(printed('party', '?seed=113436&wildness=wild'), /<p>All entities · Three passes · Distant tags · Round 2 · Seed 113436<\/p>/);
+  assert.match(printed('solo', '?seed=113436&exercise=warmup&wildness=wild'), /<p>All entities · Silhouette warmup · Seed 113436<\/p>/);
+  const summary = (query) => renderAt(ShapeThenStyle, '/shape-then-style/', query)
+    .split('<summary>Drawing options <span>')[1].split('</span>')[0].replace(/<!--.*?-->/g, '');
+  assert.equal(summary('?seed=113436'), 'All entities · Three passes');
+  assert.equal(summary('?seed=113436&wildness=echo'), 'All entities · Three passes · Similar tags');
+  assert.equal(summary('?seed=113436&exercise=warmup&wildness=echo'), 'All entities · Silhouette warmup');
 });
 
 test('Lobber sliders announce values in the selected units', () => {
@@ -401,6 +409,59 @@ test('Lobber compact summary bar is aria-hidden and hidden on first paint', () =
 
 const printSheet = (markup) => markup.match(/<section class="lobber-print"[\s\S]*?<\/section>/)?.[0];
 
+const sweepChart = (markup) => markup.match(/<section aria-label="Sweep chart"[\s\S]*?<\/section>/)?.[0];
+
+test('Lobber sweep chart sits below the energy bar and above Model details, after the diagram', () => {
+  for (const query of ['', '?u=imp', ...ballisticQueries, undergroundQuery]) {
+    const markup = renderLobber(query);
+    const label = query || 'default URL';
+    const chart = sweepChart(markup);
+    assert.ok(chart, label);
+    assert.doesNotMatch(chart, /NaN|undefined|Infinity|\[object/, label);
+    const at = (s) => markup.indexOf(s);
+    assert.ok(at('data-testid="energy-budget"') < at('data-testid="sweep-chart"'), `${label}: below the energy bar`);
+    assert.ok(at('data-testid="sweep-chart"') < at('data-testid="model-details"'), `${label}: above Model details`);
+    const diagram = at('<svg viewBox=');
+    assert.ok(diagram >= 0 && diagram < at('data-testid="sweep-chart"'), `${label}: the diagram stays the first <svg viewBox>`);
+    assert.equal(markup.match(/<svg viewBox="[^"]+"/)[0], markup.match(/<svg [^>]*viewBox="[^"]+"/)[0], `${label}: no svg viewBox before the diagram`);
+    // Print hides every .lobber-results child but .lobber-diagram: the chart is its own child, after the energy bar.
+    assert.match(markup, /<\/section><section aria-label="Sweep chart" data-testid="sweep-chart" class="lobber-sweep /, `${label}: sibling of the energy bar`);
+    assert.ok(at('class="lobber-diagram') < at('data-testid="energy-budget"'), label);
+    assert.ok(!printSheet(markup).includes('Sweep chart'), `${label}: not in the print sheet`);
+
+    // Two labelled selects: Vary (shown fields, Counterweight first choice) and Readout (Peak G).
+    assert.match(chart, /<label for="sweep-vary"[^>]*>Vary<\/label><select id="sweep-vary"/, label);
+    assert.match(chart, /<label for="sweep-metric"[^>]*>Readout<\/label><select id="sweep-metric"/, label);
+    const options = (id) => [...chart.match(new RegExp(`<select id="${id}"[\\s\\S]*?</select>`))[0].matchAll(/<option value="([^"]+)"( selected="")?>([^<]+)</g)];
+    const { params } = fromQuery(query);
+    const vary = options('sweep-vary');
+    assert.deepEqual(vary.map((o) => o[1]), PARAM_SPECS.filter((s) => !s.ballisticOnly || params.enableRelease).map((s) => s.key), label);
+    assert.deepEqual(vary.filter((o) => o[2]).map((o) => o[1]), ['counterWeight'], label);
+    const readout = options('sweep-metric');
+    assert.deepEqual(readout.map((o) => o[3]), ['Peak G', 'Max height above water', 'Impact speed'], label);
+    assert.deepEqual(readout.filter((o) => o[2]).map((o) => o[1]), ['peakG'], label);
+
+    const svg = chart.match(/<svg role="img" aria-label="([^"]+)" viewBox="([^"]+)"/);
+    assert.ok(svg, `${label}: chart svg is an image with a label`);
+    assert.ok(svg[2].split(/\s+/).map(Number).every(Number.isFinite), label);
+    assert.match(svg[1], /^Peak G as Counterweight goes from /, label);
+    assert.match(svg[1], query.includes('u=imp') ? / lb/ : / kg/, label);
+    assert.doesNotMatch(svg[1], query.includes('u=imp') ? / kg/ : / lb/, label);
+    // Axis end labels: the counterweight slider range in the selected units.
+    const ends = query.includes('u=imp') ? ['22 lb', '4409 lb'] : ['10 kg', '2000 kg'];
+    for (const end of ends) assert.ok(chart.includes(`>${end}</text>`), `${label}: axis label ${end}`);
+    assert.match(chart, /<path d="M[^"]+" fill="none" stroke="#292524"/, `${label}: line`);
+  }
+});
+
+// Changing the selects is covered by tests/trebuchet.browser.html; here the chart must add nothing to the share link.
+test('Lobber sweep chart marks the current setting and leaves the share link alone', () => {
+  const markup = renderLobber('?counterWeight=1500');
+  const label = sweepChart(markup).match(/aria-label="([^"]+)" viewBox/)[1];
+  assert.match(label, /Current setting 1500 kg\./);
+  assert.ok(printSheet(markup).includes('Share link: /trebuchet/?counterWeight=1500</p>'));
+});
+
 test('Lobber has a Print button and a print sheet with the summary, bands and share link', () => {
   const cases = [
     ['', '/trebuchet/', / kg</, / lb</],
@@ -434,4 +495,42 @@ test('Lobber has a Print button and a print sheet with the summary, bands and sh
   }
   assert.match(printSheet(renderLobber(undergroundQuery)), /Design warnings[\s\S]*DANGER: /);
   assert.doesNotMatch(printSheet(renderLobber('')), /Design warnings/);
+});
+
+test('Lobber print sheet ends with a sandbag test log', () => {
+  const logOf = (query) => {
+    const sheet = printSheet(renderLobber(query)).replace(/<!-- -->/g, '');
+    const log = sheet.match(/<table class="lobber-print-log">[\s\S]*<\/table><\/section>$/)?.[0];
+    assert.ok(log, `${query || 'default URL'}: log is the last thing in the print sheet`);
+    const rows = [...log.matchAll(/<tr( class="([^"]*)")?>([\s\S]*?)<\/tr>/g)]
+      .map(([, , cls, cells]) => ({ cls, cells: [...cells.matchAll(/<t[hd][^>]*>([^<]*)<\/t[hd]>/g)].map((m) => m[1]) }));
+    return { log, rows };
+  };
+  for (const [query, unit] of [['', 'm'], ['?u=imp', 'ft']]) {
+    const { log, rows } = logOf(query);
+    const { params, system } = fromQuery(query);
+    const r = computeLobber(params);
+    assert.match(log, /<caption>Sandbag test log<\/caption>/, query);
+    assert.deepEqual(rows[0].cells, ['Run', `Landing distance (${unit})`, `Max height (${unit})`, 'Peak g (phone)', 'Notes'], query);
+    const predicted = rows.filter((row) => row.cls === 'lobber-print-predicted');
+    const runs = rows.filter((row) => row.cls === 'lobber-print-run');
+    assert.equal(predicted.length, 1, query);
+    assert.equal(rows.length, 5, `${query}: header, predicted and three runs only`);
+    assert.deepEqual(predicted[0].cells, ['Predicted', landingText(r, system),
+      bandValueText('maxHeight', r.bands.maxHeight, system), bandValueText('peakG', r.bands.peakG, system), ''], query);
+    // The landing cell is the same string the summary prints.
+    assert.ok(summaryLine(r, system).startsWith(`Lands at ${predicted[0].cells[1]} at `), query);
+    assert.ok(predicted[0].cells[1].endsWith(` ${unit}`) && predicted[0].cells[2].endsWith(` ${unit}`), query);
+    assert.deepEqual(runs.map((row) => row.cells), [1, 2, 3].map((n) => [String(n), '', '', '', '']), query);
+  }
+  const { rows } = logOf(undergroundQuery);
+  const predicted = rows.find((row) => row.cls === 'lobber-print-predicted').cells;
+  const under = fromQuery(undergroundQuery);
+  const peakG = bandValueText('peakG', computeLobber(under.params).bands.peakG, under.system);
+  // Landing and max height read N/A here; Peak G still follows its own readout.
+  assert.deepEqual(predicted, ['Predicted', 'N/A', 'N/A', peakG, '']);
+  // On screen the sheet stays hidden, and the log is nowhere outside it.
+  const markup = renderLobber('');
+  assert.equal(markup.split('Sandbag test log').length, 2);
+  assert.match(markup, /<section class="lobber-print" hidden=""/);
 });

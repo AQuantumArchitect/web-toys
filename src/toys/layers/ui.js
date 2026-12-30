@@ -117,8 +117,15 @@ export function passHeading(index, total, { mode, round, players }) {
   return mode === 'party' ? `${heading} · Artist ${artistFor(round, index, players)}` : heading;
 }
 
-export function sheetFooter(pack, exercise, seed, { mode, round }) {
-  return [pack, exercise, ...(mode === 'party' ? [`Round ${round}`] : []), `Seed ${seed}`].join(' · ');
+// Pack, exercise and, when it changes the deal, wildness: shared by the options summary and the printed footer.
+export function optionLabels({ theme, exercise, wildness }) {
+  const labels = [themes[theme]?.label || 'All entities', exercises[exercise].label];
+  if (wildness !== 'balanced' && exercises[exercise].passes.length > 1) labels.push(wildnessLevels[wildness]);
+  return labels;
+}
+
+export function sheetFooter(card, { mode, round }) {
+  return [...optionLabels(card), ...(mode === 'party' ? [`Round ${round}`] : []), `Seed ${card.seed}`].join(' · ');
 }
 
 export function newSeed() {
