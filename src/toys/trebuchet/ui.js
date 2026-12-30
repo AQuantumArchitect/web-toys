@@ -213,7 +213,8 @@ export function warningText({ code, values }, system) {
 }
 
 const METRIC_KIND = { peakG: 'g', maxHeight: 'length', impactSpeed: 'speed' };
-function fmtMetric(metric, v, system) {
+// A band readout in the selected units (g never converts).
+export function fmtMetric(metric, v, system) {
   const kind = METRIC_KIND[metric];
   return kind === 'g' ? `${show(v, 1)} g` : fmt(v, kind, system);
 }

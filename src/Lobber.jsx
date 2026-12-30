@@ -3,6 +3,7 @@ import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
 import { NOTICE, TEST_IDEAS, MODES, LEVEL_TEXT, bandValueText, baselineText, clearZoneText, commitDraft, draftNote, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, rangeText, setupRows, shownSpecs, shownValue, sliderSpec, releaseHint, summaryLine, toMetric, toQuery, typingValue, unitFor, warningText } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
+import SweepChart from './toys/trebuchet/SweepChart.jsx';
 import SiteFooter from './SiteFooter.jsx';
 
 const LEVEL_STYLE = {
@@ -264,6 +265,7 @@ export default function Lobber() {
               <Diagram r={r} system={system} />
             </div>
             <EnergyBar r={r} />
+            <SweepChart params={params} system={system} />
             <details className="border border-stone-300 rounded p-2 text-sm" data-testid="model-details">
               <summary className="cursor-pointer font-medium rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800">Model details</summary>
               <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
