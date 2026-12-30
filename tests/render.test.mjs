@@ -260,6 +260,14 @@ test('Shape Then Style print sheet carries the replay path and seed', () => {
   const headings = (mode) => [...printed(mode, '?seed=113436&draw=0.0.0').matchAll(/<h2>([^<]*)<\/h2>/g)].map(([, text]) => text);
   assert.deepEqual(headings('party'), ['Pass 1 of 3 · Artist 2', 'Pass 2 of 3 · Artist 3', 'Pass 3 of 3 · Artist 4']);
   assert.deepEqual(headings('solo'), ['Pass 1 of 3', 'Pass 2 of 3', 'Pass 3 of 3']);
+  assert.match(printed('solo', '?seed=113436&wildness=wild'), /<p>All entities · Three passes · Distant tags · Seed 113436<\/p>/);
+  assert.match(printed('party', '?seed=113436&wildness=wild'), /<p>All entities · Three passes · Distant tags · Round 2 · Seed 113436<\/p>/);
+  assert.match(printed('solo', '?seed=113436&exercise=warmup&wildness=wild'), /<p>All entities · Silhouette warmup · Seed 113436<\/p>/);
+  const summary = (query) => renderAt(ShapeThenStyle, '/shape-then-style/', query)
+    .split('<summary>Drawing options <span>')[1].split('</span>')[0].replace(/<!--.*?-->/g, '');
+  assert.equal(summary('?seed=113436'), 'All entities · Three passes');
+  assert.equal(summary('?seed=113436&wildness=echo'), 'All entities · Three passes · Similar tags');
+  assert.equal(summary('?seed=113436&exercise=warmup&wildness=echo'), 'All entities · Silhouette warmup');
 });
 
 test('Lobber sliders announce values in the selected units', () => {
