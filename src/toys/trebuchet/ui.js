@@ -121,6 +121,18 @@ export function sliderSpec(spec, system) {
   };
 }
 
+// Metric value one slider step up (direction 1) or down (-1) from `value`, for the
+// arrow keys in a number field. The grid is the slider's display-unit step; an
+// off-grid value moves to the next grid point that way. Lands on the same value
+// the slider would give, clamped to the spec range, so a limit returns `value`.
+export function stepValue(value, spec, system, direction) {
+  const { step } = sliderSpec(spec, system);
+  const k = toDisplay(value, spec.kind, system) / step;
+  const i = direction > 0 ? Math.floor(k + 1e-9) + 1 : Math.ceil(k - 1e-9) - 1;
+  const metric = toMetric(round(i * step, 6), spec.kind, system);
+  return Math.min(spec.max, Math.max(spec.min, metric));
+}
+
 // Allowed range in the current units, rounded inward so both ends are typeable.
 export function rangeText(spec, system) {
   const [u] = unitFor(spec.kind, system);

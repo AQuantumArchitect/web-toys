@@ -230,7 +230,28 @@
     assert(baselineLines().length === 0 && !/pinned/i.test(doc.body.textContent), 'Clear baseline should remove the comparison');
     clickButton('metric');
     await paint();
-    status.textContent = 'Passed the 390px layout, number inputs, typing, unedited imperial focus/blur, URL, share-link fallback and baseline checks.';
+
+    // ArrowUp in a number field steps by the slider step (0.1), not the browser's 1.
+    assert(win.location.search === '', 'Metric defaults should clear the query string before the arrow-key check');
+    const ratio = doc.querySelector('#f-armRatio');
+    ratio.focus();
+    await paint();
+    setter.call(ratio, '20');
+    ratio.dispatchEvent(new win.Event('input', { bubbles: true }));
+    await paint();
+    assert(doc.getElementById('f-armRatio-note') && win.location.search === '', 'Arm ratio 20 should show the note and leave the URL alone');
+    const notCancelled = ratio.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+    await paint();
+    assert(!notCancelled, 'ArrowUp should call preventDefault so the browser does not step by 1');
+    assert(ratio.value === '4.1', 'ArrowUp should drop the draft and step arm ratio 4 to 4.1, shows ' + ratio.value);
+    assert(query().toString() === 'armRatio=4.1', 'ArrowUp should leave only armRatio=4.1 in the URL, got ' + win.location.search);
+    assert(!doc.getElementById('f-armRatio-note') && !ratio.hasAttribute('aria-invalid'), 'An arrow step should clear the out-of-range note');
+    ratio.blur();
+    await paint();
+    assert(query().get('armRatio') === '4.1', 'Blur after ArrowUp should keep armRatio=4.1, got ' + win.location.search);
+    clickButton('Reset');
+    await paint();
+    status.textContent = 'Passed the 390px layout, number inputs, typing, unedited imperial focus/blur, arrow-key step, URL, share-link fallback and baseline checks.';
   }
   check().catch((error) => {
     status.textContent = 'Failed · ' + error.message;
