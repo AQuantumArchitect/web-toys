@@ -121,6 +121,18 @@ export function sliderSpec(spec, system) {
   };
 }
 
+// Metric value one slider step up (direction 1) or down (-1) from `value`, for the
+// arrow keys in a number field. The grid is the slider's display-unit step; an
+// off-grid value moves to the next grid point that way. Lands on the same value
+// the slider would give, clamped to the spec range, so a limit returns `value`.
+export function stepValue(value, spec, system, direction) {
+  const { step } = sliderSpec(spec, system);
+  const k = toDisplay(value, spec.kind, system) / step;
+  const i = direction > 0 ? Math.floor(k + 1e-9) + 1 : Math.ceil(k - 1e-9) - 1;
+  const metric = toMetric(round(i * step, 6), spec.kind, system);
+  return Math.min(spec.max, Math.max(spec.min, metric));
+}
+
 // Allowed range in the current units, rounded inward so both ends are typeable.
 export function rangeText(spec, system) {
   const [u] = unitFor(spec.kind, system);
@@ -209,11 +221,14 @@ export function warningText({ code, values }, system) {
       return `Release angle ${fmtOver(values.releaseAngle, values.maxSwingAngle, 'deg', system)} is beyond the maximum swing of ${fmtFloor(values.maxSwingAngle, 'deg', system)}. Not enough energy; showing the pendulum result instead.`;
     case 'release-underground':
       return `Release happens below ground (${fmt(values.height, 'length', system)}). This trajectory is not possible.`;
+    case 'no-counterweight-drop':
+      return `At a start angle of ${fmt(values.startAngle, 'deg', system)} the counterweight does not fall, so nothing launches. Raise the start angle.`;
   }
 }
 
 const METRIC_KIND = { peakG: 'g', maxHeight: 'length', impactSpeed: 'speed' };
-function fmtMetric(metric, v, system) {
+// A band readout in the selected units (g never converts).
+export function fmtMetric(metric, v, system) {
   const kind = METRIC_KIND[metric];
   return kind === 'g' ? `${show(v, 1)} g` : fmt(v, kind, system);
 }
@@ -307,12 +322,34 @@ export function landingZoneLabel(r, system) {
   return `landing zone ${fmtFloor(r.landingZone.min, 'length', system, 0)}\u2013${fmtCeil(r.landingZone.max, 'length', system, 0)}`;
 }
 
+// Predicted landing as the summary prints it ("12.3 m ± 4.0 m"), or N/A when the summary reads N/A.
+export function landingText(r, system) {
+  if (!landingKnown(r)) return 'N/A';
+  return `${fmt(r.landingDistance, 'length', system)} ± ${fmtCeil(r.landingZone.halfWidth, 'length', system)}`;
+}
+
 export function summaryLine(r, system) {
   if (!landingKnown(r)) return 'Lands at N/A: this geometry does not work. See the warnings below.';
-  const half = r.landingZone.halfWidth;
   const speed = bandValueText('impactSpeed', r.bands.impactSpeed, system);
   const peakG = bandValueText('peakG', r.bands.peakG, system);
-  return `Lands at ${fmt(r.landingDistance, 'length', system)} ± ${fmtCeil(half, 'length', system)} at ${speed}, peak ${peakG}`;
+  return `Lands at ${landingText(r, system)} at ${speed}, peak ${peakG}`;
+}
+
+// Print sheet sandbag test log: length headers name the selected unit, and the
+// predicted row reuses the summary's landing and the readouts' own strings.
+export const TEST_LOG_RUNS = 3;
+export function testLog(r, system) {
+  const [length] = unitFor('length', system);
+  return {
+    headers: ['Run', `Landing distance (${length})`, `Max height (${length})`, 'Peak g (phone)', 'Notes'],
+    predicted: [
+      'Predicted',
+      landingText(r, system),
+      bandValueText('maxHeight', r.bands.maxHeight, system),
+      bandValueText('peakG', r.bands.peakG, system),
+      '',
+    ],
+  };
 }
 
 // Where the counterweight's drop energy goes: rider vs. losses (heuristic efficiency). Null if not computable.
@@ -330,7 +367,9 @@ export function energyBudget(r) {
     ],
   };
 }
-export function energyText(budget, efficiency) {
+// `potential` (J) lets a zero drop say so instead of reading N/A.
+export function energyText(budget, efficiency, potential) {
+  if (!budget && potential === 0) return 'Counterweight drop 0.0 kJ: the counterweight does not drop at this start angle, so no energy reaches the rider.';
   if (!budget) return 'Energy budget: N/A for this geometry.';
   const kj = (j) => `${(j / 1000).toFixed(1)} kJ`;
   const [rider, losses] = budget.segments;

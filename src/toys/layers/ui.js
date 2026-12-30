@@ -10,12 +10,21 @@ export function artistFor(round, passIndex, players) {
   return ((round - 1) + passIndex) % players + 1;
 }
 
+// Longest stored player name; also the name inputs' maxLength.
+export const nameLimit = 24;
+
+// The one label for the artist on a pass: their trimmed table name, or "Artist N" when blank.
+export function artistLabel({ round, players, names }, passIndex) {
+  const seat = artistFor(round, passIndex, players);
+  return cleanName(names?.[seat - 1]) || `Artist ${seat}`;
+}
+
 // Rounds only exist in party mode; solo cards leave the party rotation alone.
 export function nextRound(mode, round) {
   return mode === 'party' ? round + 1 : round;
 }
 
-export const tableDefaults = { mode: 'party', players: 3, round: 1, timer: 0 };
+export const tableDefaults = { mode: 'party', players: 3, round: 1, timer: 0, names: [] };
 
 // A party round is a whole number from 1; shared by stored tables and history entries.
 export function isRound(value) {
@@ -25,22 +34,29 @@ export function isRound(value) {
 // Pass timer lengths in minutes; 0 means the timer is off.
 export const timerMinutes = [0, 1, 2, 3, 5];
 
-// Local party table (mode, players, round, pass timer) as stored text; never part of the card link.
+// One seat name for storage: trimmed and capped; anything but a string is blank.
+function cleanName(name) {
+  return typeof name === 'string' ? name.trim().slice(0, nameLimit).trim() : '';
+}
+
+// Local party table (mode, players, round, pass timer, seat names) as stored text; never part of the card link.
+// Names are kept for all eight seats, so lowering the player count does not forget them.
 export function parseTable(text) {
   let data;
   try { data = JSON.parse(text); } catch { data = null; }
   if (!data || typeof data !== 'object') data = {};
-  const { mode, players, round, timer } = data;
+  const { mode, players, round, timer, names } = data;
   return {
     mode: mode === 'party' || mode === 'solo' ? mode : tableDefaults.mode,
     players: Number.isInteger(players) && players >= 2 && players <= 8 ? players : tableDefaults.players,
     round: isRound(round) ? round : tableDefaults.round,
     timer: timerMinutes.includes(timer) ? timer : tableDefaults.timer,
+    names: Array.isArray(names) ? Array.from(names.slice(0, 8), cleanName) : [...tableDefaults.names],
   };
 }
 
-export function stringifyTable({ mode, players, round, timer }) {
-  return JSON.stringify(parseTable(JSON.stringify({ mode, players, round, timer })));
+export function stringifyTable({ mode, players, round, timer, names }) {
+  return JSON.stringify(parseTable(JSON.stringify({ mode, players, round, timer, names })));
 }
 
 // m:ss for a countdown; partial seconds round up so 0:00 only shows once time is up.
@@ -108,17 +124,24 @@ export function previousRoll(card) {
 export function summaryText(results, table) {
   return results.map(({ role, word, job }, i) => {
     const text = `${role} — ${word}. ${job}`;
-    return table?.mode === 'party' ? `Artist ${artistFor(table.round, i, table.players)}: ${text}` : text;
+    return table?.mode === 'party' ? `${artistLabel(table, i)}: ${text}` : text;
   }).join(' ');
 }
 
-export function passHeading(index, total, { mode, round, players }) {
+export function passHeading(index, total, table) {
   const heading = `Pass ${index + 1} of ${total}`;
-  return mode === 'party' ? `${heading} · Artist ${artistFor(round, index, players)}` : heading;
+  return table.mode === 'party' ? `${heading} · ${artistLabel(table, index)}` : heading;
 }
 
-export function sheetFooter(pack, exercise, seed, { mode, round }) {
-  return [pack, exercise, ...(mode === 'party' ? [`Round ${round}`] : []), `Seed ${seed}`].join(' · ');
+// Pack, exercise and, when it changes the deal, wildness: shared by the options summary and the printed footer.
+export function optionLabels({ theme, exercise, wildness }) {
+  const labels = [themes[theme]?.label || 'All entities', exercises[exercise].label];
+  if (wildness !== 'balanced' && exercises[exercise].passes.length > 1) labels.push(wildnessLevels[wildness]);
+  return labels;
+}
+
+export function sheetFooter(card, { mode, round }) {
+  return [...optionLabels(card), ...(mode === 'party' ? [`Round ${round}`] : []), `Seed ${card.seed}`].join(' · ');
 }
 
 export function newSeed() {

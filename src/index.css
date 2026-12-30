@@ -53,5 +53,7 @@ main[tabindex="-1"]:focus-visible {
   .lobber-print caption { text-align: left; font-weight: bold; }
   .lobber-print th, .lobber-print td { border: 1px solid #a8a29e; padding: .1rem .4rem; text-align: left; vertical-align: top; }
   .lobber-print ul { list-style: disc; padding-left: 1.25rem; }
+  .lobber-print-log { width: 100%; break-inside: avoid; }
+  .lobber-print-run th, .lobber-print-run td { height: 2.5rem; }
   .lobber-diagram { break-inside: avoid; }
 }

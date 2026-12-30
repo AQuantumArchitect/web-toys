@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { classify, computeLobber } from '../src/toys/trebuchet/physics.js';
-import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, atDefaults, fromQuery, toQuery, bandValueText, baselineText, marginText, summaryLine, clearZoneText, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, commitDraft, draftNote, isShownDraft, shownValue, typingValue, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, toDisplay, toMetric, round, setupRows, MODES, unitFor } from '../src/toys/trebuchet/ui.js';
+import { DEFAULT_PARAMS, EFFICIENCY } from '../src/toys/trebuchet/constants.js';
+import { NOTICE, atDefaults, fromQuery, toQuery, bandValueText, baselineText, marginText, summaryLine, clearZoneText, fmt, energyBudget, energyText, landingKnown, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, commitDraft, draftNote, isShownDraft, shownValue, typingValue, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, stepValue, toDisplay, toMetric, round, setupRows, MODES, unitFor } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -326,9 +326,11 @@ test('warningText covers every warning code', () => {
     ...computeLobber({ fulcrumHeight: 1, enableRelease: true, releaseAngle: 0 }).warnings,
     ...computeLobber({ counterWeight: 20, enableRelease: true, releaseAngle: 90 }).warnings,
     ...computeLobber({ counterWeight: 2000 }).warnings,
+    ...computeLobber({ startAngle: 0 }).warnings,
   ];
   assert.deepEqual(warnings.map(({ code }) => code).sort(), [
     'counterweight-ground-collision',
+    'no-counterweight-drop',
     'release-beyond-swing',
     'release-underground',
     'rider-underground',
@@ -388,6 +390,42 @@ test('energyBudget returns null for non-finite energy', () => {
   assert.equal(energyBudget({ ...r, energy: { ...r.energy, potential: null } }), null);
   assert.equal(energyBudget({ ...r, energy: { ...r.energy, usable: NaN } }), null);
   assert.equal(energyBudget({ ...r, energy: { ...r.energy, potential: 0 } }), null);
+});
+
+test('no-counterweight-drop warning text names the start angle and suggests raising it', () => {
+  const warning = computeLobber({ startAngle: 0 }).warnings.find((w) => w.code === 'no-counterweight-drop');
+  const expected = 'At a start angle of 0.0° the counterweight does not fall, so nothing launches. Raise the start angle.';
+  assert.equal(warningText(warning, 'metric'), expected);
+  assert.equal(warningText(warning, 'imperial'), expected);
+});
+
+test('energyText says the counterweight does not drop when potential is 0, N/A when not finite', () => {
+  const zero = energyText(null, EFFICIENCY, 0);
+  assert.match(zero, /counterweight does not drop at this start angle/);
+  assert.doesNotMatch(zero, /N\/A|NaN|undefined/);
+  for (const potential of [null, NaN, undefined]) {
+    assert.equal(energyText(null, EFFICIENCY, potential), 'Energy budget: N/A for this geometry.');
+  }
+  const r = computeLobber({ startAngle: 0 });
+  assert.equal(r.energy.potential, 0);
+  assert.equal(energyText(energyBudget(r), r.energy.efficiency, r.energy.potential), zero);
+});
+
+test('a 0° start angle reads N/A in the summary and clear zone', () => {
+  const r = computeLobber({ startAngle: 0 });
+  assert.equal(landingKnown(r), false);
+  for (const system of ['metric', 'imperial']) {
+    assert.equal(summaryLine(r, system), 'Lands at N/A: this geometry does not work. See the warnings below.');
+    assert.equal(clearZoneText(r, system), 'Clear zone: N/A for this geometry.');
+  }
+  const one = computeLobber({ startAngle: 1 });
+  assert.equal(landingKnown(one), true);
+  assert.doesNotMatch(summaryLine(one, 'metric'), /N\/A/);
+});
+
+test('Lobber.jsx passes the potential energy to energyText', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  assert.ok(page.includes('energyText(budget, r.energy.efficiency, r.energy.potential)'));
 });
 
 test('Lobber.jsx renders the energy budget', () => {
@@ -535,6 +573,80 @@ test('Field commits through commitDraft and typingValue', () => {
   assert.match(field, /onFocus=\{\(\) => \{ editing\.current = true; base\.current = value; \}\}/);
   assert.match(field, /onBlur=\{\(\) => \{ editing\.current = false; commit\(\); \}\}/);
   assert.match(field, /if \(e\.key === 'Enter'\) commit\(\)/);
+});
+
+test('stepValue steps on the slider grid in metric and imperial', () => {
+  const spec = (key) => PARAM_SPECS.find((s) => s.key === key);
+  const ratio = spec('armRatio');
+  assert.equal(stepValue(4, ratio, 'metric', 1), 4.1);
+  assert.equal(stepValue(4, ratio, 'metric', -1), 3.9);
+  assert.equal(stepValue(4.1, ratio, 'metric', 1), 4.2);
+  assert.equal(stepValue(4.25, ratio, 'metric', 1), 4.3);
+  assert.equal(stepValue(4.25, ratio, 'metric', -1), 4.2);
+  assert.equal(stepValue(4, ratio, 'imperial', 1), 4.1, 'ratios do not convert');
+  const cw = spec('counterWeight');
+  assert.equal(stepValue(500, cw, 'metric', 1), 510);
+  assert.equal(stepValue(500, cw, 'metric', -1), 490);
+  assert.equal(shownValue(2000, cw, 'imperial'), 4409.24);
+  assert.equal(stepValue(2000, cw, 'imperial', 1), 2000);
+  assert.equal(stepValue(2000, cw, 'imperial', -1), toMetric(4400, 'mass', 'imperial'));
+  assert.equal(shownValue(stepValue(2000, cw, 'imperial', -1), cw, 'imperial'), 4400);
+  const arm = spec('armLength');
+  assert.equal(shownValue(5, arm, 'imperial'), 16.4);
+  assert.equal(stepValue(5, arm, 'imperial', 1), toMetric(16.5, 'length', 'imperial'));
+  assert.equal(shownValue(stepValue(5, arm, 'imperial', 1), arm, 'imperial'), 16.5);
+  assert.equal(shownValue(stepValue(5, arm, 'imperial', -1), arm, 'imperial'), 16);
+  const zone = spec('landingZoneMultiplier');
+  assert.equal(stepValue(1.5, zone, 'metric', 1), 1.6);
+  assert.equal(stepValue(2, zone, 'metric', 1), 2);
+  // Walking the whole metric range one key at a time lands on exact grid values.
+  let v = ratio.min;
+  for (let i = 0; i < 100 && v < ratio.max; i++) {
+    const next = stepValue(v, ratio, 'metric', 1);
+    assert.equal(next, round(v + ratio.step, 6), `armRatio ${v} up`);
+    v = next;
+  }
+  assert.equal(v, ratio.max);
+});
+
+test('stepValue never leaves the spec range', () => {
+  for (const spec of PARAM_SPECS) {
+    for (const system of ['metric', 'imperial']) {
+      for (const start of [spec.min, spec.max, DEFAULT_PARAMS[spec.key]]) {
+        for (const direction of [1, -1]) {
+          const label = `${spec.key} ${system} ${start} ${direction}`;
+          const v = stepValue(start, spec, system, direction);
+          assert.ok(v >= spec.min && v <= spec.max, label);
+          const atLimit = direction > 0 ? start === spec.max : start === spec.min;
+          if (atLimit) assert.equal(v, start, `${label} stays at the limit`);
+          else assert.ok(direction > 0 ? v > start : v < start, `${label} moves`);
+        }
+      }
+      // Every slider position steps to its neighbour, matching the slider beside the field.
+      const { min, max, step } = sliderSpec(spec, system);
+      const n = Math.round((max - min) / step);
+      for (let i = 0; i <= n; i++) {
+        const pos = round(min + i * step, 6);
+        const value = Math.min(spec.max, Math.max(spec.min, toMetric(pos, spec.kind, system)));
+        const up = stepValue(value, spec, system, 1);
+        const down = stepValue(value, spec, system, -1);
+        assert.ok(up >= spec.min && up <= spec.max && down >= spec.min && down <= spec.max, `${spec.key} ${system} ${pos}`);
+        if (i < n) assert.equal(shownValue(up, spec, system), round(pos + step, 2), `${spec.key} ${system} ${pos} up`);
+        if (i > 0) assert.equal(shownValue(down, spec, system), round(pos - step, 2), `${spec.key} ${system} ${pos} down`);
+      }
+    }
+  }
+});
+
+test('Field handles ArrowUp/ArrowDown through stepValue with preventDefault', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  const field = page.slice(page.indexOf('function Field'), page.indexOf('function EnergyBar'));
+  const keys = field.slice(field.indexOf('onKeyDown='), field.indexOf('onBlur='));
+  assert.match(keys, /e\.key === 'ArrowUp' \|\| e\.key === 'ArrowDown'/);
+  assert.match(keys, /e\.preventDefault\(\)/);
+  assert.match(keys, /nudge\(e\.key === 'ArrowUp' \? 1 : -1\)/);
+  assert.match(field, /const v = stepValue\(value, spec, system, direction\);/);
+  assert.match(field, /if \(v !== value\) onChange\(v\);\s*setDraft\(String\(shownValue\(v, spec, system\)\)\);/);
 });
 
 test('rangeText shows the allowed range in current units, typeable at both ends', () => {
@@ -816,4 +928,8 @@ test('Kid Lobber has a Print button and a print-only sheet', () => {
   assert.match(print, /\.lobber-results > :not\(\.lobber-diagram\)/, 'only the diagram prints from the results column');
   assert.match(print, /\.lobber-print\[hidden\] \{ display: block;/);
   assert.match(print, /\.lobber-diagram \{ break-inside: avoid; \}/);
+  // The sandbag test log stays on one page and its blank rows leave room to write by hand.
+  assert.match(page, /<TestLog r=\{r\} system=\{system\} \/>\s*<\/section>/);
+  assert.match(print, /\.lobber-print-log \{[^}]*break-inside: avoid;/);
+  assert.match(print, /\.lobber-print-run th, \.lobber-print-run td \{ height: 2\.5rem; \}/);
 });
