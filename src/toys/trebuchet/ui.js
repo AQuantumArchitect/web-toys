@@ -307,12 +307,34 @@ export function landingZoneLabel(r, system) {
   return `landing zone ${fmtFloor(r.landingZone.min, 'length', system, 0)}\u2013${fmtCeil(r.landingZone.max, 'length', system, 0)}`;
 }
 
+// Predicted landing as the summary prints it ("12.3 m ± 4.0 m"), or N/A when the summary reads N/A.
+export function landingText(r, system) {
+  if (!landingKnown(r)) return 'N/A';
+  return `${fmt(r.landingDistance, 'length', system)} ± ${fmtCeil(r.landingZone.halfWidth, 'length', system)}`;
+}
+
 export function summaryLine(r, system) {
   if (!landingKnown(r)) return 'Lands at N/A: this geometry does not work. See the warnings below.';
-  const half = r.landingZone.halfWidth;
   const speed = bandValueText('impactSpeed', r.bands.impactSpeed, system);
   const peakG = bandValueText('peakG', r.bands.peakG, system);
-  return `Lands at ${fmt(r.landingDistance, 'length', system)} ± ${fmtCeil(half, 'length', system)} at ${speed}, peak ${peakG}`;
+  return `Lands at ${landingText(r, system)} at ${speed}, peak ${peakG}`;
+}
+
+// Print sheet sandbag test log: length headers name the selected unit, and the
+// predicted row reuses the summary's landing and the readouts' own strings.
+export const TEST_LOG_RUNS = 3;
+export function testLog(r, system) {
+  const [length] = unitFor('length', system);
+  return {
+    headers: ['Run', `Landing distance (${length})`, `Max height (${length})`, 'Peak g (phone)', 'Notes'],
+    predicted: [
+      'Predicted',
+      landingText(r, system),
+      bandValueText('maxHeight', r.bands.maxHeight, system),
+      bandValueText('peakG', r.bands.peakG, system),
+      '',
+    ],
+  };
 }
 
 // Where the counterweight's drop energy goes: rider vs. losses (heuristic efficiency). Null if not computable.
