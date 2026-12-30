@@ -31,7 +31,7 @@
     function fits(label) {
       assert(frame.contentWindow.innerWidth === 390, 'Unexpected viewport width');
       assert(doc.documentElement.scrollWidth <= 390, label + ' overflows horizontally');
-      for (const el of main.querySelectorAll('button, select, summary, .prompt-path, .prompt-role, .prompt-word, .feature-hints p, .card-recap li')) {
+      for (const el of main.querySelectorAll('button, select, input, summary, .prompt-path, .prompt-role, .prompt-word, .feature-hints p, .card-recap li')) {
         if (!el.getClientRects().length) continue;
         const rect = el.getBoundingClientRect();
         assert(rect.left >= 0 && rect.right <= 390, label + ' clips ' + el.textContent.trim());
@@ -39,6 +39,10 @@
         if (el.matches('select')) {
           const size = parseFloat(frame.contentWindow.getComputedStyle(el).fontSize);
           if (size < 16) throw new Error(label + ' select ' + (el.closest('label')?.textContent.trim().split(/\s/)[0] || el.name) + ' is ' + size + 'px, under 16px');
+        }
+        if (el.matches('input')) {
+          const size = parseFloat(frame.contentWindow.getComputedStyle(el).fontSize);
+          if (size < 16) throw new Error(label + ' name field ' + el.closest('label')?.textContent.trim() + ' is ' + size + 'px, under 16px');
         }
       }
     }
@@ -275,8 +279,65 @@
     assert(!after.querySelector('.pass-heading').textContent.includes('Artist'), 'No artist heading in solo');
     assert(after.querySelector('.timer-setting select').value === '1', 'Pass timer survives a reload');
     assert(!frame.contentWindow.location.search.match(/mode|players|round|timer/), 'Table stays out of the link');
+
+    // Player names: back in party mode (still Round 2), name seats 1 and 2; seat 3 keeps "Artist 3".
+    const party = after.querySelector('main');
+    party.querySelector('.play-modes button:first-child').click();
+    await paint();
+    const namesBox = party.querySelector('.party-names');
+    assert(namesBox && !namesBox.open, 'Party shows a folded Names control');
+    namesBox.querySelector('summary').click();
+    await paint();
+    const nameFields = [...namesBox.querySelectorAll('input')];
+    assert(nameFields.length === 3, 'One name field per player');
+    for (const [i, name] of ['  Ana  ', 'Bo Lee'].entries()) {
+      nameFields[i].focus();
+      nameFields[i].value = name;
+      nameFields[i].dispatchEvent(new frame.contentWindow.Event('input', { bubbles: true }));
+      // Leaving the field applies the name; a bubbling focusout works even when this window lacks focus.
+      nameFields[i].dispatchEvent(new frame.contentWindow.FocusEvent('focusout', { bubbles: true }));
+      await paint();
+    }
+    const named = (selector) => party.querySelector(selector).textContent;
+    assert(named('.pass-heading').includes('Pass 1 of 3 · Bo Lee'), 'Round 2 opens with seat 2 by name');
+    assert(named('.advance').includes('Pass the paper to Artist 3'), 'A blank name keeps Artist 3');
+    assert(named('[role="status"][aria-atomic="true"]').includes('Pass 1. Bo Lee.'), 'Status names the artist');
+    // The <main> rect checks above were taken in the first document; re-run them on the reloaded page.
+    const fitsAfter = () => {
+      assert(after.documentElement.scrollWidth <= 390, 'Names overflow horizontally');
+      for (const el of party.querySelectorAll('button, select, input, summary, .card-recap li')) {
+        if (!el.getClientRects().length) continue;
+        const rect = el.getBoundingClientRect();
+        assert(rect.left >= 0 && rect.right <= 390, 'Names clip ' + (el.textContent.trim() || el.value));
+        if (el.matches('input, select')) assert(parseFloat(frame.contentWindow.getComputedStyle(el).fontSize) >= 16, 'Name fields need 16px text');
+      }
+    };
+    fitsAfter();
+    party.querySelector('.advance').click();
+    await paint();
+    assert(named('.advance').includes('Pass the paper to Ana ·'), 'Handoff uses the trimmed name');
+    party.querySelector('.advance').click();
+    await paint();
+    const namedRecap = [...party.querySelectorAll('ol.card-recap li')].map((li) => li.textContent.split(' · ')[1]);
+    assert(namedRecap.join('|') === 'Bo Lee|Artist 3|Ana', 'Recap uses names, got ' + namedRecap.join('|'));
+    fitsAfter();
+    const namedReload = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+    frame.contentWindow.location.reload();
+    await namedReload;
+    const namedDeadline = performance.now() + 10000;
+    while (!frame.contentDocument.querySelector('.drawing-desk')) {
+      assert(performance.now() < namedDeadline, 'Drawing page did not remount');
+      await paint();
+    }
+    const kept = [...frame.contentDocument.querySelectorAll('.party-names input')].map((el) => el.value);
+    assert(kept.join('|') === 'Ana|Bo Lee|', 'Names survive a reload, got ' + kept.join('|'));
+    // The link keeps all three revealed passes, so the reloaded card is on pass 3 (seat 1 in Round 2).
+    assert(frame.contentDocument.querySelector('.pass-heading').textContent.includes('Pass 3 of 3 · Ana'), 'Reloaded heading uses the name');
+    const keptRecap = [...frame.contentDocument.querySelectorAll('ol.card-recap li')].map((li) => li.textContent.split(' · ')[1]);
+    assert(keptRecap.join('|') === 'Bo Lee|Artist 3|Ana', 'Reloaded recap keeps the names');
+    assert(!/Ana|Bo|names/.test(frame.contentWindow.location.href), 'Names stay out of the link');
     sessionStorage.removeItem(TABLE_KEY);
-    status.textContent = 'Passed the 390px layout, 16px selects, pass timer, artist handoffs, party recap, Round 2 rotation, Back/Forward between cards, roll-flow and copy-status checks.';
+    status.textContent = 'Passed the 390px layout, 16px selects and name fields, pass timer, artist handoffs, party recap, Round 2 rotation, Back/Forward between cards, roll-flow, copy-status and player-name checks.';
   }
   check().catch((error) => {
     status.textContent = 'Failed · ' + error.message;

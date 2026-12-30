@@ -242,6 +242,40 @@ test('Shape Then Style solo status omits the round', () => {
   assert.match(party, /Round 4\. Pass 1\. Artist 1\./);
 });
 
+test('Shape Then Style party mode uses stored player names in the heading, handoff, status, recap and print', () => {
+  const shape = (query, names) => renderAt(ShapeThenStyle, '/shape-then-style/', query,
+    { sessionStorage: { getItem: () => JSON.stringify({ mode: 'party', players: 3, round: 2, names }) } })
+    .replace(/<!--.*?-->/g, '');
+  const names = ['Ana', ' Bo Lee ', ''];
+  const first = shape('?seed=113436', names);
+  assert.match(first, /<h2 id="heading-0" class="pass-heading">Pass 1 of 3 · Bo Lee</);
+  assert.match(first, /Pass the paper to Artist 3 · reveal mid detail/);
+  assert.match(first.match(/<p class="sr-only" role="status"[^>]*>(.*?)<\/p>/s)[1], /^Round 2\. Pass 1\. Bo Lee\. /);
+  const fields = [...first.matchAll(/<label>Artist (\d)<span class="sr-only"> name<\/span> (<input [^>]*>)<\/label>/g)]
+    .map(([, seat, input]) => {
+      assert.match(input, /type="text"/);
+      assert.match(input, /maxLength="24"/i);
+      return `${seat}:${input.match(/value="([^"]*)"/)?.[1]}`;
+    });
+  assert.deepEqual(fields, ['1:Ana', '2:Bo Lee', '3:'], 'one name field per player, filled from storage');
+  const second = shape('?seed=113436&draw=0.0', names);
+  assert.match(second, /Pass the paper to Ana · reveal fine detail/);
+  const done = shape('?seed=113436&draw=0.0.0', names);
+  const recap = done.match(/<ol\b[^>]*class="card-recap"[^>]*>(.*?)<\/ol>/)[1];
+  assert.deepEqual([...recap.matchAll(/<li>Pass \d · ([^·]+) · /g)].map(([, who]) => who), ['Bo Lee', 'Artist 3', 'Ana']);
+  const printed = [...done.split('class="drawing-print"')[1].matchAll(/<h2>([^<]*)<\/h2>/g)].map(([, text]) => text);
+  assert.deepEqual(printed, ['Pass 1 of 3 · Bo Lee', 'Pass 2 of 3 · Artist 3', 'Pass 3 of 3 · Ana']);
+  // Names never reach the card link, the replay line or solo output.
+  assert.doesNotMatch(done.split('Replay ')[1].split('</p>')[0], /Ana|Bo|names/);
+  const solo = renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=113436&draw=0.0.0',
+    { sessionStorage: { getItem: () => JSON.stringify({ mode: 'solo', players: 3, round: 2, names }) } });
+  assert.doesNotMatch(solo, /Ana|Bo Lee|party-names/);
+  // With every name blank the party labels read exactly as before.
+  const blank = shape('?seed=113436&draw=0.0.0', ['', '  ']);
+  assert.equal(blank.replace(/<details class="party-names">.*?<\/details>/, ''),
+    shape('?seed=113436&draw=0.0.0').replace(/<details class="party-names">.*?<\/details>/, ''));
+});
+
 test('Shape Then Style print sheet carries the replay path and seed', () => {
   const markup = renderAt(ShapeThenStyle, '/shape-then-style/', '?seed=113436');
   const sheet = markup.split('class="drawing-print"')[1];

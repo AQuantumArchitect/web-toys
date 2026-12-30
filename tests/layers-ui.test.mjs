@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  advanceCard, artistFor, cardQuery, clockText, clockWords, isRound, newCard, nextRound, optionLabels, parseTable,
-  passHeading, previousRoll, readUrl, rerollCurrent, sheetFooter, stringifyTable, summaryText,
+  advanceCard, artistFor, artistLabel, cardQuery, clockText, clockWords, isRound, newCard, nextRound, optionLabels, parseTable, passHeading,
+  nameLimit, previousRoll, readUrl, rerollCurrent, sheetFooter, stringifyTable, summaryText, tableDefaults,
 } from '../src/toys/layers/ui.js';
 import { themes, wildnessLevels } from '../src/toys/layers/roll.js';
 
@@ -159,8 +159,33 @@ test('artistFor rotates the starting artist each round and wraps at the player c
 
 test('party mode reads players outside the select and announces the artist', () => {
   const jsx = readFileSync(new URL('../src/layers.jsx', import.meta.url), 'utf8');
-  assert.match(jsx, /artistFor\(round, step \+ 1, players\)/);
-  assert.match(jsx, /Artist \$\{artistFor\(round, step, players\)\}/);
+  assert.match(jsx, /Pass the paper to \$\{artistLabel\(partyTable, step \+ 1\)\}/);
+  assert.match(jsx, /Pass \{step \+ 1\}\.\{mode === 'party' \? ` \$\{artistLabel\(partyTable, step\)\}\.`/);
+  assert.match(jsx, /Pass \{i \+ 1\} · \{artistLabel\(partyTable, i\)\} ·/);
+  // Every artist label goes through artistLabel; the only literal "Artist" is the name field's own label.
+  assert.doesNotMatch(jsx, /artistFor/);
+  assert.deepEqual(jsx.match(/Artist [{$]/g), ['Artist {']);
+  assert.match(jsx, /const partyTable = \{ mode, players, round, names \};/);
+});
+
+test('passHeading and summaryText use player names and fall back to Artist N', () => {
+  const { results } = readUrl('?seed=113436&draw=0.0.0');
+  const party = { mode: 'party', players: 3, round: 2, names: ['Ana', '  Bo Lee  ', '   '] };
+  assert.deepEqual([0, 1, 2].map((i) => artistLabel(party, i)), ['Bo Lee', 'Artist 3', 'Ana']);
+  assert.deepEqual([0, 1, 2].map((i) => passHeading(i, 3, party)), ['Pass 1 of 3 · Bo Lee', 'Pass 2 of 3 · Artist 3', 'Pass 3 of 3 · Ana']);
+  assert.equal(summaryText(results, party), 'Bo Lee: Overarching — Teapot. Borrow its silhouette. '
+    + 'Artist 3: Mid detail — Fern. Borrow its structure or skin. Ana: Fine detail — Moth. Borrow its little details.');
+  // Blank, missing or junk names give exactly the old labels; solo text names nobody.
+  const plain = { mode: 'party', players: 3, round: 2 };
+  for (const names of [undefined, null, [], ['', ' '], [7, null, {}]]) {
+    assert.equal(summaryText(results, { ...plain, names }), summaryText(results, plain), JSON.stringify(names));
+    assert.deepEqual([0, 1, 2].map((i) => passHeading(i, 3, { ...plain, names })), ['Pass 1 of 3 · Artist 2', 'Pass 2 of 3 · Artist 3', 'Pass 3 of 3 · Artist 1']);
+  }
+  assert.equal(summaryText(results, { ...party, mode: 'solo' }), summaryText(results));
+  assert.equal(passHeading(0, 3, { ...party, mode: 'solo' }), 'Pass 1 of 3');
+  // Seats past the player count are ignored, and labels are capped like stored names.
+  assert.equal(artistLabel({ mode: 'party', players: 2, round: 1, names: ['A', 'B', 'C'] }, 2), 'A');
+  assert.equal(artistLabel({ round: 1, players: 2, names: ['x'.repeat(40)] }, 0), 'x'.repeat(24));
 });
 
 test('party print and copy text name each pass artist; solo text stays unchanged', () => {
@@ -239,7 +264,10 @@ test('isRound accepts whole rounds from 1 only', () => {
 });
 
 test('party table round-trips through storage text', () => {
-  for (const table of [{ mode: 'solo', players: 8, round: 12, timer: 0 }, { mode: 'party', players: 2, round: 1, timer: 5 }]) {
+  for (const table of [
+    { mode: 'solo', players: 8, round: 12, timer: 0, names: [] },
+    { mode: 'party', players: 2, round: 1, timer: 5, names: ['Ana', '', 'Bo Lee'] },
+  ]) {
     assert.deepEqual(parseTable(stringifyTable(table)), table);
   }
   for (const timer of [0, 1, 2, 3, 5]) {
@@ -248,8 +276,12 @@ test('party table round-trips through storage text', () => {
   let card = newCard('s');
   while (true) {
     for (const query of [cardQuery(card), cardQuery(rerollCurrent(card))]) {
-      assert.ok(!query.match(/mode|players|round|timer/), query);
+      assert.ok(!query.match(/mode|players|round|timer|names/), query);
     }
+    // Even a card object carrying table fields only links the card itself.
+    const named = cardQuery({ ...card, mode: 'party', names: ['Ana', 'Bo Lee'] });
+    assert.equal(named, cardQuery(card));
+    assert.ok(!named.match(/names|Ana|Bo/), named);
     const next = advanceCard(card);
     if (next === card) break;
     card = next;
@@ -257,13 +289,37 @@ test('party table round-trips through storage text', () => {
 });
 
 test('party table falls back to defaults field by field', () => {
-  const defaults = { mode: 'party', players: 3, round: 1, timer: 0 };
+  const defaults = { mode: 'party', players: 3, round: 1, timer: 0, names: [] };
+  assert.deepEqual(tableDefaults, defaults);
   for (const text of [null, '', 'not json', '[]', '7', 'null']) assert.deepEqual(parseTable(text), defaults, String(text));
   for (const players of [1, 9, 'abc', 4.5, null]) assert.equal(parseTable(JSON.stringify({ players })).players, 3);
   assert.equal(parseTable('{"mode":"x"}').mode, 'party');
   for (const round of [0, -1, 1.5, '2', 1e300]) assert.equal(parseTable(JSON.stringify({ round })).round, 1);
   for (const timer of [4, -1, '3', null, 1.5, 10]) assert.equal(parseTable(JSON.stringify({ timer })).timer, 0, String(timer));
-  assert.deepEqual(parseTable('{"mode":"solo","players":9,"round":0,"timer":4}'), { mode: 'solo', players: 3, round: 1, timer: 0 });
+  assert.deepEqual(parseTable('{"mode":"solo","players":9,"round":0,"timer":4}'), { mode: 'solo', players: 3, round: 1, timer: 0, names: [] });
+});
+
+test('party table stores trimmed, capped player names field by field', () => {
+  const table = { mode: 'party', players: 3, round: 2, timer: 0 };
+  // Round trip: names are trimmed on the way into storage and come back as plain strings.
+  const stored = stringifyTable({ ...table, names: ['  Ana ', 'Bo Lee', ''] });
+  assert.deepEqual(JSON.parse(stored).names, ['Ana', 'Bo Lee', '']);
+  assert.deepEqual(parseTable(stored), { ...table, names: ['Ana', 'Bo Lee', ''] });
+  // Junk entries fall back to blank one by one, without disturbing their neighbours or other fields.
+  assert.deepEqual(parseTable(JSON.stringify({ ...table, names: [7, 'Cy', null, { a: 1 }, ['x'], true, ' Dee '] })),
+    { ...table, names: ['', 'Cy', '', '', '', '', 'Dee'] });
+  for (const names of ['Ana', 7, null, { 0: 'Ana' }, true]) {
+    assert.deepEqual(parseTable(JSON.stringify({ ...table, names })), { ...table, names: [] }, JSON.stringify(names));
+  }
+  assert.deepEqual(parseTable(JSON.stringify({ players: 99, names: ['Ana'] })).names, ['Ana']);
+  // Cap: at most 24 characters per name (trimmed again after the cut) and one entry per possible seat.
+  assert.equal(nameLimit, 24);
+  const capped = parseTable(JSON.stringify({ names: ['x'.repeat(30), `${'y'.repeat(23)}  z`] })).names;
+  assert.deepEqual(capped, ['x'.repeat(24), 'y'.repeat(23)]);
+  assert.equal(parseTable(JSON.stringify({ names: Array(20).fill('A') })).names.length, 8);
+  // A fresh table has its own empty list, so editing one never edits the defaults.
+  parseTable(null).names.push('Ana');
+  assert.deepEqual(tableDefaults.names, []);
 });
 
 test('clockText shows m:ss, rounds partial seconds up and clamps at 0:00', () => {
@@ -295,7 +351,7 @@ test('the pass timer is a table setting that never starts a fresh card', () => {
   const change = setting.match(/onChange=\{([^}]+)\}/)[1];
   assert.match(change, /setMinutes\(/);
   assert.doesNotMatch(change, /configure|newCard|setCard|setRound/);
-  assert.match(jsx, /writeTable\(\{ mode, players, round, timer: minutes \}\)/);
+  assert.match(jsx, /writeTable\(\{ mode, players, round, timer: minutes, names \}\)/);
   // The countdown lives with the active pass's actions and resets per card and pass.
   const pass = jsx.split('function showPass')[1].split('<div className="drawing-game">')[0];
   assert.match(pass, /<div className="prompt-actions">[\s\S]+minutes > 0 && <PassTimer key=\{`\$\{seed\}-\$\{index\}-\$\{minutes\}`\}/);
