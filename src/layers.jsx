@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import SiteFooter from './SiteFooter.jsx';
 import { getCollection, themes, wildnessLevels } from './toys/layers/roll.js';
 import {
-  advanceCard, artistFor, cardQuery, clockText, clockWords, exercises, isRound, newCard, newSeed, nextRound, parseTable,
-  passHeading, previousRoll, readUrl, rerollCurrent, sheetFooter, stringifyTable, summaryText, timerMinutes,
+  advanceCard, artistLabel, cardQuery, clockText, clockWords, exercises, isRound, nameLimit, newCard, newSeed, nextRound,
+  parseTable, passHeading, previousRoll, readUrl, rerollCurrent, sheetFooter, stringifyTable, summaryText, timerMinutes,
 } from './toys/layers/ui.js';
 
 // Absolute card URL; falls back to path + query where location has no href (SSR tests).
@@ -126,8 +126,10 @@ export default function App() {
     return isRound(dealt) ? dealt : saved.round;
   });
   const [minutes, setMinutes] = useState(saved.timer);
+  // Seat names as entered; storage trims them, and artistLabel falls back to "Artist N" when blank.
+  const [names, setNames] = useState(saved.names);
   const [notice, setNotice] = useState('');
-  const partyTable = { mode, players, round };
+  const partyTable = { mode, players, round, names };
   const { seed, theme, exercise, wildness, results, locked, takes } = card;
   const passes = exercises[exercise].passes;
   const step = results.length - 1;
@@ -138,7 +140,7 @@ export default function App() {
   const clearTimer = () => { clearTimeout(timer.current); timer.current = null; };
   useEffect(() => clearTimer, []);
 
-  useEffect(() => writeTable({ mode, players, round, timer: minutes }), [mode, players, round, minutes]);
+  useEffect(() => writeTable({ mode, players, round, timer: minutes, names }), [mode, players, round, minutes, names]);
 
   // A freshly dealt card gets its own history entry; reveals, re-rolls and locks edit the current one.
   const pushNext = useRef(false);
@@ -170,6 +172,11 @@ export default function App() {
   function startRound() {
     configure({});
     setRound((value) => nextRound(mode, value));
+  }
+
+  function nameSeat(seat, name) {
+    setNames((list) => ((list[seat] ?? '') === name ? list
+      : Array.from({ length: Math.max(list.length, seat + 1) }, (_, i) => (i === seat ? name : list[i] ?? ''))));
   }
 
   function configure(change) {
@@ -246,6 +253,17 @@ export default function App() {
                 {[2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n}>{n}</option>)}
               </select></label>
               <span>Round {round}</span>
+              <details className="party-names">
+                <summary>Names</summary>
+                <div className="name-fields">
+                  {/* A name is applied when its field loses focus, so the live status does not re-announce every keystroke. */}
+                  {Array.from({ length: players }, (_, i) => (
+                    <label key={i}>Artist {i + 1}<span className="sr-only"> name</span> <input type="text" defaultValue={names[i] ?? ''}
+                      maxLength={nameLimit} autoComplete="off" spellCheck={false}
+                      onBlur={(e) => nameSeat(i, e.target.value)} /></label>
+                  ))}
+                </div>
+              </details>
             </div>
           )}
           <label className="timer-setting">Pass timer <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
@@ -282,17 +300,17 @@ export default function App() {
         {mode === 'party' && step > 0 &&
           <p className="keep-shape">Build on your {results[0].word.toLowerCase()} outline{step === 2 ? ` and ${results[1].word.toLowerCase()} structure` : ''}.</p>}
         <p className="sr-only" role="status" aria-atomic="true">
-          {mode === 'party' ? `Round ${round}. ` : ''}Pass {step + 1}.{mode === 'party' ? ` Artist ${artistFor(round, step, players)}.` : ''} {summaryText([results[step]])}
+          {mode === 'party' ? `Round ${round}. ` : ''}Pass {step + 1}.{mode === 'party' ? ` ${artistLabel(partyTable, step)}.` : ''} {summaryText([results[step]])}
         </p>
 
         {mode === 'party' && complete && passes.length > 1 &&
           <ol className="card-recap" aria-label="Card recap">
-            {results.map((result, i) => <li key={result.role}>Pass {i + 1} · Artist {artistFor(round, i, players)} · {result.role} — <strong>{result.word}</strong></li>)}
+            {results.map((result, i) => <li key={result.role}>Pass {i + 1} · {artistLabel(partyTable, i)} · {result.role} — <strong>{result.word}</strong></li>)}
           </ol>}
 
         <button type="button" className="advance motion-safe:active:translate-y-px"
           onClick={complete ? startRound : () => setCard(advanceCard)}>
-          {complete ? 'New card' : mode === 'party' ? `Pass the paper to Artist ${artistFor(round, step + 1, players)} · reveal ${passes[step + 1].role.toLowerCase()}` : `Reveal ${passes[step + 1].role.toLowerCase()}`}
+          {complete ? 'New card' : mode === 'party' ? `Pass the paper to ${artistLabel(partyTable, step + 1)} · reveal ${passes[step + 1].role.toLowerCase()}` : `Reveal ${passes[step + 1].role.toLowerCase()}`}
           <span aria-hidden="true">→</span>
         </button>
         <div className="share-bar">
