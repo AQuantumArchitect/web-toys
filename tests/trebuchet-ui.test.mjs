@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { classify, computeLobber } from '../src/toys/trebuchet/physics.js';
-import { DEFAULT_PARAMS } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, bandValueText, baselineText, marginText, summaryLine, clearZoneText, fmt, energyBudget, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, commitDraft, draftNote, isShownDraft, shownValue, typingValue, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, toDisplay, toMetric, round, setupRows, MODES, unitFor } from '../src/toys/trebuchet/ui.js';
+import { DEFAULT_PARAMS, EFFICIENCY } from '../src/toys/trebuchet/constants.js';
+import { NOTICE, fromQuery, toQuery, bandValueText, baselineText, marginText, summaryLine, clearZoneText, fmt, energyBudget, energyText, landingKnown, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, commitDraft, draftNote, isShownDraft, shownValue, typingValue, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, toDisplay, toMetric, round, setupRows, MODES, unitFor } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -270,9 +270,11 @@ test('warningText covers every warning code', () => {
     ...computeLobber({ fulcrumHeight: 1, enableRelease: true, releaseAngle: 0 }).warnings,
     ...computeLobber({ counterWeight: 20, enableRelease: true, releaseAngle: 90 }).warnings,
     ...computeLobber({ counterWeight: 2000 }).warnings,
+    ...computeLobber({ startAngle: 0 }).warnings,
   ];
   assert.deepEqual(warnings.map(({ code }) => code).sort(), [
     'counterweight-ground-collision',
+    'no-counterweight-drop',
     'release-beyond-swing',
     'release-underground',
     'rider-underground',
@@ -332,6 +334,42 @@ test('energyBudget returns null for non-finite energy', () => {
   assert.equal(energyBudget({ ...r, energy: { ...r.energy, potential: null } }), null);
   assert.equal(energyBudget({ ...r, energy: { ...r.energy, usable: NaN } }), null);
   assert.equal(energyBudget({ ...r, energy: { ...r.energy, potential: 0 } }), null);
+});
+
+test('no-counterweight-drop warning text names the start angle and suggests raising it', () => {
+  const warning = computeLobber({ startAngle: 0 }).warnings.find((w) => w.code === 'no-counterweight-drop');
+  const expected = 'At a start angle of 0.0° the counterweight does not fall, so nothing launches. Raise the start angle.';
+  assert.equal(warningText(warning, 'metric'), expected);
+  assert.equal(warningText(warning, 'imperial'), expected);
+});
+
+test('energyText says the counterweight does not drop when potential is 0, N/A when not finite', () => {
+  const zero = energyText(null, EFFICIENCY, 0);
+  assert.match(zero, /counterweight does not drop at this start angle/);
+  assert.doesNotMatch(zero, /N\/A|NaN|undefined/);
+  for (const potential of [null, NaN, undefined]) {
+    assert.equal(energyText(null, EFFICIENCY, potential), 'Energy budget: N/A for this geometry.');
+  }
+  const r = computeLobber({ startAngle: 0 });
+  assert.equal(r.energy.potential, 0);
+  assert.equal(energyText(energyBudget(r), r.energy.efficiency, r.energy.potential), zero);
+});
+
+test('a 0° start angle reads N/A in the summary and clear zone', () => {
+  const r = computeLobber({ startAngle: 0 });
+  assert.equal(landingKnown(r), false);
+  for (const system of ['metric', 'imperial']) {
+    assert.equal(summaryLine(r, system), 'Lands at N/A: this geometry does not work. See the warnings below.');
+    assert.equal(clearZoneText(r, system), 'Clear zone: N/A for this geometry.');
+  }
+  const one = computeLobber({ startAngle: 1 });
+  assert.equal(landingKnown(one), true);
+  assert.doesNotMatch(summaryLine(one, 'metric'), /N\/A/);
+});
+
+test('Lobber.jsx passes the potential energy to energyText', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  assert.ok(page.includes('energyText(budget, r.energy.efficiency, r.energy.potential)'));
 });
 
 test('Lobber.jsx renders the energy budget', () => {

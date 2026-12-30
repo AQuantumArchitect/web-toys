@@ -209,6 +209,8 @@ export function warningText({ code, values }, system) {
       return `Release angle ${fmtOver(values.releaseAngle, values.maxSwingAngle, 'deg', system)} is beyond the maximum swing of ${fmtFloor(values.maxSwingAngle, 'deg', system)}. Not enough energy; showing the pendulum result instead.`;
     case 'release-underground':
       return `Release happens below ground (${fmt(values.height, 'length', system)}). This trajectory is not possible.`;
+    case 'no-counterweight-drop':
+      return `At a start angle of ${fmt(values.startAngle, 'deg', system)} the counterweight does not fall, so nothing launches. Raise the start angle.`;
   }
 }
 
@@ -330,7 +332,9 @@ export function energyBudget(r) {
     ],
   };
 }
-export function energyText(budget, efficiency) {
+// `potential` (J) lets a zero drop say so instead of reading N/A.
+export function energyText(budget, efficiency, potential) {
+  if (!budget && potential === 0) return 'Counterweight drop 0.0 kJ: the counterweight does not drop at this start angle, so no energy reaches the rider.';
   if (!budget) return 'Energy budget: N/A for this geometry.';
   const kj = (j) => `${(j / 1000).toFixed(1)} kJ`;
   const [rider, losses] = budget.segments;

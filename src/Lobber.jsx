@@ -118,7 +118,7 @@ function Field({ spec, value, system, onChange, extraHint }) {
 
 function EnergyBar({ r }) {
   const budget = energyBudget(r);
-  const text = energyText(budget, r.energy.efficiency);
+  const text = energyText(budget, r.energy.efficiency, r.energy.potential);
   return (
     <section aria-label="Energy budget" data-testid="energy-budget" className="space-y-1">
       <h2 className="text-sm font-medium">Energy budget</h2>

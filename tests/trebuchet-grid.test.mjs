@@ -117,12 +117,15 @@ test('grid: readout text never prints NaN/undefined and never reaches an unreach
     if (r.warnings.some(({ code }) => code === 'release-underground')) {
       assert.equal(landingKnown(r), false, 'a below-water release should have no landing readout');
     }
+    if (r.warnings.some(({ code }) => code === 'no-counterweight-drop')) {
+      assert.equal(landingKnown(r), false, 'a setup whose counterweight never drops should have no landing readout');
+    }
     const budget = energyBudget(r);
     for (const system of ['metric', 'imperial']) {
       assert.doesNotMatch(summaryLine(r, system), invalidText, `${system} summaryLine`);
       assert.doesNotMatch(clearZoneText(r, system), invalidText, `${system} clearZoneText`);
       assert.doesNotMatch(releaseHint(r), invalidText, `${system} releaseHint`);
-      assert.doesNotMatch(energyText(budget, r.energy.efficiency), invalidText, `${system} energyText`);
+      assert.doesNotMatch(energyText(budget, r.energy.efficiency, r.energy.potential), invalidText, `${system} energyText`);
       for (const warning of r.warnings) {
         assert.doesNotMatch(warningText(warning, system), invalidText, `${system} warningText for ${warning.code}`);
       }
