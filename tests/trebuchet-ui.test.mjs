@@ -760,4 +760,8 @@ test('Kid Lobber has a Print button and a print-only sheet', () => {
   assert.match(print, /\.lobber-results > :not\(\.lobber-diagram\)/, 'only the diagram prints from the results column');
   assert.match(print, /\.lobber-print\[hidden\] \{ display: block;/);
   assert.match(print, /\.lobber-diagram \{ break-inside: avoid; \}/);
+  // The sandbag test log stays on one page and its blank rows leave room to write by hand.
+  assert.match(page, /<TestLog r=\{r\} system=\{system\} \/>\s*<\/section>/);
+  assert.match(print, /\.lobber-print-log \{[^}]*break-inside: avoid;/);
+  assert.match(print, /\.lobber-print-run th, \.lobber-print-run td \{ height: 2\.5rem; \}/);
 });

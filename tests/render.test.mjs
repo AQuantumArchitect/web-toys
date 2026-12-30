@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { pages } from '../src/pages.js';
-import { LEVEL_TEXT, PARAM_SPECS, SAFETY_BANDS, clearZoneText, fmt, fromQuery, marginText } from '../src/toys/trebuchet/ui.js';
+import { LEVEL_TEXT, PARAM_SPECS, SAFETY_BANDS, bandValueText, clearZoneText, fmt, fromQuery, landingText, marginText, summaryLine } from '../src/toys/trebuchet/ui.js';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 
 let server;
@@ -442,4 +442,42 @@ test('Lobber has a Print button and a print sheet with the summary, bands and sh
   }
   assert.match(printSheet(renderLobber(undergroundQuery)), /Design warnings[\s\S]*DANGER: /);
   assert.doesNotMatch(printSheet(renderLobber('')), /Design warnings/);
+});
+
+test('Lobber print sheet ends with a sandbag test log', () => {
+  const logOf = (query) => {
+    const sheet = printSheet(renderLobber(query)).replace(/<!-- -->/g, '');
+    const log = sheet.match(/<table class="lobber-print-log">[\s\S]*<\/table><\/section>$/)?.[0];
+    assert.ok(log, `${query || 'default URL'}: log is the last thing in the print sheet`);
+    const rows = [...log.matchAll(/<tr( class="([^"]*)")?>([\s\S]*?)<\/tr>/g)]
+      .map(([, , cls, cells]) => ({ cls, cells: [...cells.matchAll(/<t[hd][^>]*>([^<]*)<\/t[hd]>/g)].map((m) => m[1]) }));
+    return { log, rows };
+  };
+  for (const [query, unit] of [['', 'm'], ['?u=imp', 'ft']]) {
+    const { log, rows } = logOf(query);
+    const { params, system } = fromQuery(query);
+    const r = computeLobber(params);
+    assert.match(log, /<caption>Sandbag test log<\/caption>/, query);
+    assert.deepEqual(rows[0].cells, ['Run', `Landing distance (${unit})`, `Max height (${unit})`, 'Peak g (phone)', 'Notes'], query);
+    const predicted = rows.filter((row) => row.cls === 'lobber-print-predicted');
+    const runs = rows.filter((row) => row.cls === 'lobber-print-run');
+    assert.equal(predicted.length, 1, query);
+    assert.equal(rows.length, 5, `${query}: header, predicted and three runs only`);
+    assert.deepEqual(predicted[0].cells, ['Predicted', landingText(r, system),
+      bandValueText('maxHeight', r.bands.maxHeight, system), bandValueText('peakG', r.bands.peakG, system), ''], query);
+    // The landing cell is the same string the summary prints.
+    assert.ok(summaryLine(r, system).startsWith(`Lands at ${predicted[0].cells[1]} at `), query);
+    assert.ok(predicted[0].cells[1].endsWith(` ${unit}`) && predicted[0].cells[2].endsWith(` ${unit}`), query);
+    assert.deepEqual(runs.map((row) => row.cells), [1, 2, 3].map((n) => [String(n), '', '', '', '']), query);
+  }
+  const { rows } = logOf(undergroundQuery);
+  const predicted = rows.find((row) => row.cls === 'lobber-print-predicted').cells;
+  const under = fromQuery(undergroundQuery);
+  const peakG = bandValueText('peakG', computeLobber(under.params).bands.peakG, under.system);
+  // Landing and max height read N/A here; Peak G still follows its own readout.
+  assert.deepEqual(predicted, ['Predicted', 'N/A', 'N/A', peakG, '']);
+  // On screen the sheet stays hidden, and the log is nowhere outside it.
+  const markup = renderLobber('');
+  assert.equal(markup.split('Sandbag test log').length, 2);
+  assert.match(markup, /<section class="lobber-print" hidden=""/);
 });

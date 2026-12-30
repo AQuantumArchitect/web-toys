@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
-import { NOTICE, TEST_IDEAS, MODES, LEVEL_TEXT, bandValueText, baselineText, clearZoneText, commitDraft, draftNote, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, rangeText, setupRows, shownSpecs, shownValue, sliderSpec, releaseHint, summaryLine, toMetric, toQuery, typingValue, unitFor, warningText } from './toys/trebuchet/ui.js';
+import { NOTICE, TEST_IDEAS, MODES, LEVEL_TEXT, bandValueText, baselineText, clearZoneText, commitDraft, draftNote, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, rangeText, setupRows, shownSpecs, shownValue, sliderSpec, releaseHint, summaryLine, TEST_LOG_RUNS, testLog, toMetric, toQuery, typingValue, unitFor, warningText } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
 import SiteFooter from './SiteFooter.jsx';
 
@@ -65,7 +65,34 @@ function PrintSheet({ r, params, system, summary }) {
       )}
       <p>{clearZoneText(r, system)}</p>
       <p>Share link: {shareUrl(params, system)}</p>
+      <TestLog r={r} system={system} />
     </section>
+  );
+}
+
+// Write-in table for sandbag runs: the predicted row, then blank rows to fill in by hand.
+function TestLog({ r, system }) {
+  const { headers, predicted } = testLog(r, system);
+  const blank = headers.slice(1).map(() => '');
+  return (
+    <table className="lobber-print-log">
+      <caption>Sandbag test log</caption>
+      <thead>
+        <tr>{headers.map((h) => <th key={h} scope="col">{h}</th>)}</tr>
+      </thead>
+      <tbody>
+        <tr className="lobber-print-predicted">
+          <th scope="row">{predicted[0]}</th>
+          {predicted.slice(1).map((text, i) => <td key={i}>{text}</td>)}
+        </tr>
+        {Array.from({ length: TEST_LOG_RUNS }, (_, run) => (
+          <tr key={run} className="lobber-print-run">
+            <th scope="row">{run + 1}</th>
+            {blank.map((text, i) => <td key={i}>{text}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
