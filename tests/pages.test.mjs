@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pages, REPO_URL, HOME_URL } from '../src/pages.js';
+import { pages, REPO_URL, HOME_URL, SITE_ORIGIN } from '../src/pages.js';
+import { renderSitemap } from '../src/sitemap.js';
 import { renderToyLinks, TOY_LINKS_MARKER } from '../src/toyLinks.js';
 import tailwindConfig from '../tailwind.config.js';
 
@@ -96,6 +97,34 @@ test('every toy has an entry HTML page and well-formed fields', () => {
     assert.ok(p.name && p.pitch, `${p.slug} needs name and pitch`);
     assert.equal(p.path, `/${p.slug}/`);
     assert.ok(existsSync(new URL(`../${p.slug}/index.html`, import.meta.url)));
+  }
+});
+
+test('renderSitemap lists the landing page and every toy path and skips /layers/ and 404', () => {
+  const xml = renderSitemap(pages);
+  assert.ok(xml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
+  const locations = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map(([, url]) => url);
+  assert.deepEqual(locations, [`${SITE_ORIGIN}/`, ...pages.map(({ path }) => SITE_ORIGIN + path)]);
+  assert.ok(renderSitemap([{ path: '/a&b/' }]).includes(`<loc>${SITE_ORIGIN}/a&amp;b/</loc>`));
+});
+
+test('entry pages og:url, og:image, twitter:image, og:title and og:description agree with SITE_ORIGIN and pages.js', () => {
+  for (const { slug, path } of [{ path: '/' }, ...pages]) {
+    const file = slug ? `${slug}/index.html` : 'index.html';
+    const html = read(file);
+    const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+    assert.ok(title, file);
+    const meta = (key) => {
+      const attr = key.startsWith('og:') ? 'property' : 'name';
+      const content = html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]+)"`))?.[1];
+      assert.ok(content, `${file} needs ${key}`);
+      return content;
+    };
+    assert.equal(meta('og:url'), SITE_ORIGIN + path, file);
+    assert.equal(new URL(meta('og:image')).origin, SITE_ORIGIN, file);
+    assert.equal(meta('twitter:image'), meta('og:image'), file);
+    assert.equal(meta('og:title'), title, file);
+    assert.equal(meta('og:description'), meta('description'), file);
   }
 });
 
