@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
-import { NOTICE, TEST_IDEAS, MODES, LEVEL_TEXT, bandValueText, baselineText, clearZoneText, commitDraft, draftNote, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, rangeText, setupRows, shownSpecs, shownValue, sliderSpec, releaseHint, summaryLine, TEST_LOG_RUNS, testLog, toMetric, toQuery, typingValue, unitFor, warningText } from './toys/trebuchet/ui.js';
+import { NOTICE, TEST_IDEAS, MODES, LEVEL_TEXT, bandValueText, baselineText, clearZoneText, commitDraft, draftNote, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, rangeText, setupRows, shownSpecs, shownValue, sliderSpec, releaseHint, stepValue, summaryLine, TEST_LOG_RUNS, testLog, toMetric, toQuery, typingValue, unitFor, warningText } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
 import SweepChart from './toys/trebuchet/SweepChart.jsx';
 import SiteFooter from './SiteFooter.jsx';
@@ -120,6 +120,12 @@ function Field({ spec, value, system, onChange, extraHint }) {
     onChange(v);
     setDraft(String(shownValue(v, spec, system)));
   };
+  // Arrow keys step the committed value on the slider grid (step="any" would step by 1), dropping any draft.
+  const nudge = (direction) => {
+    const v = stepValue(value, spec, system, direction);
+    if (v !== value) onChange(v);
+    setDraft(String(shownValue(v, spec, system)));
+  };
   return (
     <div>
       <label htmlFor={id} className="text-sm font-medium">{spec.label}</label>
@@ -133,7 +139,10 @@ function Field({ spec, value, system, onChange, extraHint }) {
             const v = typingValue(e.target.value, value, base.current, spec, system);
             if (v !== null) onChange(v);
           }}
-          onKeyDown={(e) => { if (e.key === 'Enter') commit(); }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') commit();
+            else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); nudge(e.key === 'ArrowUp' ? 1 : -1); }
+          }}
           onBlur={() => { editing.current = false; commit(); }} />
         <span className="w-8 text-sm text-stone-600">{unit}</span>
       </div>

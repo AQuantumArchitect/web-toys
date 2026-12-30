@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { classify, computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, EFFICIENCY } from '../src/toys/trebuchet/constants.js';
-import { NOTICE, fromQuery, toQuery, bandValueText, baselineText, marginText, summaryLine, clearZoneText, fmt, energyBudget, energyText, landingKnown, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, commitDraft, draftNote, isShownDraft, shownValue, typingValue, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, toDisplay, toMetric, round, setupRows, MODES, unitFor } from '../src/toys/trebuchet/ui.js';
+import { NOTICE, fromQuery, toQuery, bandValueText, baselineText, marginText, summaryLine, clearZoneText, fmt, energyBudget, energyText, landingKnown, detailRows, TEST_IDEAS, PARAM_SPECS, parseDraft, commitDraft, draftNote, isShownDraft, shownValue, typingValue, rangeText, releaseHint, warningText, heuristicsNote, sliderSpec, stepValue, toDisplay, toMetric, round, setupRows, MODES, unitFor } from '../src/toys/trebuchet/ui.js';
 
 test('notice says the important things in plain words, and the page renders it', () => {
   const text = Object.values(NOTICE).join(' ');
@@ -517,6 +517,80 @@ test('Field commits through commitDraft and typingValue', () => {
   assert.match(field, /onFocus=\{\(\) => \{ editing\.current = true; base\.current = value; \}\}/);
   assert.match(field, /onBlur=\{\(\) => \{ editing\.current = false; commit\(\); \}\}/);
   assert.match(field, /if \(e\.key === 'Enter'\) commit\(\)/);
+});
+
+test('stepValue steps on the slider grid in metric and imperial', () => {
+  const spec = (key) => PARAM_SPECS.find((s) => s.key === key);
+  const ratio = spec('armRatio');
+  assert.equal(stepValue(4, ratio, 'metric', 1), 4.1);
+  assert.equal(stepValue(4, ratio, 'metric', -1), 3.9);
+  assert.equal(stepValue(4.1, ratio, 'metric', 1), 4.2);
+  assert.equal(stepValue(4.25, ratio, 'metric', 1), 4.3);
+  assert.equal(stepValue(4.25, ratio, 'metric', -1), 4.2);
+  assert.equal(stepValue(4, ratio, 'imperial', 1), 4.1, 'ratios do not convert');
+  const cw = spec('counterWeight');
+  assert.equal(stepValue(500, cw, 'metric', 1), 510);
+  assert.equal(stepValue(500, cw, 'metric', -1), 490);
+  assert.equal(shownValue(2000, cw, 'imperial'), 4409.24);
+  assert.equal(stepValue(2000, cw, 'imperial', 1), 2000);
+  assert.equal(stepValue(2000, cw, 'imperial', -1), toMetric(4400, 'mass', 'imperial'));
+  assert.equal(shownValue(stepValue(2000, cw, 'imperial', -1), cw, 'imperial'), 4400);
+  const arm = spec('armLength');
+  assert.equal(shownValue(5, arm, 'imperial'), 16.4);
+  assert.equal(stepValue(5, arm, 'imperial', 1), toMetric(16.5, 'length', 'imperial'));
+  assert.equal(shownValue(stepValue(5, arm, 'imperial', 1), arm, 'imperial'), 16.5);
+  assert.equal(shownValue(stepValue(5, arm, 'imperial', -1), arm, 'imperial'), 16);
+  const zone = spec('landingZoneMultiplier');
+  assert.equal(stepValue(1.5, zone, 'metric', 1), 1.6);
+  assert.equal(stepValue(2, zone, 'metric', 1), 2);
+  // Walking the whole metric range one key at a time lands on exact grid values.
+  let v = ratio.min;
+  for (let i = 0; i < 100 && v < ratio.max; i++) {
+    const next = stepValue(v, ratio, 'metric', 1);
+    assert.equal(next, round(v + ratio.step, 6), `armRatio ${v} up`);
+    v = next;
+  }
+  assert.equal(v, ratio.max);
+});
+
+test('stepValue never leaves the spec range', () => {
+  for (const spec of PARAM_SPECS) {
+    for (const system of ['metric', 'imperial']) {
+      for (const start of [spec.min, spec.max, DEFAULT_PARAMS[spec.key]]) {
+        for (const direction of [1, -1]) {
+          const label = `${spec.key} ${system} ${start} ${direction}`;
+          const v = stepValue(start, spec, system, direction);
+          assert.ok(v >= spec.min && v <= spec.max, label);
+          const atLimit = direction > 0 ? start === spec.max : start === spec.min;
+          if (atLimit) assert.equal(v, start, `${label} stays at the limit`);
+          else assert.ok(direction > 0 ? v > start : v < start, `${label} moves`);
+        }
+      }
+      // Every slider position steps to its neighbour, matching the slider beside the field.
+      const { min, max, step } = sliderSpec(spec, system);
+      const n = Math.round((max - min) / step);
+      for (let i = 0; i <= n; i++) {
+        const pos = round(min + i * step, 6);
+        const value = Math.min(spec.max, Math.max(spec.min, toMetric(pos, spec.kind, system)));
+        const up = stepValue(value, spec, system, 1);
+        const down = stepValue(value, spec, system, -1);
+        assert.ok(up >= spec.min && up <= spec.max && down >= spec.min && down <= spec.max, `${spec.key} ${system} ${pos}`);
+        if (i < n) assert.equal(shownValue(up, spec, system), round(pos + step, 2), `${spec.key} ${system} ${pos} up`);
+        if (i > 0) assert.equal(shownValue(down, spec, system), round(pos - step, 2), `${spec.key} ${system} ${pos} down`);
+      }
+    }
+  }
+});
+
+test('Field handles ArrowUp/ArrowDown through stepValue with preventDefault', () => {
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  const field = page.slice(page.indexOf('function Field'), page.indexOf('function EnergyBar'));
+  const keys = field.slice(field.indexOf('onKeyDown='), field.indexOf('onBlur='));
+  assert.match(keys, /e\.key === 'ArrowUp' \|\| e\.key === 'ArrowDown'/);
+  assert.match(keys, /e\.preventDefault\(\)/);
+  assert.match(keys, /nudge\(e\.key === 'ArrowUp' \? 1 : -1\)/);
+  assert.match(field, /const v = stepValue\(value, spec, system, direction\);/);
+  assert.match(field, /if \(v !== value\) onChange\(v\);\s*setDraft\(String\(shownValue\(v, spec, system\)\)\);/);
 });
 
 test('rangeText shows the allowed range in current units, typeable at both ends', () => {
