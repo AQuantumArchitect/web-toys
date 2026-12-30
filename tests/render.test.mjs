@@ -87,6 +87,14 @@ test('Lobber default markup offers Pin as baseline and shows no pinned text', ()
   }
 });
 
+test('Lobber markup on load offers no Undo reset, so a reload forgets it', () => {
+  for (const query of ['', '?u=imp', '?counterWeight=800&u=imp', undergroundQuery]) {
+    const markup = renderLobber(query);
+    assert.match(markup, /<button type="button"[^>]*>Print<\/button><span class="sr-only" role="status" aria-atomic="true"><\/span>/, query);
+    assert.doesNotMatch(markup, /Undo reset|Settings reset/, query);
+  }
+});
+
 test('Lobber default max-height readout shows CAUTION', () => {
   const markup = renderLobber('');
   assert.match(markup, /Max height above water<\/span><span\b[^>]*>5\.0 m[^<]*\bCAUTION<\/span>/);

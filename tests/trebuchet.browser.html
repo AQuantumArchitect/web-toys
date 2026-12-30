@@ -50,6 +50,12 @@
     assert(!releaseAngle(), 'Release angle should be hidden in pendulum mode');
     fits('Metric pendulum');
     validNumbers('Metric');
+    const undoButton = () => [...doc.querySelectorAll('button')].find((el) => el.textContent.trim() === 'Undo reset');
+    const statusText = () => [...doc.querySelectorAll('[role="status"]')].map((el) => el.textContent).join(' ');
+    clickButton('Reset');
+    await paint();
+    assert(!undoButton() && !statusText().includes('Undo reset'), 'Reset on an already-default setup should offer no Undo reset');
+    assert(frame.contentWindow.location.search === '', 'Reset at defaults should leave an empty query');
 
     const ballistic = [...doc.querySelectorAll('input[name="mode"]')]
       .find((el) => el.closest('label').textContent.trim() === 'Ballistic release');
@@ -226,9 +232,36 @@
     await paint();
     assert(baselineLines().length === 4, 'Reset should keep the pinned baseline');
     assert(baselineLines().slice(1).every((el) => el.textContent === 'same as pinned'), 'Reset back to the pinned defaults should read same as pinned');
+    assert(query().toString() === 'u=imp', 'Reset should leave only u=imp, got ' + win.location.search);
+    assert(undoButton(), 'Reset from a changed setup should offer Undo reset');
+    assert(statusText().includes('Settings reset. Undo reset is available.'), 'Reset should announce that Undo reset is available');
+    fits('Imperial with Undo reset offered');
+    clickButton('metric');
+    await paint();
+    assert(undoButton() && query().toString() === '', 'Changing units alone should keep Undo reset');
+    clickButton('imperial');
+    await paint();
+    clickButton('Undo reset');
+    await paint();
+    assert(query().toString() === 'counterWeight=800&u=imp', 'Undo reset should restore the exact query, got ' + win.location.search);
+    assert(!undoButton() && !statusText().includes('Undo reset'), 'Undo reset should hide once used');
+    assert(doc.activeElement?.textContent.trim() === 'Reset', 'Undo reset should hand focus to Reset');
+    assert(baselineLines().length === 4 && / ft, \+[\d.]+ ft$/.test(doc.querySelector('[data-testid="baseline-maxHeight"]').textContent), 'Undo reset should keep the baseline and imperial units');
+    clickButton('Reset');
+    await paint();
+    assert(undoButton(), 'A second Reset should offer Undo reset again');
+    const cwSlider = cw.parentElement.querySelector('input[type="range"]');
+    setter.call(cwSlider, String(Number(cwSlider.value) + 100));
+    cwSlider.dispatchEvent(new win.Event('input', { bubbles: true }));
+    await paint();
+    assert(query().has('counterWeight'), 'Moving the counterweight slider should change the URL, got ' + win.location.search);
+    assert(!undoButton() && !statusText().includes('Undo reset'), 'Moving a slider should drop Undo reset');
     clickButton('Clear baseline');
     await paint();
     assert(baselineLines().length === 0 && !/pinned/i.test(doc.body.textContent), 'Clear baseline should remove the comparison');
+
+    clickButton('Reset');
+    await paint();
 
     // Sweep chart: inside 390px with its longest choices, in both units; selections stay out of the URL.
     const chart = doc.querySelector('[data-testid="sweep-chart"]');
@@ -278,7 +311,7 @@
     assert(query().get('armRatio') === '4.1', 'Blur after ArrowUp should keep armRatio=4.1, got ' + win.location.search);
     clickButton('Reset');
     await paint();
-    status.textContent = 'Passed the 390px layout, number inputs, typing, unedited imperial focus/blur, arrow-key step, URL, share-link fallback, baseline and sweep chart checks.';
+    status.textContent = 'Passed the 390px layout, number inputs, typing, unedited imperial focus/blur, arrow-key step, URL, share-link fallback, Undo reset, baseline and sweep chart checks.';
   }
   check().catch((error) => {
     status.textContent = 'Failed · ' + error.message;

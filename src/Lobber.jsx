@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { computeLobber } from './toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from './toys/trebuchet/constants.js';
-import { NOTICE, TEST_IDEAS, MODES, LEVEL_TEXT, bandValueText, baselineText, clearZoneText, commitDraft, draftNote, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, rangeText, setupRows, shownSpecs, shownValue, sliderSpec, releaseHint, stepValue, summaryLine, TEST_LOG_RUNS, testLog, toMetric, toQuery, typingValue, unitFor, warningText } from './toys/trebuchet/ui.js';
+import { NOTICE, TEST_IDEAS, MODES, LEVEL_TEXT, atDefaults, bandValueText, baselineText, clearZoneText, commitDraft, draftNote, energyBudget, detailRows, energyText, fmt, fromQuery, heuristicsNote, marginText, rangeText, setupRows, shownSpecs, shownValue, sliderSpec, releaseHint, stepValue, summaryLine, TEST_LOG_RUNS, testLog, toMetric, toQuery, typingValue, unitFor, warningText } from './toys/trebuchet/ui.js';
 import Diagram from './toys/trebuchet/Diagram.jsx';
 import SweepChart from './toys/trebuchet/SweepChart.jsx';
 import SiteFooter from './SiteFooter.jsx';
@@ -183,6 +183,23 @@ export default function Lobber() {
   }, [params, system]);
 
   const set = (key, v) => setState((s) => ({ ...s, params: { ...s.params, [key]: v } }));
+  // One-step undo for Reset, in component state only (the URL uses replaceState, so Back can't help).
+  // It is offered only while the exact params object Reset set is still showing: any other params
+  // change (slider, number field, mode) drops it, a units change keeps it, a reload forgets it.
+  const [undo, setUndo] = useState(null);
+  const canUndo = undo !== null && undo.reset === params;
+  const resetRef = useRef(null);
+  const reset = () => {
+    if (atDefaults(params)) return; // nothing to reset, so no undo (and an existing offer survives a double click)
+    const fresh = { ...DEFAULT_PARAMS };
+    setUndo({ prev: params, reset: fresh });
+    setState((s) => ({ ...s, params: fresh }));
+  };
+  const undoReset = () => {
+    setState((s) => ({ ...s, params: undo.prev }));
+    setUndo(null);
+    resetRef.current.focus(); // the Undo button is about to unmount
+  };
   const [copied, setCopied] = useState(false);
   const timer = useRef(null);
   const clearTimer = () => { clearTimeout(timer.current); timer.current = null; };
@@ -331,9 +348,12 @@ export default function Lobber() {
               </div>
               <button type="button" onClick={share} className="px-3 py-1 text-sm border border-stone-400 rounded bg-white">{copied ? 'Link copied' : 'Copy share link'}</button>
               <span className="sr-only" role="status" aria-atomic="true">{copied ? 'Link copied.' : ''}</span>
-              <button type="button" onClick={() => setState((s) => ({ ...s, params: { ...DEFAULT_PARAMS } }))} className="px-3 py-1 text-sm border border-stone-400 rounded bg-white">Reset</button>
+              <button type="button" ref={resetRef} onClick={reset} className="px-3 py-1 text-sm border border-stone-400 rounded bg-white">Reset</button>
               <button type="button" onClick={() => setBaseline(baseline ? null : params)} className="px-3 py-1 text-sm border border-stone-400 rounded bg-white">{baseline ? 'Clear baseline' : 'Pin as baseline'}</button>
               <button type="button" onClick={() => window.print()} className="px-3 py-1 text-sm border border-stone-400 rounded bg-white">Print</button>
+              {/* Last in the row, so showing or hiding it never slides another button under the pointer. */}
+              {canUndo && <button type="button" onClick={undoReset} className="px-3 py-1 text-sm border border-stone-400 rounded bg-white">Undo reset</button>}
+              <span className="sr-only" role="status" aria-atomic="true">{canUndo ? 'Settings reset. Undo reset is available.' : ''}</span>
             </div>
 
             <fieldset className="border border-stone-300 rounded p-2">
