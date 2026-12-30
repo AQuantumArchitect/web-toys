@@ -102,6 +102,39 @@ test('apex under water yields unknown height and impact bands', () => {
   }
 });
 
+test('zero start angle warns no-counterweight-drop and reports N/A landing', () => {
+  const cases = {
+    pendulum: { startAngle: 0 },
+    ballistic: { startAngle: 0, enableRelease: true, releaseAngle: 0 },
+  };
+  for (const [name, params] of Object.entries(cases)) {
+    const r = computeLobber(params);
+    const drop = r.warnings.filter((w) => w.code === 'no-counterweight-drop');
+    assert.equal(drop.length, 1, name);
+    assert.equal(drop[0].level, 'caution', name);
+    assert.deepEqual(drop[0].values, { startAngle: 0 }, name);
+    assert.equal(r.energy.potential, 0, name);
+    assert.equal(r.maxHeight, null, name);
+    assert.equal(r.impactSpeed, null, name);
+    assert.equal(r.bands.maxHeight.level, 'unknown', name);
+    assert.equal(r.bands.impactSpeed.level, 'unknown', name);
+    const layout = diagramLayout(r);
+    assert.ok(layout, name);
+    assert.equal(layout.zoneLabel, null, name);
+    assert.deepEqual(layout.drop, [], name);
+  }
+  // At the default fulcrum nothing else is wrong, so the setup reads caution rather than SAFE.
+  const pendulum = computeLobber(cases.pendulum);
+  assert.deepEqual(pendulum.warnings.map((w) => w.code), ['no-counterweight-drop']);
+  assert.equal(pendulum.overall, 'caution');
+  // A nonzero start angle keeps its results and gets no new warning.
+  for (const params of [DEFAULT_PARAMS, { startAngle: 1 }, { startAngle: 1, enableRelease: true, releaseAngle: 0 }]) {
+    const r = computeLobber(params);
+    assert.ok(!r.warnings.some((w) => w.code === 'no-counterweight-drop'), JSON.stringify(params));
+    assert.ok(Number.isFinite(r.maxHeight) && Number.isFinite(r.impactSpeed), JSON.stringify(params));
+  }
+});
+
 test('ballistic release below the water line yields unknown height and impact bands', () => {
   const r = computeLobber({ fulcrumHeight: 3, counterWeight: 2000, enableRelease: true, releaseAngle: 45 });
   assert.ok(r.warnings.some((w) => w.code === 'release-underground'));

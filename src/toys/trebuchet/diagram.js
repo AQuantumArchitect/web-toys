@@ -78,9 +78,10 @@ export function diagramLayout(r, system = 'metric') {
   }
 
   // The pendulum falls straight down from its apex to the water. Past horizontal the rider keeps rising
-  // above the arc end, so the apex is the computed max height; with the apex under water there is no drop.
+  // above the arc end, so the apex is the computed max height. An N/A max height (apex under water, or a
+  // counterweight that never drops) draws no drop.
   const end = arc[arc.length - 1];
-  const apexY = Number.isFinite(r.maxHeight) ? Math.max(end[1], r.maxHeight) : end[1];
+  const apexY = Number.isFinite(r.maxHeight) ? Math.max(end[1], r.maxHeight) : 0;
   const drop = ballistic || apexY <= 0 ? [] : [[end[0], apexY], [r.landingDistance, 0]];
 
   const longEnd = [longArm * Math.cos(a), H - longArm * Math.sin(a)];
