@@ -1,7 +1,16 @@
 // Kid Lobber sweep: one band readout across one setting's slider range.
 // Pure and built only from computeLobber, so it adds no physics of its own.
 import { computeLobber } from './physics.js';
-import { LEVEL_TEXT, PARAM_SPECS, SAFETY_BANDS, fmt } from './ui.js';
+import { LEVEL_TEXT, PARAM_SPECS, SAFETY_BANDS, fmt, fmtCeil, fmtFloor } from './ui.js';
+
+const dangerCodes = (result) => result.warnings.filter((w) => w.level === 'danger').map((w) => w.code);
+const dangerNames = {
+  'rider-underground': 'Rider starts at or below ground',
+  'swing-ground-collision': 'Swing hits the ground',
+  'swing-past-horizontal': 'Swing past horizontal',
+  'release-beyond-swing': 'Release angle beyond reach',
+  'release-underground': 'Release below ground',
+};
 
 const specFor = (key) => {
   const spec = PARAM_SPECS.find((s) => s.key === key);
@@ -9,7 +18,7 @@ const specFor = (key) => {
   return spec;
 };
 
-// Points { x, value, level } for `samples` evenly spaced values of `key` from its
+// Points { x, value, level, dangers } for `samples` evenly spaced values of `key` from its
 // slider min to max, plus the setup's own value, sorted by x. `value` is the
 // band value from computeLobber (null where the band is unknown).
 export function sweep(params, key, metric, samples = 41) {
@@ -21,9 +30,63 @@ export function sweep(params, key, metric, samples = 41) {
   if (current >= spec.min && current <= spec.max && !xs.includes(current)) xs.push(current);
   xs.sort((a, b) => a - b);
   return xs.map((x) => {
-    const band = computeLobber({ ...params, [key]: x }).bands[metric];
-    return { x, value: band.value, level: band.level };
+    const result = computeLobber({ ...params, [key]: x });
+    const band = result.bands[metric];
+    return { x, value: band.value, level: band.level, dangers: dangerCodes(result) };
   });
+}
+
+export const EDGE_TOLERANCE = 1e-6;
+
+// Return the non-warning side of the bracket, so shading always extends outward.
+function outsideEdge(a, b, code, probe, tolerance = EDGE_TOLERANCE) {
+  let [outside, inside] = a.dangers.includes(code) ? [b, a] : [a, b];
+  while (Math.abs(inside.x - outside.x) > tolerance) {
+    const x = (outside.x + inside.x) / 2;
+    if (x === outside.x || x === inside.x) break;
+    const mid = probe(x);
+    if (mid.dangers.includes(code)) inside = mid;
+    else outside = mid;
+  }
+  return outside;
+}
+
+export function dangerRanges(params, key, points) {
+  const probe = (x) => ({ x, dangers: dangerCodes(computeLobber({ ...params, [key]: x })) });
+  // Release height is checked only while reachable. Probe the last reachable
+  // value too, or a short underground interval can hide between two samples.
+  const samples = [];
+  const beyond = 'release-beyond-swing';
+  for (const point of points) {
+    const prev = samples.at(-1);
+    if (prev && prev.dangers.includes(beyond) !== point.dangers.includes(beyond)) {
+      const reachable = outsideEdge(prev, point, beyond, probe, 0);
+      if (reachable.x > prev.x && reachable.x < point.x) samples.push(reachable);
+    }
+    samples.push(point);
+  }
+
+  const ranges = [];
+  for (const code of new Set(samples.flatMap((p) => p.dangers))) {
+    let start = samples[0].dangers.includes(code) ? samples[0].x : null;
+    for (let i = 1; i < samples.length; i++) {
+      const a = samples[i - 1], b = samples[i];
+      if (a.dangers.includes(code) === b.dangers.includes(code)) continue;
+      const edge = outsideEdge(a, b, code, probe).x;
+      if (start === null) start = edge;
+      else {
+        ranges.push({ code, start, end: edge });
+        start = null;
+      }
+    }
+    if (start !== null) ranges.push({ code, start, end: samples.at(-1).x });
+  }
+  return ranges;
+}
+
+export function dangerLabel({ code, start, end }, key, system) {
+  const { kind } = specFor(key);
+  return `${dangerNames[code] ?? code}: ${fmtFloor(start, kind, system, 2)}–${fmtCeil(end, kind, system, 2)}`;
 }
 
 // Known levels in band order; the edge below LEVELS[k] is SAFETY_BANDS[metric][LEVELS[k]].

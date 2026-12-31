@@ -311,6 +311,20 @@
     assert(query().get('armRatio') === '4.1', 'Blur after ArrowUp should keep armRatio=4.1, got ' + win.location.search);
     clickButton('Reset');
     await paint();
+    for (const [key, min, max, edge] of [
+      ['counterWeight', 10, 2000, 6500 / 7],
+      ['startAngle', 0, 80, Math.asin(6.5 / 7) * 180 / Math.PI],
+    ]) {
+      await choose(vary, key);
+      const hatch = chartSvg.querySelector('rect[data-danger="swing-past-horizontal"]');
+      assert(hatch && hatch.getAttribute('fill').startsWith('url('), 'Missing danger hatch for ' + key);
+      const left = Number(chartSvg.querySelector('rect').getAttribute('x'));
+      const width = Number(chartSvg.querySelector('rect').getAttribute('width'));
+      const start = min + (Number(hatch.getAttribute('x')) - left) / width * (max - min);
+      assert(start <= edge && edge - start <= 1e-6, key + ' hatch starts at ' + start);
+      assert(chart.innerText.includes('Swing past horizontal') && chartSvg.getAttribute('aria-label').includes('Swing past horizontal'),
+        'Missing visible or accessible danger name for ' + key);
+    }
     status.textContent = 'Passed the 390px layout, number inputs, typing, unedited imperial focus/blur, arrow-key step, URL, share-link fallback, Undo reset, baseline and sweep chart checks.';
   }
   check().catch((error) => {
