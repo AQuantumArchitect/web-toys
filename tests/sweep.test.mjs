@@ -3,12 +3,60 @@ import { test } from 'node:test';
 import { computeLobber } from '../src/toys/trebuchet/physics.js';
 import { DEFAULT_PARAMS, SAFETY_BANDS } from '../src/toys/trebuchet/constants.js';
 import { PARAM_SPECS, fromQuery } from '../src/toys/trebuchet/ui.js';
-import { crossings, sweep, sweepLabel } from '../src/toys/trebuchet/sweep.js';
+import { crossings, dangerRanges, EDGE_TOLERANCE, sweep, sweepLabel } from '../src/toys/trebuchet/sweep.js';
 
 const METRICS = Object.keys(SAFETY_BANDS);
 const underground = fromQuery('?fulcrumHeight=1&armLength=12&slingLength=6').params;
 const ballistic = { ...DEFAULT_PARAMS, enableRelease: true };
 const setups = [['default', DEFAULT_PARAMS], ['ballistic', ballistic], ['underground', underground]];
+
+const rangesFor = (params, key) => dangerRanges(params, key, sweep(params, key, 'peakG'));
+
+// At the defaults the radius is 6.5 m and rise is 0.7 * weight * sin(angle) / 50.
+for (const [key, edge] of [
+  ['counterWeight', 6.5 * 50 / (0.7 * 0.5)],
+  ['startAngle', Math.asin(6.5 / 7) * 180 / Math.PI],
+]) {
+  test(`${key} hatching starts at the swing limit, never after it`, () => {
+    const ranges = rangesFor(DEFAULT_PARAMS, key);
+    assert.equal(ranges.length, 1);
+    const [{ code, start, end }] = ranges;
+    assert.equal(code, 'swing-past-horizontal');
+    assert.ok(start <= edge && edge - start <= EDGE_TOLERANCE, `${start} vs ${edge}`);
+    assert.equal(end, PARAM_SPECS.find((s) => s.key === key).max);
+  });
+}
+
+test('a release can dip underground and become unreachable within one sample interval', () => {
+  const params = { ...ballistic, releaseAngle: 60, counterWeight: 3.3 * 50 / 0.35, fulcrumHeight: 3.295 };
+  const range = rangesFor(params, 'slingLength').find((r) => r.code === 'release-underground');
+  assert.ok(range && range.start <= 2.59 && range.end >= 2.6);
+  assert.ok(2.59 - range.start <= EDGE_TOLERANCE && range.end - 2.6 <= EDGE_TOLERANCE);
+});
+
+test('every design danger is shaded by name, including between sweep samples', () => {
+  const seen = new Set();
+  for (const enableRelease of [false, true]) {
+    for (const fulcrumHeight of [1, 5, 8, 15]) {
+      for (const startAngle of [0, 30, 79]) {
+        const params = { ...DEFAULT_PARAMS, enableRelease, fulcrumHeight, startAngle };
+        for (const { key, min, max } of PARAM_SPECS) {
+          const ranges = rangesFor(params, key);
+          for (let i = 0; i <= 503; i++) {
+            const x = min + (max - min) * i / 503;
+            for (const { code, level } of computeLobber({ ...params, [key]: x }).warnings) {
+              if (level !== 'danger') continue;
+              seen.add(code);
+              assert.ok(ranges.some((r) => r.code === code && r.start <= x && x <= r.end),
+                `${code} missed at ${key}=${x} for ${JSON.stringify(params)}`);
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.equal(seen.size, 5);
+});
 
 test('sweep covers every setting from its slider min to max, sorted, with the current value', () => {
   for (const [name, params] of setups) {

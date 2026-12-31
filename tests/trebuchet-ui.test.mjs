@@ -108,7 +108,7 @@ function sourceBlock(page, start) {
 }
 
 test('Reset offers Undo reset that restores the exact previous params', () => {
-  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../src/Lobber.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   // Already-default params: Reset does nothing, so it never offers an undo.
   assert.equal(atDefaults(DEFAULT_PARAMS), true);
   assert.equal(atDefaults({ ...DEFAULT_PARAMS }), true);
