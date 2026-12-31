@@ -504,6 +504,33 @@ test('Lobber sweep chart marks the current setting and leaves the share link alo
   assert.ok(printSheet(markup).includes('Share link: /trebuchet/?counterWeight=1500</p>'));
 });
 
+// Danger design warnings are hatched over the chart and named in its label, whatever the band says.
+test('Lobber sweep chart hatches and names the ranges where a danger design warning fires', () => {
+  const svgLabel = (chart) => chart.match(/<svg role="img" aria-label="([^"]+)" viewBox="([^"]+)"/);
+  // Fulcrum 5 m: the swing hits the ground at every counterweight.
+  for (const [query, unit] of [['?fulcrumHeight=5', 'kg'], ['?fulcrumHeight=5&u=imp', 'lb']]) {
+    const chart = sweepChart(renderLobber(query));
+    assert.match(chart, /<g data-testid="sweep-danger">/, query);
+    assert.match(chart, /<rect x="58" y="8" width="252" height="140" fill="url\(#sweep-danger-hatch\)"/, `${query}: hatched across the plot`);
+    assert.match(chart, />Hatched: a danger design warning fires<\/text>/, `${query}: key`);
+    const [, label, viewBox] = svgLabel(chart);
+    assert.match(label, /; a danger design warning fires across the whole range\. Current setting /, query);
+    assert.doesNotMatch(label, unit === 'kg' ? / lb\b/ : / kg\b/, `${query}: selected units only`);
+    assert.equal(viewBox, '0 0 320 202', `${query}: room for the key`);
+    for (const x of [...chart.matchAll(/<rect x="([\d.]+)"[^>]* width="([\d.]+)"/g)]) assert.ok(Number(x[1]) + Number(x[2]) <= 320, `${query}: inside the viewBox`);
+  }
+  // Default: only the top of the counterweight range swings past horizontal, so only that is hatched.
+  const chart = sweepChart(renderLobber(''));
+  const cols = [...chart.matchAll(/<rect x="([\d.]+)" y="8" width="([\d.]+)" height="140" fill="url\(#sweep-danger-hatch\)"/g)];
+  assert.equal(cols.length, 1);
+  assert.ok(Number(cols[0][1]) > 150 && Math.abs(Number(cols[0][1]) + Number(cols[0][2]) - 310) < 0.05, 'hatched from about 955 kg to the end');
+  assert.match(svgLabel(chart)[1], /a danger design warning fires above near \d+ kg\./);
+  // A heavy rider never swings past horizontal: no warning, no hatching, no key.
+  const clear = sweepChart(renderLobber('?projectileWeight=120'));
+  assert.doesNotMatch(clear, /sweep-danger|Hatched|design warning/);
+  assert.equal(svgLabel(clear)[2], '0 0 320 186');
+});
+
 test('Lobber has a Print button and a print sheet with the summary, bands and share link', () => {
   const cases = [
     ['', '/trebuchet/', / kg</, / lb</],

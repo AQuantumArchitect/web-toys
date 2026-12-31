@@ -283,10 +283,17 @@
     await choose(readout, 'maxHeight');
     assert(/^Max height above water as Start angle/.test(chartSvg.getAttribute('aria-label')), 'Sweep label should follow the selects');
     assert(win.location.search === searchBeforeSweep, 'Sweep selections must not change the URL');
+    // Start angle past 70° swings past horizontal: that stretch is hatched and named, with its key.
+    const dangerMark = () => chart.querySelector('[data-testid="sweep-danger"]');
+    assert(dangerMark() && /a danger design warning fires above near/.test(chartSvg.getAttribute('aria-label')), 'Sweep chart should hatch and name the danger range');
     fits('Imperial sweep with the longest choices');
     clickButton('metric');
     await paint();
     fits('Metric sweep with the longest choices');
+    await choose(vary, 'fulcrumHeight');
+    await choose(readout, 'peakG');
+    assert(dangerMark() && /a danger design warning fires below near 6\.\d m/.test(chartSvg.getAttribute('aria-label')), 'Fulcrum height sweep should name the danger range below 6.5 m');
+    fits('Metric sweep with a danger range');
     await choose(vary, 'counterWeight');
     await choose(readout, 'peakG');
     assert(/kg/.test(chartSvg.getAttribute('aria-label')), 'Metric sweep label should use kg');
@@ -311,7 +318,7 @@
     assert(query().get('armRatio') === '4.1', 'Blur after ArrowUp should keep armRatio=4.1, got ' + win.location.search);
     clickButton('Reset');
     await paint();
-    status.textContent = 'Passed the 390px layout, number inputs, typing, unedited imperial focus/blur, arrow-key step, URL, share-link fallback, Undo reset, baseline and sweep chart checks.';
+    status.textContent = 'Passed the 390px layout, number inputs, typing, unedited imperial focus/blur, arrow-key step, URL, share-link fallback, Undo reset, baseline and sweep chart (with danger ranges) checks.';
   }
   check().catch((error) => {
     status.textContent = 'Failed · ' + error.message;

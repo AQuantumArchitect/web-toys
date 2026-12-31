@@ -1,17 +1,21 @@
 import React, { useMemo, useState } from 'react';
 import { SAFETY_BANDS } from './constants.js';
 import { fmtMetric, shownSpecs } from './ui.js';
-import { sweep, sweepLabel, sweepX } from './sweep.js';
+import { dangerRanges, sweep, sweepLabel, sweepX } from './sweep.js';
 
 // Chart frame in viewBox units; the SVG scales to its container width.
 const W = 320;
 const H = 186;
+const KEY_H = 16; // extra height for the danger key row, only when a danger range is drawn
 const PLOT = { left: 58, right: 310, top: 8, bottom: 148 };
 const BAND_FILL = { caution: '#fef3c7', danger: '#fee2e2' }; // amber-100, red-100
 const BAND_TEXT = { caution: '#78350f', danger: '#7f1d1d' }; // amber-900, red-900
+const WARN = '#b91c1c'; // red-700: hatching where a danger design warning fires
+const HATCH = 'sweep-danger-hatch';
 const n = (v) => Number(v.toFixed(1));
 
-// One readout across one setting's slider range, with the caution and danger bands shaded.
+// One readout across one setting's slider range, with the caution and danger bands shaded
+// and the stretches where a danger design warning fires hatched in red, whatever the band says.
 // The selections are component state only: never in the URL, share link or print sheet.
 export default function SweepChart({ params, system }) {
   const specs = shownSpecs(params);
@@ -44,6 +48,12 @@ export default function SweepChart({ params, system }) {
   const here = points.find((p) => p.x === current);
   const yCaution = sy(band.caution);
   const yDanger = sy(band.danger);
+  // Hatched columns over each danger range; a one-point range still gets a visible sliver.
+  const warned = dangerRanges(points).map((r) => {
+    const w = Math.max(2, sx(r.to) - sx(r.from));
+    return { key: r.from, x: n(Math.min(sx(r.from), PLOT.right - w)), w: n(w) };
+  });
+  const h = warned.length ? H + KEY_H : H;
 
   return (
     <section aria-label="Sweep chart" data-testid="sweep-chart" className="lobber-sweep space-y-2">
@@ -62,9 +72,26 @@ export default function SweepChart({ params, system }) {
           </select>
         </div>
       </div>
-      <svg role="img" aria-label={label} viewBox={`0 0 ${W} ${H}`} className="block w-full h-auto" fontSize="10">
+      <svg role="img" aria-label={label} viewBox={`0 0 ${W} ${h}`} className="block w-full h-auto" fontSize="10">
         <rect x={PLOT.left} y={yDanger} width={PLOT.right - PLOT.left} height={n(yCaution - yDanger)} fill={BAND_FILL.caution} />
         <rect x={PLOT.left} y={PLOT.top} width={PLOT.right - PLOT.left} height={n(yDanger - PLOT.top)} fill={BAND_FILL.danger} />
+        {warned.length > 0 && (
+          <g data-testid="sweep-danger">
+            <defs>
+              <pattern id={HATCH} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="1.5" y1="0" x2="1.5" y2="6" stroke={WARN} strokeWidth="2" strokeOpacity="0.45" />
+              </pattern>
+            </defs>
+            {warned.map((r) => (
+              <g key={r.key}>
+                <rect x={r.x} y={PLOT.top} width={r.w} height={PLOT.bottom - PLOT.top} fill={`url(#${HATCH})`} />
+                <rect x={r.x} y={PLOT.bottom - 4} width={r.w} height="4" fill={WARN} />
+              </g>
+            ))}
+            <rect x={PLOT.left} y={H + 2} width="14" height="10" fill={`url(#${HATCH})`} stroke={WARN} />
+            <text x={PLOT.left + 20} y={H + 11} fill={BAND_TEXT.danger}>Hatched: a danger design warning fires</text>
+          </g>
+        )}
         {yDanger - PLOT.top >= 11 && <text x={PLOT.right - 4} y={PLOT.top + 10} textAnchor="end" fill={BAND_TEXT.danger}>DANGER</text>}
         {yCaution - yDanger >= 11 && <text x={PLOT.right - 4} y={yDanger + 10} textAnchor="end" fill={BAND_TEXT.caution}>CAUTION</text>}
         <path d={`M${PLOT.left} ${PLOT.top}V${PLOT.bottom}H${PLOT.right}`} fill="none" stroke="#a8a29e" />

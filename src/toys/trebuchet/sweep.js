@@ -9,9 +9,10 @@ const specFor = (key) => {
   return spec;
 };
 
-// Points { x, value, level } for `samples` evenly spaced values of `key` from its
+// Points { x, value, level, danger } for `samples` evenly spaced values of `key` from its
 // slider min to max, plus the setup's own value, sorted by x. `value` is the
-// band value from computeLobber (null where the band is unknown).
+// band value from computeLobber (null where the band is unknown); `danger` lists the
+// codes of the danger-level design warnings computeLobber raises at x (empty when none).
 export function sweep(params, key, metric, samples = 41) {
   const spec = specFor(key);
   if (!SAFETY_BANDS[metric]) throw new Error(`Unknown readout: ${metric}`);
@@ -21,8 +22,10 @@ export function sweep(params, key, metric, samples = 41) {
   if (current >= spec.min && current <= spec.max && !xs.includes(current)) xs.push(current);
   xs.sort((a, b) => a - b);
   return xs.map((x) => {
-    const band = computeLobber({ ...params, [key]: x }).bands[metric];
-    return { x, value: band.value, level: band.level };
+    const r = computeLobber({ ...params, [key]: x });
+    const band = r.bands[metric];
+    const danger = r.warnings.filter((w) => w.level === 'danger').map((w) => w.code);
+    return { x, value: band.value, level: band.level, danger };
   });
 }
 
@@ -59,6 +62,29 @@ export function crossings(points, metric) {
   return out;
 }
 
+// Where a danger design warning fires along a sweep, in x order: { from, to, fromMin, toMax, codes }.
+// A warning has no value to interpolate, so, as `crossings` does for changes to or from unknown,
+// each edge is placed at the first point in the new state: `from` is the first point with a
+// danger warning, `to` the first point after it with none. `fromMin` / `toMax` mark a range that
+// starts at the first point / is still firing at the last point (then `to` is the last x).
+// `codes` lists every danger code seen in the range, in first-seen order.
+export function dangerRanges(points) {
+  const out = [];
+  let open = null;
+  points.forEach((p, i) => {
+    const firing = p.danger.length > 0;
+    if (firing && !open) open = { from: p.x, to: p.x, fromMin: i === 0, toMax: false, codes: [] };
+    if (firing) for (const c of p.danger) if (!open.codes.includes(c)) open.codes.push(c);
+    if (!firing && open) {
+      open.to = p.x;
+      out.push(open);
+      open = null;
+    }
+  });
+  if (open) out.push({ ...open, to: points.at(-1).x, toMax: true });
+  return out;
+}
+
 // Decimals for a setting value in sweep text: whole numbers for whole-step sliders.
 export const sweepDecimals = (spec) => (spec.step >= 1 ? 0 : 1);
 
@@ -68,8 +94,17 @@ export function sweepX(key, x, system) {
   return fmt(x, spec.kind, system, sweepDecimals(spec));
 }
 
+// Where each danger range lies, in the selected units, e.g. "below near 6.6 m".
+function dangerWhere(range, x) {
+  if (range.fromMin && range.toMax) return 'across the whole range';
+  if (range.fromMin) return `below near ${x(range.to)}`;
+  if (range.toMax) return `above near ${x(range.from)}`;
+  return `from near ${x(range.from)} to near ${x(range.to)}`;
+}
+
 // Accessible description of a sweep: the range, the readout, each band crossing
-// (with the setting value where it happens) or that it stays in one band.
+// (with the setting value where it happens) or that it stays in one band, then
+// where a danger design warning fires, so a band alone never reads as the whole story.
 export function sweepLabel(points, key, metric, current, system) {
   const spec = specFor(key);
   const x = (v) => sweepX(key, v, system);
@@ -77,10 +112,12 @@ export function sweepLabel(points, key, metric, current, system) {
   const tail = `Current setting ${x(current)}`;
   const cross = crossings(points, metric);
   if (!points.length) return `${head}: N/A. ${tail}.`;
+  const ranges = dangerRanges(points);
+  const warned = ranges.length ? `; a danger design warning fires ${ranges.map((r) => dangerWhere(r, x)).join(' and ')}` : '';
   if (!cross.length) {
     const level = points[0].level;
     const stays = level === 'unknown' ? 'N/A across the whole range' : `stays in one band, ${LEVEL_TEXT[level]}, across the whole range`;
-    return `${head}: ${stays}. ${tail}.`;
+    return `${head}: ${stays}${warned}. ${tail}.`;
   }
   const parts = [`${LEVEL_TEXT[points[0].level]} at ${x(points[0].x)}`];
   for (const c of cross) {
@@ -89,5 +126,5 @@ export function sweepLabel(points, key, metric, current, system) {
     else if (RANK[c.to] > RANK[c.from]) parts.push(`reaches ${LEVEL_TEXT[c.to]} near ${x(c.x)}`);
     else parts.push(`drops to ${LEVEL_TEXT[c.to]} near ${x(c.x)}`);
   }
-  return `${head}: ${parts.join(', ')}. ${tail}.`;
+  return `${head}: ${parts.join(', ')}${warned}. ${tail}.`;
 }
